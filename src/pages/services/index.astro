@@ -142,7 +142,9 @@ const SERVICES = [
   }
 
   /* ── The points of the service: all of them, there from the start ── */
-  .sg-list { list-style: none; margin: clamp(1.1rem, 1.8vw, 1.8rem) 0 0; padding: 0; max-width: 36rem; border-top: 1px solid rgb(var(--c-cream) / 0.07); }
+  /* (no border on the list itself: it would stand there, a bare line, before the points come in; the first point carries it) */
+  .sg-list { list-style: none; margin: clamp(1.1rem, 1.8vw, 1.8rem) 0 0; padding: 0; max-width: 36rem; }
+  .sg-list li:first-child { border-top: 1px solid rgb(var(--c-cream) / 0.07); }
   .sg-list li {
     display: flex; align-items: center; gap: 1rem; padding: clamp(0.45rem, 1.2vh, 0.8rem) 0; letter-spacing: 0.025em;
     font-family: var(--f-body); font-size: clamp(0.85rem, 1vw, 1.02rem); font-weight: 300; color: rgb(var(--c-cream) / 0.82);
