@@ -26,7 +26,7 @@ export const CFG = {
 	stagger: 0.035,       // per element index, for the step coming in
 	stepBlur: 16,         // px  blur of a step's elements out of focus
 	stepBlurLow: 10,      // px  ... on weaker phones
-	wordBlur: 11,         // px  blur of manifesto words the fill has not reached
+	wordBlur: 7,          // px  blur of manifesto words the fill has not reached
 	wordBlurLow: 6,
 	fillTime: 2.6,        // s   the manifesto filling itself
 	soft: 0.7,            // softness of the fill's edge
