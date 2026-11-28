@@ -158,9 +158,9 @@ const SERVICES = [
     if (!cards.length) return;
     const offs: Array<() => void> = [];
 
-    // A card comes in as it comes into view, short and light: a single clean band of light comes down the picture (about a
-    // second; the plain straight beam, not the heavy noisy front) and the words follow it down. Every screen alike. The beam is
-    // made when the card is reached, not up front: one WebGL context at a time, and it is gone again when the light has passed.
+    // A card comes in as it comes into view: the front of light of the Projects ribbon comes down the picture (about 3 s) and the
+    // words follow it down. Every screen alike. The light is made when the card is reached, not up front: one WebGL context at a
+    // time, and it is gone again once it has passed.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li'));
     if (!still) {
@@ -197,17 +197,21 @@ const SERVICES = [
           });
         }
       };
-      const beam = initBeamReveal(frame, img, { axis: 'y' });   // from the top down; no streak through the middle
+      // The Projects ribbon's front of light (torn by noise, a hard core, a halo, the colours pulled apart), from the top down,
+      // made light to run: three octaves of noise and the canvas drawn at about one pixel per CSS pixel (it is a moving edge, and
+      // the plain picture takes over when it has passed), so a phone does it as easily as a laptop.
+      const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 1.25 });
       beams[i] = beam;
       if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
       beam.setProgress(0);
       const proxy = { p: 0 };
       gsap.timeline()
-        .to(proxy, { p: 1, duration: 1.15, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
-        // the words come down with the light, quickly one after another
-        .to(title, { ...into, duration: 0.55 }, 0.4)
-        .to(lead, { ...into, duration: 0.5 }, 0.55)
-        .to(points, { ...into, duration: 0.45, stagger: 0.07 }, 0.65);
+        // about 3 s: a good deal quicker than the 4.6 s it was, and not hurried
+        .to(proxy, { p: 1, duration: 3, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+        // the words come down with the light: the name as the front passes the middle, then the line, then the points
+        .to(title, { ...into, duration: 0.9 }, 1.4)
+        .to(lead, { ...into, duration: 0.8 }, 1.8)
+        .to(points, { ...into, duration: 0.6, stagger: 0.18 }, 2.1);
     }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
     if (!still) cards.forEach((c) => seen.observe(c));

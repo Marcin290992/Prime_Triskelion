@@ -113,7 +113,8 @@ float valueNoise(vec2 p) {
   );
 }
 float introFbm(vec2 p) {
-  return valueNoise(p) * 0.5 + valueNoise(p * 2.0) * 0.25 + valueNoise(p * 4.0) * 0.125 + valueNoise(p * 8.0) * 0.0625;
+  // three octaves, not the ribbon's four: the finest one is lost on a moving edge, and this runs for every pixel
+  return (valueNoise(p) * 0.5 + valueNoise(p * 2.0) * 0.25 + valueNoise(p * 4.0) * 0.125) * 1.1428571;
 }
 float inkNoise(vec2 p, float t) {
   vec2 warp = vec2(introFbm(p + t), introFbm(p + vec2(5.2, 1.3) - t));
@@ -170,7 +171,7 @@ void main() {
   gl_FragColor = vec4(rgb * alpha, 1.0);
 }`;
 
-export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options: { axis?: 'x' | 'y'; style?: 'beam' | 'ink'; seed?: number } = {}): BeamReveal | null {
+export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options: { axis?: 'x' | 'y'; style?: 'beam' | 'ink'; seed?: number; maxDpr?: number } = {}): BeamReveal | null {
 	const canvas = document.createElement('canvas');
 	canvas.setAttribute('aria-hidden', 'true');
 	canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:1';
@@ -248,7 +249,7 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 
 	function layout() {
 		const W = host.clientWidth || 1, H = host.clientHeight || 1;
-		const dpr = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(W, H));
+		const dpr = Math.min(window.devicePixelRatio || 1, options.maxDpr ?? 2, 4096 / Math.max(W, H));
 		canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
 		gl!.viewport(0, 0, canvas.width, canvas.height);
 		gl!.uniform1f(uAspect, W / H);
