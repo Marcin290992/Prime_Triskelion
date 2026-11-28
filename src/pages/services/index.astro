@@ -1,36 +1,40 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import CtaSection from '../../components/sections/CtaSection.astro';
+import { getImage } from 'astro:assets';
+import deeer2 from '../../img/deeer2.webp';
 
-// One entry per service. `visual` is the card's picture — TEMP: Unsplash placeholders until the real ones are in.
+// One entry per service. `visual` is the card's picture: the deer (src/img/deeer2.webp) on every card for now, until each
+// service has its own.
+const deer = (await getImage({ src: deeer2, width: 1600 })).src;
 const SERVICES = [
   {
     id: 'websites',
     name: 'Websites',
     title: 'High-performance websites built to convert and scale.',
     items: ['Landing pages', 'Custom multi-page sites', 'CMS integration', 'SEO & performance optimization', 'Responsive across all devices', 'API & third-party integrations'],
-    visual: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1600&q=80&auto=format&fit=crop',
+    visual: deer,
   },
   {
     id: 'branding',
     name: 'Branding',
     title: 'Brand strategy, identity, and guidelines. The fundamentals of your image.',
     items: ['Naming & positioning', 'Logo & visual identity', 'Brand guidelines', 'Typography system', 'Print & digital collateral', 'Art direction'],
-    visual: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1600&q=80&auto=format&fit=crop',
+    visual: deer,
   },
   {
     id: 'motion',
     name: 'Motion',
     title: 'Animations and motion systems that bring interfaces to life.',
     items: ['Web animations & microinteractions', 'GSAP & Lottie integration', 'Scroll-based storytelling', 'Video editing & compositing', 'Transition systems', 'Interactive 3D elements'],
-    visual: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&q=80&auto=format&fit=crop',
+    visual: deer,
   },
   {
     id: 'strategy',
     name: 'Strategy',
     title: 'Creative direction and strategy built around your goals.',
     items: ['Brand strategy workshops', 'Competitor & market analysis', 'Content & UX strategy', 'Creative brief development', 'Go-to-market planning', 'KPI frameworks'],
-    visual: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1600&q=80&auto=format&fit=crop',
+    visual: deer,
   },
 ];
 ---
