@@ -44,6 +44,7 @@ const SERVICES = [
   description="Websites, branding, motion, and digital strategy — Prime Triskelion services for ambitious brands."
 >
   <main id="services-page">
+    <noscript><style>.sg-img { visibility: visible !important; } .sg-title, .sg-lead, .sg-list li { opacity: 1 !important; }</style></noscript>
 
     <!-- A grid of large cards, as on a studio's project index: the picture, a line of tags, the name big under it. On
          desktop each picture forms out of a band of light and then follows the pointer (a fluid, with a little film grain);
@@ -113,10 +114,17 @@ const SERVICES = [
     width: 100%;
     aspect-ratio: 3 / 2;
     overflow: hidden;
-    background: linear-gradient(180deg, rgb(20 20 24 / 0.96) 0%, rgb(13 13 17 / 0.99) 100%);
+    /* pure black, the colour the light's canvas starts from: a lighter box swapped for a black one was a flicker */
+    background: #000;
     margin-bottom: clamp(1rem, 1.6vw, 1.6rem);
   }
   .sg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Hidden and unwritten from the first paint (the script only starts after it): otherwise the picture and its words showed for
+     a frame before the light came, a flash. The script shows them as the light passes; with reduced motion they are simply there. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sg-img { visibility: hidden; }
+    .sg-title, .sg-lead, .sg-list li { opacity: 0; }
+  }
   /* over the picture: a slightly darker foot (above the beam's canvas, z-index 1) */
   .sg-scrim {
     position: absolute; inset: 0; z-index: 2; pointer-events: none;
@@ -167,7 +175,7 @@ const SERVICES = [
       cards.forEach((c) => {
         gsap.set(words(c), { opacity: 0, filter: 'blur(8px)', y: 14 });
         const img = c.querySelector<HTMLImageElement>('img');
-        if (img) img.style.visibility = 'hidden';   // the frame's dark stands in until the light comes
+        if (img) img.style.visibility = 'hidden';   // (also in the CSS from the first paint)
       });
     }
 
@@ -188,7 +196,7 @@ const SERVICES = [
       const finish = () => {
         beams[i]?.destroy();
         beams[i] = null;
-        img.style.visibility = '';
+        img.style.visibility = 'visible';
         if (window.matchMedia(FLUID).matches) {
           fluids[i] = new ImageFluidEngine(frame, {
             maxPixelRatio: 2,
