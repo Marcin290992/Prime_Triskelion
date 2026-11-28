@@ -208,18 +208,20 @@ const SERVICES = [
       // The Projects ribbon's front of light (torn by noise, a hard core, a halo, the colours pulled apart), from the top down,
       // made light to run: three octaves of noise and the canvas drawn at about one pixel per CSS pixel (it is a moving edge, and
       // the plain picture takes over when it has passed), so a phone does it as easily as a laptop.
-      const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 1.25 });
+      // The first card gets the full opening; the others the same light, short and lighter (nobody sits through it four times).
+      const first = i === 0;
+      const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: first ? 1.25 : 1 });
       beams[i] = beam;
       if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
       beam.setProgress(0);
       const proxy = { p: 0 };
       gsap.timeline()
-        // about 3 s: a good deal quicker than the 4.6 s it was, and not hurried
-        .to(proxy, { p: 1, duration: 3, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+        // first card: about 2.6 s (it is the page's opening); the rest: about 1.2 s
+        .to(proxy, { p: 1, duration: first ? 2.6 : 1.2, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
         // the words come down with the light: the name as the front passes the middle, then the line, then the points
-        .to(title, { ...into, duration: 0.9 }, 1.4)
-        .to(lead, { ...into, duration: 0.8 }, 1.8)
-        .to(points, { ...into, duration: 0.6, stagger: 0.18 }, 2.1);
+        .to(title, { ...into, duration: first ? 0.85 : 0.5 }, first ? 1.2 : 0.45)
+        .to(lead, { ...into, duration: first ? 0.75 : 0.45 }, first ? 1.55 : 0.6)
+        .to(points, { ...into, duration: first ? 0.6 : 0.4, stagger: first ? 0.16 : 0.06 }, first ? 1.85 : 0.72);
     }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
     if (!still) cards.forEach((c) => seen.observe(c));
