@@ -212,13 +212,14 @@ const slides = await Promise.all(
 			beam?.destroy();
 			beam = initBeamReveal(beamCanvas, el, { style: 'ink', from: 'bottom', seed: index * 7.31, maxDpr: touch ? 1.25 : 1.5 });
 			host.style.pointerEvents = 'none';
-			gsap.to(host, { opacity: 0, duration: 0.4, ease: 'sine.inOut' });
-			gsap.to(info, { opacity: 0, duration: 0.25 });
-			gsap.fromTo(beamCanvas, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'sine.inOut' });
+			// a large screen is given more time (more premium, unhurried); a phone keeps it brisk
+			gsap.to(host, { opacity: 0, duration: touch ? 0.4 : 0.6, ease: 'sine.inOut' });
+			gsap.to(info, { opacity: 0, duration: touch ? 0.25 : 0.4 });
+			gsap.fromTo(beamCanvas, { opacity: 0 }, { opacity: 1, duration: touch ? 0.3 : 0.45, ease: 'sine.inOut' });
 			const pos = { v: 0 };
 			beam?.setProgress(0);
 			gsap.to(pos, {
-				v: 1, duration: 1.4, ease: 'power2.inOut',
+				v: 1, duration: touch ? 1.4 : 2.3, ease: 'power2.inOut',
 				onUpdate: () => beam?.setProgress(pos.v),
 				onComplete: () => {
 					if (href) { try { sessionStorage.setItem('pt-from-slider', '1'); } catch { /* private mode */ } navigate(href); }
@@ -270,6 +271,13 @@ const slides = await Promise.all(
 			onOpen: openProject,
 		});
 
+		// The menu covers the whole screen: stop drawing the ribbon behind it (a phone busy with WebGL under the menu drops the
+		// taps and skips the menu's own animation), and carry on when it closes.
+		const menuWatch = new MutationObserver(() => {
+			if (document.body.classList.contains('oxygen-menu-open')) engine.suspend(); else engine.resume();
+		});
+		menuWatch.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
 		pauseNow = () => engine.pause();
 		cleanup = () => {
 			// Stop at once (no drawing, no listeners); the heavy teardown (textures, render targets, forcing the context to
@@ -277,6 +285,7 @@ const slides = await Promise.all(
 			engine.pause();
 			window.setTimeout(() => engine.dispose(), 600);
 			mo.disconnect();
+			menuWatch.disconnect();
 			beam?.destroy();
 			gsap.killTweensOf([beamCanvas, host, info]);
 			back.removeEventListener('click', closeBeam);

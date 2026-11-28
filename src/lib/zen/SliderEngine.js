@@ -158,6 +158,14 @@ export class SliderEngine {
     this.#engine.pause?.();
   }
 
+  suspend() {
+    this.#engine.suspend?.();
+  }
+
+  resume() {
+    this.#engine.resume?.();
+  }
+
   dispose() {
     this.#engine.dispose();
   }
@@ -174,7 +182,7 @@ function mount(container, config, { slides, titleElement, counterElement, onExpa
       powerPreference: "high-performance",
     });
   } catch {
-    return { pause() {}, dispose() {} };
+    return { pause() {}, suspend() {}, resume() {}, dispose() {} };
   }
   const controller = new AbortController();
   const { signal } = controller;
@@ -735,7 +743,7 @@ function mount(container, config, { slides, titleElement, counterElement, onExpa
   const timer = new THREE.Timer();
   timer.connect(document);
 
-  renderer.setAnimationLoop((time) => {
+  const loop = (time) => {
     timer.update(time);
     const delta = Math.min(timer.getDelta(), 0.1);
     if (delta <= 0) return;
@@ -775,7 +783,9 @@ function mount(container, config, { slides, titleElement, counterElement, onExpa
 
     renderPasses();
     renderer.render(scene, camera);
-  });
+  };
+  renderer.setAnimationLoop(loop);
+  let halted = false;
 
   const { delay, duration, ease } = config.intro;
   gsap.to(uniforms.uIntro, {
@@ -786,7 +796,11 @@ function mount(container, config, { slides, titleElement, counterElement, onExpa
   });
 
   return {
+    // Only the drawing stops (listeners stay): for while something covers the whole screen, like the menu.
+    suspend() { if (!halted) renderer.setAnimationLoop(null); },
+    resume() { if (!halted) renderer.setAnimationLoop(loop); },
     pause() {
+      halted = true;
       controller.abort();
       renderer.setAnimationLoop(null);
     },
