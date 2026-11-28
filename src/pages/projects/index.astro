@@ -22,7 +22,7 @@ const slides = await Promise.all(
 <Layout title="Projects — Prime Triskelion" description="Selected work by Prime Triskelion — brand identity, web design, motion and digital strategy.">
 	<main id="pz-page">
 		<div class="pz-slider" id="pz-slider"></div>
-		<canvas class="pz-beam" id="pz-beam"></canvas>
+		<div class="pz-beam" id="pz-beam"></div>
 		<div class="pz-info">
 			<div class="pz-left">
 				<p class="pz-meta" id="pz-meta"></p>
@@ -151,7 +151,7 @@ const slides = await Promise.all(
 	import gsap from 'gsap';
 	import { navigate } from 'astro:transitions/client';
 	import { SliderEngine } from '../../lib/zen/SliderEngine.js';
-	import { createBeamSlides } from '../../utils/beamSlides';
+	import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
 
 	let cleanup: (() => void) | null = null;
 	let pauseNow: (() => void) | null = null;
@@ -190,36 +190,36 @@ const slides = await Promise.all(
 		const left = page.querySelector<HTMLElement>('.pz-left')!;
 		const ticks = Array.from(page.querySelectorAll<HTMLElement>('.pz-tick'));
 		const countEl = document.getElementById('pz-count')!;
-		const beamCanvas = document.getElementById('pz-beam') as HTMLCanvasElement;
+		const beamCanvas = document.getElementById('pz-beam') as HTMLElement;
 		const back = document.getElementById('pz-back')!;
 		const info = page.querySelector<HTMLElement>('.pz-info')!;
 		document.documentElement.classList.add('pz-lock');
 
-		let beam: ReturnType<typeof createBeamSlides> = null;
+		let beam: BeamReveal | null = null;
 		const touch = matchMedia('(pointer: coarse)').matches;
 
-		// Opening a card: the card has grown to the whole screen; our beam of light then sweeps that same picture in, and the
-		// project page follows (a placeholder with no page stays on the beam until Back).
+		// Opening a card: the SAME front of light the ribbon opens with (torn edge, core, halo, the colours pulled apart, climbing
+		// from the bottom) passes over the project's picture, full screen, while the ribbon is still going out (no dark pause in
+		// between), and the project page follows with the picture already in place. About 1.4 s in all.
 		const openProject = async (index: number) => {
 			const { img, href } = slides[index];
 			const el = new Image();
 			el.src = img;
 			await el.decode().catch(() => {});
-			// the ribbon is going out and the beam takes over: stop drawing the ribbon (on a phone two WebGL scenes at once, and
+			// the ribbon is going out and the light takes over: stop drawing the ribbon (on a phone two WebGL scenes at once, and
 			// a CSS blur over a full-screen canvas, starved the compositor: the menu's beam stuttered)
 			if (href) engine.pause();   // (a placeholder with no page stays here: the ribbon must still be there on Back)
 			beam?.destroy();
-			beam = createBeamSlides(beamCanvas, [el], undefined, [0, 1], { variant: [0.35, 1] });
-			// B: no growing card. The ribbon and its text go out in blur and the dark, our light sweeps the project's picture in
-			// full screen, and the page follows with the picture already in place.
+			beam = initBeamReveal(beamCanvas, el, { style: 'ink', from: 'bottom', seed: index * 7.31, maxDpr: touch ? 1.25 : 1.5 });
 			host.style.pointerEvents = 'none';
-			gsap.to(host, touch ? { opacity: 0, duration: 0.45, ease: 'sine.inOut' } : { opacity: 0, filter: 'blur(14px)', duration: 0.45, ease: 'sine.inOut' });
-			gsap.to(info, { opacity: 0, duration: 0.3 });
-			gsap.fromTo(beamCanvas, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'sine.inOut' });
+			gsap.to(host, { opacity: 0, duration: 0.4, ease: 'sine.inOut' });
+			gsap.to(info, { opacity: 0, duration: 0.25 });
+			gsap.fromTo(beamCanvas, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'sine.inOut' });
 			const pos = { v: 0 };
+			beam?.setProgress(0);
 			gsap.to(pos, {
-				v: 1, delay: 0.3, duration: 1.3, ease: 'power2.inOut',
-				onUpdate: () => beam?.setPos(pos.v),
+				v: 1, duration: 1.4, ease: 'power2.inOut',
+				onUpdate: () => beam?.setProgress(pos.v),
 				onComplete: () => {
 					if (href) { try { sessionStorage.setItem('pt-from-slider', '1'); } catch { /* private mode */ } navigate(href); }
 					else page.classList.add('is-beamed');

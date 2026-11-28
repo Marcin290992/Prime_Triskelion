@@ -78,6 +78,7 @@ uniform float uTime;
 uniform float uAspect;
 uniform float uPx;
 uniform float uSeed;
+uniform float uFlip;   // 0: the front comes down from the top, 1: it climbs from the bottom (as on the Projects ribbon)
 varying vec2 vUv;
 
 const float SCALE = 1.1;
@@ -144,7 +145,7 @@ void main() {
   // the card in the ribbon's own units (a share of the screen's height; the card is 0.65 of it tall)
   float height = 0.65;
   float width = height * uAspect;
-  vec2 q = vec2((vUv.x - 0.5) * width, (1.0 - vUv.y) * height);   // y grows DOWN from the top edge
+  vec2 q = vec2((vUv.x - 0.5) * width, mix(1.0 - vUv.y, vUv.y, uFlip) * height);   // y grows away from the edge the front starts at
   float aa = 1.5 * height / max(uPx, 1.0);
 
   float start = -(0.5 * SPREAD + HALO_W + introSplit(SPREAD));
@@ -171,7 +172,7 @@ void main() {
   gl_FragColor = vec4(rgb * alpha, 1.0);
 }`;
 
-export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options: { axis?: 'x' | 'y'; style?: 'beam' | 'ink'; seed?: number; maxDpr?: number } = {}): BeamReveal | null {
+export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options: { axis?: 'x' | 'y'; style?: 'beam' | 'ink'; seed?: number; maxDpr?: number; from?: 'top' | 'bottom' } = {}): BeamReveal | null {
 	const canvas = document.createElement('canvas');
 	canvas.setAttribute('aria-hidden', 'true');
 	canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:1';
@@ -204,6 +205,7 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 	const uTime = gl.getUniformLocation(prog, 'uTime');
 	const uPx = gl.getUniformLocation(prog, 'uPx');
 	gl.uniform1f(gl.getUniformLocation(prog, 'uSeed'), options.seed ?? 0);
+	gl.uniform1f(gl.getUniformLocation(prog, 'uFlip'), options.from === 'bottom' ? 1 : 0);
 	const uAspect = gl.getUniformLocation(prog, 'uAspect');
 	gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
 	gl.uniform1f(gl.getUniformLocation(prog, 'uAxis'), options.axis === 'y' ? 1 : 0);
