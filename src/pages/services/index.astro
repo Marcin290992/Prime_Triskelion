@@ -214,9 +214,11 @@ const SERVICES = [
           .to(title, { ...into, duration: 1.1 }, 2.2)
           .to(lead, { ...into, duration: 1.0 }, 2.8)
           .to(points, { ...into, duration: 0.8, stagger: 0.28 }, 3.3);
-      // watched on the PICTURE, a little before it is on screen (not on the whole card, which is tall: the light then began
-      // only once a third of the card was in view, with the picture already half way up the screen)
-      }), { threshold: 0, rootMargin: '0px 0px 25% 0px' });
+      // Watched on the PICTURE, and it starts as the picture comes into view (a little inside the screen's foot, clear of the blur
+      // band): wherever the visitor scrolls, there the light begins to come down and the words follow. (Earlier: on the whole card,
+      // too late; then 25% ahead, which on a phone started the next card before it was reached, so every other picture was
+      // already finished when it arrived.)
+      }), { threshold: 0, rootMargin: '0px 0px -6% 0px' });
       cards.forEach((card, i) => {
         const frame = card.querySelector<HTMLElement>('[data-sg-frame]');
         const img = frame?.querySelector<HTMLImageElement>('img');
