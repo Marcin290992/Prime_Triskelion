@@ -24,13 +24,13 @@ export const CFG = {
 	// looks
 	overlap: 0.2,         // neighbouring steps start showing this much earlier (share of a step): at the midpoint both are partly there
 	stagger: 0.035,       // per element index, for the step coming in
-	stepBlur: 16,         // px  blur of a step's elements out of focus
-	stepBlurLow: 10,      // px  ... on weaker phones
+	stepBlur: 10,         // px  blur of a step's elements out of focus
+	stepBlurLow: 8,       // px  ... on weaker phones
 	wordBlur: 7,          // px  blur of manifesto words the fill has not reached
 	wordBlurLow: 6,
 	fillTime: 1.9,        // s   the manifesto filling itself
 	soft: 0.4,            // softness of the fill's edge
-	emptyTime: 0.7,       // s   the fill emptying when leaving for the hero
+	emptyTime: 1.2,       // s   the fill emptying when leaving for the hero
 	// input
 	dragSpan: 0.9,        // pos = start - dy / (height * dragSpan)
 	edgeResist: 0.25,     // a drag beyond the ends
