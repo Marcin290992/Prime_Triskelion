@@ -28,8 +28,8 @@ export const CFG = {
 	stepBlurLow: 10,      // px  ... on weaker phones
 	wordBlur: 7,          // px  blur of manifesto words the fill has not reached
 	wordBlurLow: 6,
-	fillTime: 2.6,        // s   the manifesto filling itself
-	soft: 0.7,            // softness of the fill's edge
+	fillTime: 1.9,        // s   the manifesto filling itself
+	soft: 0.4,            // softness of the fill's edge
 	emptyTime: 0.7,       // s   the fill emptying when leaving for the hero
 	// input
 	dragSpan: 0.9,        // pos = start - dy / (height * dragSpan)
