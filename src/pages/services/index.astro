@@ -57,7 +57,7 @@ const SERVICES = [
       {SERVICES.map((s, i) => (
         <article class="sg-card" id={s.id} data-sg-card>
           <div class="sg-frame" data-sg-frame>
-            <img class="sg-img" src={s.visual} alt="" loading="lazy" decoding="async" crossorigin="anonymous" />
+            <img class="sg-img" src={s.visual} alt="" loading="eager" decoding="async" />
             <span class="sg-scrim" aria-hidden="true"></span>
           </div>
           <h2 class="sg-title">{s.name}</h2>
@@ -150,9 +150,7 @@ const SERVICES = [
   import { ImageFluidEngine } from '../../lib/zen/ImageFluidEngine.js';
 
   let _cleanup: (() => void) | null = null;
-  // The opening of the pictures (the front of light coming down, the cascade of the copy after it) is the same on every screen:
-  // desktop, tablet and phone. Only the fluid that follows the pointer is for a screen with one.
-  const FX = '(prefers-reduced-motion: no-preference)';
+  // the fluid that follows the pointer: a screen with one (desktop, laptop)
   const FLUID = '(min-width: 1025px) and (hover: hover)';
 
   function initServicesPage() {
@@ -160,83 +158,64 @@ const SERVICES = [
     if (!cards.length) return;
     const offs: Array<() => void> = [];
 
-    // The text of a card comes in out of blur as the card reaches the screen.
+    // A card comes in as it comes into view, short and light: a single clean band of light comes down the picture (about a
+    // second; the plain straight beam, not the heavy noisy front) and the words follow it down. Every screen alike. The beam is
+    // made when the card is reached, not up front: one WebGL context at a time, and it is gone again when the light has passed.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const copy = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li'));
-    if (!still) cards.forEach((c) => gsap.set(copy(c), { opacity: 0, filter: 'blur(8px)', y: 14 }));
-    const reveal = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      reveal.unobserve(en.target);
-      gsap.to(copy(en.target as HTMLElement), { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06 });
-    }), { threshold: 0.2 });
-    // (with the light on the pictures the text is not on its own clock: it comes down with the picture, see below)
-    const fx = window.matchMedia(FX).matches;
-    if (!still && !fx) cards.forEach((c) => reveal.observe(c));
-    offs.push(() => reveal.disconnect());
+    const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li'));
+    if (!still) {
+      cards.forEach((c) => {
+        gsap.set(words(c), { opacity: 0, filter: 'blur(8px)', y: 14 });
+        const img = c.querySelector<HTMLImageElement>('img');
+        if (img) img.style.visibility = 'hidden';   // the frame's dark stands in until the light comes
+      });
+    }
 
-    // Every screen: each picture forms out of a band of light the first time its card is on screen; when the light has passed,
-    // the picture goes on a canvas that follows the pointer (a fluid) with a little film grain.
-    if (fx) {
-      const beams: Array<BeamReveal | null> = [];
-      const fluids: Array<ImageFluidEngine | null> = [];
-      const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        seen.unobserve(en.target);
-        const frame = en.target as HTMLElement;
-        const i = Number(frame.dataset.fx);
-        const img = frame.querySelector<HTMLImageElement>('img')!;
-        const beam = beams[i];
-        const mountFluid = () => {
-          img.style.visibility = '';
-          if (!window.matchMedia(FLUID).matches) return;   // no pointer, no fluid: the plain picture stays
+    const beams: Array<BeamReveal | null> = [];
+    const fluids: Array<ImageFluidEngine | null> = [];
+    const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      seen.unobserve(en.target);
+      const card = en.target as HTMLElement;
+      const frame = card.querySelector<HTMLElement>('[data-sg-frame]')!;
+      const img = frame.querySelector<HTMLImageElement>('img')!;
+      const i = cards.indexOf(card);
+      const w = words(card);
+      const title = w.filter((e) => e.classList.contains('sg-title'));
+      const lead = w.filter((e) => e.classList.contains('sg-lead'));
+      const points = w.filter((e) => e.tagName === 'LI');
+      const into = { opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' };
+      const finish = () => {
+        beams[i]?.destroy();
+        beams[i] = null;
+        img.style.visibility = '';
+        if (window.matchMedia(FLUID).matches) {
           fluids[i] = new ImageFluidEngine(frame, {
             maxPixelRatio: 2,
             fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: 0.5 },
             grain: { amount: 0.1, blend: 0.1 },
           });
-        };
-        const card = frame.closest<HTMLElement>('[data-sg-card]')!;
-        const t = copy(card);
-        const title = t.filter((e) => e.classList.contains('sg-title'));
-        const lead = t.filter((e) => e.classList.contains('sg-lead'));
-        const points = t.filter((e) => e.tagName === 'LI');
-        const into = { opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' };
-        if (!beam) { mountFluid(); gsap.to(t, { ...into, duration: 0.8, stagger: 0.1 }); return; }
-        // A cascade: the light comes down the picture and its words follow it down, step by step: the name as the front
-        // passes the middle, the line under it, then the points one after another, the last as the front leaves the picture.
-        const proxy = { p: 0 };
-        gsap.timeline()
-          .to(proxy, {
-            p: 1, duration: 4.6, ease: 'power2.inOut',   // slow on purpose: it should feel unhurried
-            onUpdate: () => beam.setProgress(proxy.p),
-            onComplete: () => { beam.destroy(); beams[i] = null; mountFluid(); },
-          }, 0)
-          .to(title, { ...into, duration: 1.1 }, 2.2)
-          .to(lead, { ...into, duration: 1.0 }, 2.8)
-          .to(points, { ...into, duration: 0.8, stagger: 0.28 }, 3.3);
-      // Watched on the PICTURE, and it starts as the picture comes into view (a little inside the screen's foot, clear of the blur
-      // band): wherever the visitor scrolls, there the light begins to come down and the words follow. (Earlier: on the whole card,
-      // too late; then 25% ahead, which on a phone started the next card before it was reached, so every other picture was
-      // already finished when it arrived.)
-      }), { threshold: 0, rootMargin: '0px 0px -6% 0px' });
-      cards.forEach((card, i) => {
-        const frame = card.querySelector<HTMLElement>('[data-sg-frame]');
-        const img = frame?.querySelector<HTMLImageElement>('img');
-        if (!frame || !img) return;
-        // the very front of light the Projects ribbon opens with (torn by noise, a hard core, a halo, the colours pulled apart), but
-        // coming DOWN from the top where Projects' climbs from the bottom
-        const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31 });
-        beams[i] = beam;
-        if (beam) { img.style.visibility = 'hidden'; beam.setProgress(0); }
-        frame.dataset.fx = String(i);
-        seen.observe(frame);
-      });
-      offs.push(() => {
-        seen.disconnect();
-        beams.forEach((b) => b?.destroy());
-        fluids.forEach((f) => f?.dispose());
-      });
-    }
+        }
+      };
+      const beam = initBeamReveal(frame, img, { axis: 'y' });   // from the top down; no streak through the middle
+      beams[i] = beam;
+      if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
+      beam.setProgress(0);
+      const proxy = { p: 0 };
+      gsap.timeline()
+        .to(proxy, { p: 1, duration: 1.15, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+        // the words come down with the light, quickly one after another
+        .to(title, { ...into, duration: 0.55 }, 0.4)
+        .to(lead, { ...into, duration: 0.5 }, 0.55)
+        .to(points, { ...into, duration: 0.45, stagger: 0.07 }, 0.65);
+    }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+    // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
+    if (!still) cards.forEach((c) => seen.observe(c));
+    offs.push(() => {
+      seen.disconnect();
+      beams.forEach((b) => b?.destroy());
+      fluids.forEach((f) => f?.dispose());
+    });
 
     _cleanup = () => offs.forEach((o) => o());
   }
