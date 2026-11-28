@@ -146,8 +146,10 @@ const SERVICES = [
   import { ImageFluidEngine } from '../../lib/zen/ImageFluidEngine.js';
 
   let _cleanup: (() => void) | null = null;
-  // the pictures' effects: desktop with a pointer, and no reduced motion
-  const FX = '(min-width: 1025px) and (hover: hover) and (prefers-reduced-motion: no-preference)';
+  // The opening of the pictures (the front of light coming down, the cascade of the copy after it) is the same on every screen:
+  // desktop, tablet and phone. Only the fluid that follows the pointer is for a screen with one.
+  const FX = '(prefers-reduced-motion: no-preference)';
+  const FLUID = '(min-width: 1025px) and (hover: hover)';
 
   function initServicesPage() {
     const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-sg-card]'));
@@ -168,7 +170,7 @@ const SERVICES = [
     if (!still && !fx) cards.forEach((c) => reveal.observe(c));
     offs.push(() => reveal.disconnect());
 
-    // Desktop: each picture forms out of a band of light the first time its card is on screen; when the light has passed,
+    // Every screen: each picture forms out of a band of light the first time its card is on screen; when the light has passed,
     // the picture goes on a canvas that follows the pointer (a fluid) with a little film grain.
     if (fx) {
       const beams: Array<BeamReveal | null> = [];
@@ -182,6 +184,7 @@ const SERVICES = [
         const beam = beams[i];
         const mountFluid = () => {
           img.style.visibility = '';
+          if (!window.matchMedia(FLUID).matches) return;   // no pointer, no fluid: the plain picture stays
           fluids[i] = new ImageFluidEngine(frame, {
             maxPixelRatio: 2,
             fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: 0.5 },
