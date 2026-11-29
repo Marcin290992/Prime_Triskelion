@@ -501,6 +501,36 @@
       .sc-card-m .sc-desc { font-size: 0.8rem; }
     }
 
+    /* A phone: the three pillars are one row you swipe sideways (plain CSS, native scroll with snap), not three screens of cards
+       under each other. A card fills most of the width and the next one shows at the edge, so it is clear there is more. The
+       cards themselves are the desktop's (colours, type, the slice of the photo). Lenis leaves a sideways gesture on a
+       scrollable row to the browser by itself (hasNestedScroll), and a vertical one still scrolls the page: overflow-y must be
+       hidden for that, not visible (which computes to auto once overflow-x is set). */
+    @media (max-width: 699px) {
+      .sc-cards-m {
+        display: flex;
+        gap: 0.6rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        /* to the screen's edges (the section has the gutter as padding) */
+        margin-inline: calc(var(--site-gutter) * -1);
+        padding-inline: var(--site-gutter);
+        scroll-padding-inline: var(--site-gutter);
+        /* room for the cards' shadow, which overflow-y: hidden would cut */
+        padding-block: 0.25rem 1.25rem;
+        margin-block: -0.25rem -1.25rem;
+      }
+      .sc-cards-m::-webkit-scrollbar { display: none; }
+      .sc-card-m {
+        flex: 0 0 84%;
+        scroll-snap-align: start;
+      }
+    }
+
 
   }
 </style>
