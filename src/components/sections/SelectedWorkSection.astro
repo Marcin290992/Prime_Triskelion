@@ -458,7 +458,7 @@ const SCREENS = projects.length + HOLD;
 		// The title stands for LEAD, then a short dark (DARK, in steps, its own stretch of scroll in front of the first
 		// picture so the light has to be pushed as far for the first picture as for the next), then PER for each picture.
 		// With the touch stage the title needs hardly any scroll of its own: the stage holds it until the next gesture.
-		const LEAD = touchStage ? 0.14 : narrow ? 0.5 : 0.12;
+		const LEAD = touchStage ? 0.14 : narrow ? 0.5 : 0.55;   // desktop: the title stands a while (was 0.12, a notch or two of the wheel and it was gone)
 		// desktop: 0.42 of a screen per picture (was 0.32): a notch of the wheel moves the light less, so the way it goes can be seen
 		const PER = narrow ? 0.36 : 0.42;
 		const DARK = 0.06;
@@ -472,7 +472,8 @@ const SCREENS = projects.length + HOLD;
 		// ── the opener (the title) ──
 		// It comes in as the options above go out: when "All services", the last thing of the options, has left at the top.
 		// On touch the scroll only decides WHEN: the blur-in then runs on the clock (a thumb resting on the way would
-		// leave it half blurred), 0.95 s in and 0.45 s out when the page goes back up. On desktop it is scrubbed.
+		// leave it half blurred), 0.95 s in and 0.45 s out when the page goes back up. Desktop does the same now: a fast wheel
+		// used to scrub the title past before it could be read.
 		let titleLevel = 0, titleTarget = 0, titleFrom = 0, titleT0 = 0, titleMs = 1, titleRaf = 0;
 		const titleStep = (now: number) => {
 			const t = clamp((now - titleT0) / titleMs);
@@ -489,10 +490,10 @@ const SCREENS = projects.length + HOLD;
 				const r = btn.getBoundingClientRect();
 				tin = smooth((0.20 - (r.top + r.height / 2) / vh) / 0.25);
 			} else tin = smooth((y - pinStart + 0.4 * vh) / (0.5 * vh));
-			if (touchStage) {
+			{
 				const want = tin > 0.12 ? 1 : tin < 0.02 ? 0 : titleTarget;   // in above 0.12, out below 0.02
 				if (want !== titleTarget) {
-					titleTarget = want; titleFrom = titleLevel; titleT0 = performance.now(); titleMs = want ? 950 : 450;
+					titleTarget = want; titleFrom = titleLevel; titleT0 = performance.now(); titleMs = want ? (touchStage ? 950 : 1100) : 450;
 					if (!titleRaf) titleRaf = requestAnimationFrame(titleStep);
 				}
 				tin = titleLevel;
@@ -606,7 +607,21 @@ const SCREENS = projects.length + HOLD;
 			const IDLE = narrow ? 240 : 260;      // ms of quiet before it decides (momentum has to die away first)
 			const DEPART = narrow ? 0.35 : 0.4;   // desktop: was 0.28, two light notches of the wheel were enough to send the light on
 			let snapping = false, timer = 0, fail = 0;
-			let anchor = -1;                      // the picture the page stood on when this gesture began
+			let anchor = -1;
+			// The dock may only answer the visitor's own scrolling. A scroll nobody asked for (an anchor, the scroll put back after
+			// going Back, a layout shift when pictures load, the page restoring) used to look like a gesture, and a quarter of a
+			// second later the page glided off to a picture of its own accord.
+			let lastInput = -1e9;
+			const touched = () => { lastInput = performance.now(); };
+			const INPUT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar']);
+			const onKeyInput = (e: KeyboardEvent) => { if (INPUT_KEYS.has(e.key)) touched(); };
+			const INPUT_FOR = 2000;   // ms the page may still be coasting after the last input
+			window.addEventListener('wheel', touched, { passive: true });
+			window.addEventListener('touchstart', touched, { passive: true });
+			window.addEventListener('touchmove', touched, { passive: true });
+			window.addEventListener('pointerdown', touched, { passive: true });   // the scrollbar
+			window.addEventListener('keydown', onKeyInput);
+			//                      // the picture the page stood on when this gesture began
 			const nearest = (y: number) => {
 				let b = 0;
 				for (let k = 1; k <= n; k++) if (Math.abs(stop(k) - y) < Math.abs(stop(b) - y)) b = k;
@@ -628,7 +643,7 @@ const SCREENS = projects.length + HOLD;
 				if (lenis.isStopped) { anchor = -1; return; }   // the menu has the page: this gesture is over
 				if (lenis.isTouching) { timer = window.setTimeout(decide, 80); return; }
 				const y = lenis.scroll;
-				if (y < stop(0) - 0.6 * unit() || y > stop(n) + 0.45 * unit()) return;   // free scroll outside
+				if (y < trigger.start - 0.05 * unit() || y > stop(n) + 0.45 * unit()) return;   // free scroll outside (and the end of Services is not pulled in)
 				let lo = 0;
 				for (let i = 1; i < n; i++) if (y >= stop(i)) lo = i;   // the step the page is in (steps are not all the same length)
 				const f = clamp((y - stop(lo)) / (stop(lo + 1) - stop(lo)), 0, 1);
@@ -642,6 +657,7 @@ const SCREENS = projects.length + HOLD;
 			};
 			const onScroll = () => {
 				if (snapping) return;
+				if (performance.now() - lastInput > INPUT_FOR) { anchor = -1; window.clearTimeout(timer); return; }   // not the visitor's doing
 				if (anchor < 0) anchor = nearest(lenis.scroll);
 				// narrow: the finger's momentum is cut at one picture on from where the gesture began, not left to run through
 				if (narrow && !lenis.isStopped) {
@@ -657,6 +673,11 @@ const SCREENS = projects.length + HOLD;
 			lenis.on('scroll', onScroll);
 			dockOff = () => {
 				lenis.off('scroll', onScroll);
+				window.removeEventListener('wheel', touched);
+				window.removeEventListener('touchstart', touched);
+				window.removeEventListener('touchmove', touched);
+				window.removeEventListener('pointerdown', touched);
+				window.removeEventListener('keydown', onKeyInput);
 				window.clearTimeout(timer);
 				window.clearTimeout(fail);
 			};

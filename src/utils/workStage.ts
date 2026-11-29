@@ -49,6 +49,7 @@ const CFG = {
 	assistMin: 40,          // px  a flick down shorter than this is no flick
 	assistPast: 0.06,       // screens: the glide ends a little inside the catch line, or it never crosses it
 	glideFailsafeMs: 1800,
+	titleHoldMs: 1100,      // the title is left alone this long after the stage took the page at it (it blurs in on a 0.95 s clock)
 	// where the stage takes the page
 	catchAbove: 0.12,       // coming down: this much (screens) before the title's rest
 	catchBelow: 0.02,       // coming up: this much before the end of the zone
@@ -87,6 +88,9 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 	let touch: { id: number; y: number; y0: number } | null = null;   // the finger that is down, tracked all the time
 	let suppressClick = false;
 	let tweenRaf = 0, glideRaf = 0, glideTimer = 0;
+	let titleAt = -1e9;                 // when the stage took the page at the title
+	// the first flick that brought the stage in often carries on into the next one: the title has to be seen first
+	const titleHeld = () => idx === 0 && performance.now() - titleAt < CFG.titleHoldMs;
 
 	// ── holding the page ──
 	const holdLenis = () => { if (!lenis.isStopped) { lenis.stop(); weStopped = true; } };
@@ -156,6 +160,7 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 		lockY = jumpY !== undefined ? jumpY : window.scrollY;
 		lastY = lockY;
 		idx = k;
+		if (k === 0) titleAt = performance.now();
 		show(k);
 	};
 	// 1 = on past the last picture to the panel, -1 = back up past the title
@@ -182,6 +187,7 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 	};
 
 	const stepBy = (dir: number) => {
+		if (dir > 0 && titleHeld()) return;
 		const k = idx + dir;
 		if (k > n) { if (idx === n) leave(1); return; }
 		if (k < 0) { if (idx === 0 && !anchoredTop) leave(-1); return; }
@@ -227,6 +233,7 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 		const d = e.clientY - drag.y;
 		drag.moved = Math.max(drag.moved, Math.abs(d));
 		if (!drag.cap && drag.moved > CFG.captureAfter) capture(e);
+		if (titleHeld()) return;     // the title is still coming in: the light stays on it
 		if (drag.stepping) return;   // the step that was running goes on; this gesture decides the next one when it ends
 		stopTween();
 		let q = drag.p0 - d / (vh() * CFG.dragSpan);
