@@ -1,6 +1,6 @@
 ---
 // The projects index: a ribbon of curved cards (WebGL, three.js; src/lib/zen/, adapted from the licensed CodegridPRO
-// "Zen Obasi" slider) in our colours and type. Wheel, drag, keys and the arrows move it on a spring; opening a card
+// "Zen Obasi" slider) in our colours and type. Wheel, drag and keys move it on a spring; opening a card
 // plays our light beam over its picture and then the project page (it leaves `pt-from-slider` for that page, which then
 // starts with the picture already in place). Titles, categories, years and pictures come from src/data/projects.ts.
 // The earlier list page is kept as src/pages/_projects-list.astro (not routed).
@@ -24,7 +24,7 @@ const slides = await Promise.all(
 ---
 
 <Layout title="Projects — Prime Triskelion" description="Selected work by Prime Triskelion — brand identity, web design, motion and digital strategy.">
-	<main id="pz-page">
+	<main id="pz-page" class="is-intro">
 		<div class="pz-slider" id="pz-slider"></div>
 		<div class="pz-beam" id="pz-beam"></div>
 		<div class="pz-info">
@@ -35,28 +35,11 @@ const slides = await Promise.all(
 			<div class="pz-nav" id="pz-nav">
 				<p class="pz-cue">Scroll or drag</p>
 			</div>
-			<div class="pz-arrows">
-				<div class="h-hero-cta-wrap pz-arrowwrap">
-						<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
-						<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
-						<button type="button" class="h-hero-cta nav-cta h-hero-cta--fixed h-hero-cta--primary pz-arrow" data-dir="-1" aria-label="Previous project">
-							<span class="hud-spin-border"></span>
-							<span class="h-hero-cta__text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
-						</button>
-					</div>
-				<div class="h-hero-cta-wrap pz-arrowwrap">
-						<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
-						<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
-						<button type="button" class="h-hero-cta nav-cta h-hero-cta--fixed h-hero-cta--primary pz-arrow" data-dir="1" aria-label="Next project">
-							<span class="hud-spin-border"></span>
-							<span class="h-hero-cta__text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-						</button>
-					</div>
-			</div>
 			<p class="pz-count" id="pz-count"></p>
 		</div>
 		<button class="pz-back" id="pz-back" type="button">Back ✕</button>
 	</main>
+	<noscript><style>#pz-page.is-intro .pz-left, #pz-page.is-intro .pz-nav, #pz-page.is-intro .pz-count { opacity: 1 !important; }</style></noscript>
 	<script id="pz-data" type="application/json" set:html={JSON.stringify(slides)}></script>
 </Layout>
 
@@ -81,24 +64,16 @@ const slides = await Promise.all(
 		padding: 0 var(--site-gutter) 8rem;
 		font-family: var(--f-body);
 	}
-	/* a soft floor under the text, so the name reads over the neighbouring cards */
-	.pz-info::before {
-		content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 13rem; z-index: -1; pointer-events: none;
-		background: linear-gradient(0deg, rgb(0 0 0 / 0.7) 0%, rgb(0 0 0 / 0.32) 45%, transparent 100%);
-	}
+	/* The pictures come in first (the slider's intro); the name, the line and the ticks are held back until they are
+	   nearly in, then the script (init, showInfo) brings them in one after the other. */
+	#pz-page.is-intro .pz-left, #pz-page.is-intro .pz-nav, #pz-page.is-intro .pz-count { opacity: 0; }
 	.pz-left { position: relative; display: grid; gap: 0.45rem; min-width: 0; }
-	/* a dark pool right behind the name and the line: they sit over the bright, grainy neighbour card, and the red line
-	   in particular does not hold there without it */
-	.pz-left::before {
-		content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -3.6rem -6rem -3rem -4.5rem;
-		background: radial-gradient(ellipse closest-side at 50% 52%, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.7) 40%, rgb(0 0 0 / 0.3) 72%, transparent 100%);
-	}
 	.pz-meta {
-		margin: 0; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(var(--c-red));
+		margin: 0; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(var(--c-cream) / 0.88);
 	}
 	.pz-title {
 		margin: 0; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.92;
-		font-size: clamp(1.15rem, 1.7vw, 1.7rem); color: rgb(var(--c-cream)); text-shadow: 0 4px 40px rgb(0 0 0 / 0.55);
+		font-size: clamp(1.15rem, 1.7vw, 1.7rem); color: rgb(var(--c-cream));
 	}
 	/* the name and line come in out of blur each time the project changes (script adds .is-swap) */
 	.pz-title, .pz-meta { transition: opacity 0.5s ease, filter 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -108,23 +83,11 @@ const slides = await Promise.all(
 		margin: 0; justify-self: end; font-variant-numeric: tabular-nums; letter-spacing: 0.12em; font-size: 0.95rem; color: rgb(var(--c-cream) / 0.85);
 	}
 
-	/* the way to move: arrows, one tick per project, and a line saying how */
+	/* the way to move: one tick per project, and a line saying how */
 	.pz-nav {
 		position: absolute; left: 50%; bottom: 8rem; transform: translateX(-50%);
 		display: grid; justify-items: center; gap: 0.7rem; pointer-events: none;
 	}
-	.pz-arrows { display: flex; gap: 0.5rem; pointer-events: auto; }
-	/* Prev / next: the very button of Client Stories on the home page (h-hero-cta, the --fixed / nav-cta / --primary
-	   variant: the turning border beam and the periodic glare, see global.css), square, with an arrow in place of the label. */
-	.pz-arrowwrap { width: 48px; max-width: none; flex: none; }
-	.pz-arrow { width: 48px; height: 48px; min-height: 48px; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-	.pz-arrow :global(.h-hero-cta__text) { display: flex; align-items: center; justify-content: center; line-height: 0; }
-	.pz-arrow :global(svg) { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-	@media (hover: hover) {
-		.pz-arrow[data-dir='-1']:hover :global(svg) { transform: translateX(-3px); }
-		.pz-arrow[data-dir='1']:hover :global(svg) { transform: translateX(3px); }
-	}
-	.pz-arrow:focus:not(:focus-visible) { outline: none; }
 	.pz-ticks { display: flex; align-items: center; gap: 0.35rem; }
 	.pz-tick { width: 2.6rem; height: 1.8rem; display: grid; align-items: center; cursor: pointer; background: none; border: 0; padding: 0; }
 	.pz-tick span { display: block; height: 2px; background: rgb(var(--c-cream) / 0.28); transition: background 0.4s ease, height 0.3s ease; }
@@ -141,11 +104,23 @@ const slides = await Promise.all(
 		font-size: 0.75rem; letter-spacing: 0.28em; text-transform: uppercase; cursor: pointer;
 	}
 	#pz-page.is-beamed .pz-back { opacity: 1; pointer-events: auto; }
+	/* Desktop: the name and the line belong to the picture in the middle. They sit inside it, at its foot, which is dark
+	   (a lake, a mist), instead of at the edges of the screen, where the bright, grainy cards beside it (no shadow holds the text
+	   there). The card is as the slider lays it out (SliderEngine.js updateLayout, desktop: 0.65 of the height, 3:2, at most 0.75 of
+	   the width), centred; its foot is 17.5% of the height from the bottom. */
+	@media (min-width: 1001px) {
+		.pz-info {
+			--pz-card: min(97.5vh, 75vw);
+			--pz-in: calc(50vw - var(--pz-card) / 2 + 2.4rem);
+			padding: 0 var(--pz-in) calc(17.5vh + 2.4rem);
+		}
+		/* the cue goes UNDER the card (not at the height of the name), above the MENU button */
+		.pz-nav { bottom: max(calc(17.5vh - 3.2rem), 6.2rem); }
+	}
 	@media (max-width: 1000px) {
 		.pz-info { padding-bottom: 7.5rem; }
 		.pz-nav { bottom: 11rem; left: var(--site-gutter); transform: none; justify-items: start; }
 		.pz-cue { display: none; }
-		.pz-arrows { display: none; }
 		.pz-tick { width: 2rem; }
 	}
 
@@ -198,6 +173,24 @@ const slides = await Promise.all(
 		const ticks = Array.from(page.querySelectorAll<HTMLElement>('.pz-tick'));
 		const countEl = document.getElementById('pz-count')!;
 		const beamCanvas = document.getElementById('pz-beam') as HTMLElement;
+		// The text and the buttons come in SECOND, after the pictures (see showInfo and the engine's onIntro). Held by .is-intro in the
+		// CSS until then; a timer lets them go if the signal never comes.
+		let infoShown = false;
+		const showInfo = () => {
+			if (infoShown) return;
+			infoShown = true;
+			const all = [left, nav, countEl];
+			if (matchMedia('(prefers-reduced-motion: reduce)').matches) { page.classList.remove('is-intro'); return; }
+			// (no blur on the ticks: their row is centred by a transform of its own)
+			gsap.set(all, { opacity: 0 });
+			gsap.set(left, { y: 16, filter: 'blur(10px)' });
+			page.classList.remove('is-intro');
+			gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => gsap.set(all, { clearProps: 'opacity,filter,transform,visibility' }) })
+				.to(left, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1 }, 0)
+				.to(nav, { opacity: 1, duration: 1 }, 0.45)
+				.to(countEl, { opacity: 1, duration: 0.9 }, 0.5);
+		};
+		const infoTimer = window.setTimeout(showInfo, 6500);
 		const back = document.getElementById('pz-back')!;
 		const info = page.querySelector<HTMLElement>('.pz-info')!;
 		document.documentElement.classList.add('pz-lock');
@@ -292,7 +285,6 @@ const slides = await Promise.all(
 		const mo = new MutationObserver(onTitle);
 		mo.observe(titleEl, { childList: true, characterData: true, subtree: true });
 		const n = slides.length;
-		page.querySelectorAll<HTMLElement>('.pz-arrow').forEach((b) => b.addEventListener('click', () => key(b.dataset.dir === '1' ? 'ArrowRight' : 'ArrowLeft')));
 		ticks.forEach((t) => t.addEventListener('click', () => {
 			let d = Number(t.dataset.i) - current;
 			if (d > n / 2) d -= n; else if (d < -n / 2) d += n;
@@ -326,6 +318,7 @@ const slides = await Promise.all(
 			counterElement: countEl,
 			onExpand: (expanded: boolean) => { if (touch) gsap.to(info, { opacity: expanded ? 0 : 1, duration: 0.5, ease: 'power2.out', overwrite: true }); },
 			onOpen: openProject,
+			onIntro: showInfo,
 		});
 
 		// The menu covers the whole screen: stop drawing the ribbon behind it (a phone busy with WebGL under the menu drops the
@@ -344,7 +337,8 @@ const slides = await Promise.all(
 			mo.disconnect();
 			menuWatch.disconnect();
 			beam?.destroy();
-			gsap.killTweensOf([beamCanvas, host, info]);
+			gsap.killTweensOf([beamCanvas, host, info, left, nav, countEl]);
+			window.clearTimeout(infoTimer);
 			back.removeEventListener('click', closeBeam);
 			document.documentElement.classList.remove('pz-lock');
 		};

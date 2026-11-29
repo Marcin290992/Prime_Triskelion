@@ -171,7 +171,7 @@ export class SliderEngine {
   }
 }
 
-function mount(container, config, { slides, titleElement, counterElement, onExpand, onOpen }) {
+function mount(container, config, { slides, titleElement, counterElement, onExpand, onOpen, onIntro }) {
   const uniforms = createUniforms(config);
 
   let renderer;
@@ -788,11 +788,17 @@ function mount(container, config, { slides, titleElement, counterElement, onExpa
   let halted = false;
 
   const { delay, duration, ease } = config.intro;
+  // `onIntro` is called once, when the pictures are nearly in (the intro's ease is front-loaded: most of it is over in the first
+  // second or two): the page brings in its text and buttons then, after the pictures, not with them
+  let introSignalled = false;
+  const signalIntro = () => { if (!introSignalled) { introSignalled = true; onIntro?.(); } };
   gsap.to(uniforms.uIntro, {
     value: 1,
     delay: delay + (untilHandoff() ?? 0),
     duration,
     ease,
+    onUpdate: () => { if (uniforms.uIntro.value >= 0.75) signalIntro(); },
+    onComplete: signalIntro,
   });
 
   return {
