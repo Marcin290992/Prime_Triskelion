@@ -451,7 +451,7 @@ const SCREENS = projects.length + HOLD;
 
 		// ── the pictures: WebGL light, or a plain cross-fade ──
 		const fallback = () => stage.classList.add('swb--fallback');
-		const beam: BeamSlides | null = reduced() ? null : createBeamSlides(canvas, images, fallback, [0, 1]);
+		const beam: BeamSlides | null = reduced() ? null : createBeamSlides(canvas, images, fallback, [0, 1], { living: true });
 		if (!beam) fallback();
 
 		// ── geometry, in screens of scroll ──

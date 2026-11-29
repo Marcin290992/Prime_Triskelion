@@ -7,7 +7,7 @@
 // sweeps across and swaps one for the other. On a landscape screen the beam
 // runs left to right, on a portrait one (phones) top to bottom.
 //
-// Frames are drawn only when `pos` changes — no permanent rAF loop. If WebGL
+// Frames are drawn only when `pos` changes — no permanent rAF loop (except `living`: desktop, while on screen). If WebGL
 // is missing or its context is lost, `createBeamSlides` returns null / calls
 // `onLost` and the caller falls back to plain cross-fading.
 
@@ -44,6 +44,8 @@ uniform float uView;
 uniform float uP;
 uniform float uTilt;   // multiplies the beam's lean: the sign is the way it leans, 1 = the default
 uniform float uFlip;   // +1: the light sweeps from the start of the axis, -1: from the other end
+uniform float uTime;   // seconds (only moves when the scene is alive)
+uniform float uLive;   // 1: a slow drift on every frame and a little film grain; 0: still, as before
 varying vec2 vUv;
 
 const float BEAM_WIDTH = 0.12;
@@ -80,11 +82,10 @@ vec3 frameSplit(sampler2D tex, float aspect, vec2 focus, vec2 uv, vec2 n, float 
 #endif
 }
 
-void main() {
-  vec2 uv = vUv;
+vec3 scene(vec2 uv) {
   float p = clamp(uP, 0.0, 1.0);
-  if (p <= 0.0) { gl_FragColor = vec4(frame(uFrom, uFromAspect, uFromFocus, uv), 1.0); return; }
-  if (p >= 1.0) { gl_FragColor = vec4(frame(uTo, uToAspect, uToFocus, uv), 1.0); return; }
+  if (p <= 0.0) return frame(uFrom, uFromAspect, uFromFocus, uv);
+  if (p >= 1.0) return frame(uTo, uToAspect, uToFocus, uv);
 
   bool tall = uView < 1.0;
   float along = tall ? uv.y : uv.x;
@@ -130,6 +131,31 @@ void main() {
   vec3 tint = mix(vec3(0.82, 0.9, 1.0), vec3(1.0, 0.93, 0.82), core);
   // the picture is lit, not burnt out: about twice as bright at the very core, a little white on top
   vec3 col = base * (1.0 + beam * 1.0) + tint * pow(max(beam, 0.0), 1.6) * 0.3;
+  return clamp(col, 0.0, 1.0);
+}
+
+float hash(vec2 q) {
+  vec3 r = fract(vec3(q.xyx) * 0.1031);
+  r += dot(r, r.yzx + 33.33);
+  return fract((r.x + r.y) * r.z);
+}
+
+void main() {
+  vec2 uv = vUv;
+  // alive: the picture breathes (a slow push in and out with a small wander), so a frame at rest is never dead. The zoom is
+  // always above 1 so the wander never shows an edge.
+  if (uLive > 0.5) {
+    float w = 0.5 - 0.5 * cos(uTime * 0.33);
+    float zoom = 1.035 + 0.025 * w;
+    vec2 wander = vec2(sin(uTime * 0.21), cos(uTime * 0.17)) * 0.006;
+    uv = PIVOT + (uv - PIVOT) / zoom + wander;
+  }
+  vec3 col = scene(uv);
+  if (uLive > 0.5) {
+    // film grain, redrawn about 24 times a second, a touch stronger in the shadows
+    float g = hash(gl_FragCoord.xy + floor(uTime * 24.0) * vec2(17.0, 31.0)) - 0.5;
+    col += g * 0.05 * (1.0 - 0.5 * dot(col, vec3(0.333)));
+  }
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
@@ -145,7 +171,8 @@ export function createBeamSlides(
 	range: [number, number] = [0.15, 0.85],
 	// variant: [lean multiplier, side] of the beam, the same for every step. The multiplier's sign is the way it leans, 1 is the
 	// default look; the side is +1 (the light comes from the start of its axis) or -1 (from the other end).
-	options: { variant?: [number, number] } = {},
+	// living: a slow drift of the picture and a little film grain at rest (desktop only; draws every frame while on screen)
+	options: { variant?: [number, number]; living?: boolean } = {},
 ): BeamSlides | null {
 	const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, premultipliedAlpha: false });
 	if (!gl) return null;
@@ -173,7 +200,7 @@ export function createBeamSlides(
 	const aPos = gl.getAttribLocation(prog, 'aPos');
 	gl.enableVertexAttribArray(aPos);
 	gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-	const U = Object.fromEntries(['uFrom', 'uTo', 'uFromAspect', 'uToAspect', 'uFromFocus', 'uToFocus', 'uView', 'uP', 'uTilt', 'uFlip']
+	const U = Object.fromEntries(['uFrom', 'uTo', 'uFromAspect', 'uToAspect', 'uFromFocus', 'uToFocus', 'uView', 'uP', 'uTilt', 'uFlip', 'uTime', 'uLive']
 		.map((n) => [n, gl.getUniformLocation(prog, n)]));
 	gl.uniform1i(U.uFrom, 0);
 	gl.uniform1i(U.uTo, 1);
@@ -200,6 +227,8 @@ export function createBeamSlides(
 	let mix: { a: number; b: number; p: number } | null = null;
 	let raf = 0;
 	let dead = false;
+	const living = !!options.living && !window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const t0 = performance.now();
 
 	// each picture says where its subject is (data-fx / data-fy)
 	const focusOf = (img: HTMLImageElement, axis: 0 | 1) => {
@@ -254,6 +283,9 @@ export function createBeamSlides(
 			// linear: the easing comes from the scroll (the snap's ease and the glide), as
 			// in the test file; a smoothstep on top made the light crawl at both ends
 			p = Math.min(1, Math.max(0, (f - range[0]) / (range[1] - range[0])));
+			// a light touch of ease at both ends of the light's way (a stiller start, a soft landing); not a full curve, that
+			// made it crawl (see above)
+			if (living) p += (0.5 - 0.5 * Math.cos(Math.PI * p) - p) * 0.55;
 			a = frames[i]; b = frames[i + 1];
 		}
 		gl!.activeTexture(gl!.TEXTURE0);
@@ -268,6 +300,8 @@ export function createBeamSlides(
 		gl!.uniform1f(U.uTilt, tilt);
 		gl!.uniform1f(U.uFlip, flip);
 		gl!.uniform1f(U.uP, p);
+		gl!.uniform1f(U.uLive, living ? 1 : 0);
+		gl!.uniform1f(U.uTime, (performance.now() - t0) / 1000);
 		gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
 	}
 
@@ -275,6 +309,15 @@ export function createBeamSlides(
 	canvas.addEventListener('webglcontextlost', lost);
 
 	resize();
+
+	// alive: draw every frame while the canvas is on screen
+	let onScreen = false, loop = 0;
+	const tick = () => { loop = 0; if (dead || !onScreen) return; draw(); loop = requestAnimationFrame(tick); };
+	const io = living ? new IntersectionObserver(([e]) => {
+		onScreen = e.isIntersecting;
+		if (onScreen && !loop && !dead) loop = requestAnimationFrame(tick);
+	}) : null;
+	io?.observe(canvas);
 
 	return {
 		setPos(v: number) {
@@ -293,6 +336,8 @@ export function createBeamSlides(
 		resize,
 		destroy() {
 			dead = true;
+			io?.disconnect();
+			if (loop) cancelAnimationFrame(loop);
 			if (raf) cancelAnimationFrame(raf);
 			canvas.removeEventListener('webglcontextlost', lost);
 			gl.getExtension('WEBGL_lose_context')?.loseContext();

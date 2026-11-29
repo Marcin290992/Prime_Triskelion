@@ -26,6 +26,8 @@ export const CFG = {
 	stagger: 0.035,       // per element index, for the step coming in
 	stepBlur: 10,         // px  blur of a step's elements out of focus
 	stepBlurLow: 8,       // px  ... on weaker phones
+	heroBlur: 16,         // px  the hero's copy going out: it sinks into the dark in place (no rise, no scale), by the middle of the step
+	heroBlurLow: 12,
 	wordBlur: 7,          // px  blur of manifesto words the fill has not reached
 	wordBlurLow: 6,
 	fillTime: 1.9,        // s   the manifesto filling itself
@@ -66,6 +68,7 @@ export function initIntroStage(): (() => void) | null {
 
 	const weak = (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as any).deviceMemory || 8) <= 3;
 	const STEP_BLUR = weak ? CFG.stepBlurLow : CFG.stepBlur;
+	const HERO_BLUR = weak ? CFG.heroBlurLow : CFG.heroBlur;
 	const WORD_BLUR = weak ? CFG.wordBlurLow : CFG.wordBlur;
 
 	// ── the steps: the sections' own elements (nested ones are left to their parent) ──
@@ -150,8 +153,8 @@ export function initIntroStage(): (() => void) | null {
 
 		// the hero's light goes out first, then the blur and the veil take what is left
 		const p = clamp(v, 0, 1);
-		applyLight(1 - smooth((p - 0.02) / 0.28));
-		const blur = smooth((p - 0.02) / 0.30), dark = smooth((p - 0.22) / 0.34), live = v < 1;
+		applyLight(1 - smooth(p / 0.25));
+		const blur = smooth(p / 0.25), dark = smooth((p - 0.1) / 0.3), live = v < 1;
 		blurLayer.style.visibility = blur > 0 && live ? 'visible' : 'hidden';
 		blurLayer.style.backdropFilter = blurLayer.style.webkitBackdropFilter = blur > 0 ? `blur(${(blur * 5.5).toFixed(1)}px)` : '';
 		veil.style.visibility = dark > 0 && live ? 'visible' : 'hidden';
@@ -173,8 +176,18 @@ export function initIntroStage(): (() => void) | null {
 			if (i === 0) heroTouched = true;
 			const u = 1 - ad, dir = d > 0 ? 1 : -1;
 			items[i].forEach((el, k) => {
-				const c = smooth((u - (1 - reach) - (d > 0 ? k * CFG.stagger : 0)) / 0.42);
 				const st = el.style;
+				if (i === 0) {
+					// the hero does not travel with the page: it goes soft and out into the dark where it stands, gone by the middle
+					// of the step (a fast flick used to leave it barely blurred and drifting up like a scrolled page)
+					const h = smooth((u - 0.45) / 0.3);
+					if (h >= 0.999) { st.opacity = '1'; st.filter = 'none'; st.transform = ''; return; }
+					st.opacity = h.toFixed(3);
+					st.filter = `blur(${((1 - h) * HERO_BLUR).toFixed(1)}px)`;
+					st.transform = '';
+					return;
+				}
+				const c = smooth((u - (1 - reach) - (d > 0 ? k * CFG.stagger : 0)) / 0.42);
 				if (c >= 0.999) { st.opacity = '1'; st.filter = 'none'; st.transform = ''; return; }
 				st.opacity = c.toFixed(3);
 				st.filter = `blur(${((1 - c) * STEP_BLUR).toFixed(1)}px)`;

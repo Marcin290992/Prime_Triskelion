@@ -49,7 +49,7 @@ const CFG = {
 	assistMin: 40,          // px  a flick down shorter than this is no flick
 	assistPast: 0.06,       // screens: the glide ends a little inside the catch line, or it never crosses it
 	glideFailsafeMs: 1800,
-	titleHoldMs: 1100,      // the title is left alone this long after the stage took the page at it (it blurs in on a 0.95 s clock)
+	titleHoldMs: 450,       // the title is left alone this long after the stage took the page at it (a quick visitor is not held; the title is seen for this and for the light's way out)
 	// where the stage takes the page
 	catchAbove: 0.12,       // coming down: this much (screens) before the title's rest
 	catchBelow: 0.02,       // coming up: this much before the end of the zone
