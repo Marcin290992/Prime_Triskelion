@@ -221,14 +221,18 @@ const [line1, line2] = d.titleLines;
   .wos-cin::after {
     content: '';
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 70vh;
-    background: linear-gradient(to bottom, transparent 0%, rgb(var(--c-bg) / 0.75) 40%, rgb(var(--c-bg)) 72%);
+    inset: 0;
+    /* the picture now fills the screen: a scrim on the left carries the copy, and the foot melts into the page below */
+    background:
+      linear-gradient(to right, rgb(var(--c-bg) / 0.82) 0%, rgb(var(--c-bg) / 0.45) 34%, transparent 62%),
+      linear-gradient(to bottom, transparent 45%, rgb(var(--c-bg) / 0.6) 78%, rgb(var(--c-bg)) 100%);
     pointer-events: none;
     z-index: 2;
+    opacity: var(--cin-scrim, 1);
   }
+  /* arriving from the Projects light: the picture is there from the first frame, and the scrim comes in over it later */
+  :global(html.pt-slider-in) .wos-cin { --cin-scrim: 0; }
+  :global(html.pt-slider-in) .wos-cin__image { opacity: 1; }
   .wos-cin__sr {
     position: absolute;
     width: 1px; height: 1px;
@@ -239,9 +243,9 @@ const [line1, line2] = d.titleLines;
   }
   .wos-cin__image {
     position: absolute;
-    right: 0;
+    left: 0;
     top: 0;
-    width: 54%;
+    width: 100%;
     height: 100%;
     z-index: 1;
     border-radius: 0;
@@ -256,14 +260,6 @@ const [line1, line2] = d.titleLines;
        briefly appear at full opacity, overlapping the centered WINDS/OF
        SINAI word split, before JS catches up and hides them again. */
     opacity: 0;
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, black 26%, black 68%, transparent 100%),
-      linear-gradient(to bottom, transparent 0%, black 18%, black 62%, transparent 100%);
-    mask-image:
-      linear-gradient(to right, transparent 0%, black 26%, black 68%, transparent 100%),
-      linear-gradient(to bottom, transparent 0%, black 18%, black 62%, transparent 100%);
-    -webkit-mask-composite: destination-in;
-    mask-composite: intersect;
   }
   .wos-cin__image::before {
     content: '';
@@ -271,8 +267,7 @@ const [line1, line2] = d.titleLines;
     inset: 0;
     background:
       linear-gradient(135deg, rgb(var(--c-red) / 0.05) 0%, transparent 55%),
-      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.025) 39px, rgba(255,255,255,0.025) 40px),
-      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.025) 39px, rgba(255,255,255,0.025) 40px);
+      none;
     pointer-events: none;
     z-index: 2;
   }
@@ -326,9 +321,9 @@ const [line1, line2] = d.titleLines;
   /* Bottom overlay — widoczny od razu podczas animacji */
   .wos-cin__bottom {
     position: absolute;
-    bottom: clamp(16rem, 30vh, 22rem);
+    bottom: clamp(7rem, 14vh, 10rem);
     left: var(--site-gutter, 2rem);
-    width: calc(42% - var(--site-gutter, 2rem));
+    width: calc(46% - var(--site-gutter, 2rem));
     z-index: 4;
     display: flex;
     flex-direction: column;
@@ -382,7 +377,6 @@ const [line1, line2] = d.titleLines;
 
   /* ─── Cinematic: małe laptopy (1025–1440px) ─── */
   @media (min-width: 1025px) and (hover: hover) and (max-width: 1440px), (min-width: 1025px) and (pointer: fine) and (max-width: 1440px) {
-    .wos-cin__image { width: 52%; }
     .wos-cin__bottom {
       width: calc(44% - var(--site-gutter, 2rem));
     }
@@ -947,11 +941,12 @@ const [line1, line2] = d.titleLines;
     let fromSlider = false;
     try { fromSlider = sessionStorage.getItem('pt-from-slider') === '1'; sessionStorage.removeItem('pt-from-slider'); } catch { /* private mode */ }
     if (fromSlider) {
-      gsap.set(image, { opacity: 1, scale: 1.06, yPercent: 0 });
+      gsap.set(image, { opacity: 1, scale: 1, yPercent: 0 });
+      gsap.set(section, { '--cin-scrim': 0 });   // the same full-screen picture the light left behind: no jump
       beamProxy.p = 1;
       beam?.setProgress(1);
     }
-    if (bottomEls.length) gsap.set(bottomEls, { opacity: 0, y: 28, filter: 'blur(8px)' });
+    if (bottomEls.length) gsap.set(bottomEls, { opacity: 0, y: fromSlider ? 20 : 28, filter: fromSlider ? 'blur(6px)' : 'blur(8px)' });
 
     // The title goes out where it stands, the way the home hero does: it goes
     // soft first and then fades into the dark (no sliding apart). Only then does
@@ -976,7 +971,9 @@ const [line1, line2] = d.titleLines;
     // The picture comes in on a band of light sweeping over it (WebGL). With
     // no WebGL it simply fades up, as before.
     if (fromSlider) {
-      /* the picture is already in place */
+      // the picture is already in place; it just keeps drifting in, slowly (the push that began in the light)
+      tl.to(image, { scale: 1.06, ease: 'sine.out', duration: 3.2 }, 0)
+        .to(section, { '--cin-scrim': 1, duration: 0.7, ease: 'sine.inOut' }, 0.1);
     } else if (beam) {
       // the box itself (grid lines, mask) shows only once the beam starts
       tl.fromTo(image, { opacity: 0 }, { opacity: 1, duration: 0.05, ease: 'none', immediateRender: false }, t0 + 0.04)
@@ -988,8 +985,8 @@ const [line1, line2] = d.titleLines;
     if (bottomEls.length) {
       tl.to(bottomEls, {
         opacity: 1, y: 0, filter: 'blur(0px)',
-        stagger: 0.12, duration: 0.6, ease: 'sine.out',
-      }, fromSlider ? 0.1 : t0 + 0.8);
+        stagger: fromSlider ? 0.08 : 0.12, duration: fromSlider ? 0.65 : 0.6, ease: 'sine.out',
+      }, fromSlider ? 0.45 : t0 + 0.8);
     }
 
     // Entrance: the word split focus-pulls in like every other page title.

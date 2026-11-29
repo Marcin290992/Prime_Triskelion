@@ -152,6 +152,7 @@ const slides = await Promise.all(
 	import { navigate } from 'astro:transitions/client';
 	import { SliderEngine } from '../../lib/zen/SliderEngine.js';
 	import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
+	import { cutNextTransition } from '../../utils/pageTransitions';
 
 	let cleanup: (() => void) | null = null;
 	let pauseNow: (() => void) | null = null;
@@ -219,10 +220,12 @@ const slides = await Promise.all(
 			const pos = { v: 0 };
 			beam?.setProgress(0);
 			gsap.to(pos, {
-				v: 1, duration: touch ? 1.4 : 2.3, ease: 'power2.inOut',
+				v: 1, duration: touch ? 1.4 : 1.6, ease: 'power2.inOut',
 				onUpdate: () => beam?.setProgress(pos.v),
 				onComplete: () => {
-					if (href) { try { sessionStorage.setItem('pt-from-slider', '1'); } catch { /* private mode */ } navigate(href); }
+					if (href) { try { sessionStorage.setItem('pt-from-slider', '1'); } catch { /* private mode */ }
+						// the light is the transition: no fade to black before, no black veil after (the project page starts on this very picture)
+						cutNextTransition(false); navigate(href); }
 					else page.classList.add('is-beamed');
 				},
 			});
@@ -293,6 +296,11 @@ const slides = await Promise.all(
 		};
 	}
 
+	// Arriving from here, the project page must be on the picture from its very first frame (the page's own script runs a moment
+	// after the swap, and until then the hero would be dark): flag the root before the first paint.
+	document.addEventListener('astro:after-swap', () => {
+		try { if (sessionStorage.getItem('pt-from-slider') === '1') document.documentElement.classList.add('pt-slider-in'); } catch { /* private mode */ }
+	});
 	document.addEventListener('astro:page-load', () => { cleanup?.(); cleanup = null; init(); });
 	// On a touch screen the ribbon stops drawing the moment a navigation starts (before the next page is even fetched), so the
 	// GPU is free for the page transition and the menu's beam.
