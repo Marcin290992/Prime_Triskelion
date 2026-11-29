@@ -373,3 +373,5 @@ function mountGhostCursor() {
 }
 
 document.addEventListener('astro:page-load', mountGhostCursor);
+// loaded late (after the first page-load): mount for the page that is already there
+if (window.__ptLoaded) mountGhostCursor();
