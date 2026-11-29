@@ -92,6 +92,8 @@ Ta sama zasada co hero i manifest: na dotyku (`(hover: none) and (pointer: coars
 - Wejście jest przyjmowane `readyMs` po zakończeniu przejścia strony (tytuł ma swoje wejście), najpóźniej po `failsafeMs`.
 - Do strojenia: `ABOUT_CFG` na górze `aboutStage.ts`; oddech czerni między tytułem a światłem to `o` w `initAboutMobileReveal`.
 
+**Desktop (mysz / trackpad).** Ta sama scena jest teraz grana na zegarze także na desktopie (poza `prefers-reduced-motion`, które zostaje przy scrubie). Zamiast 230 ekranów scrolla jeden gest odgrywa wstęp w 3,4 s, a odwiedzający zachowuje kontrolę nad tempem: kolejny gest (kółko, strzałka w dół) przyspiesza przejazd, gest w górę cofa scenę, **spacja** zatrzymuje i wznawia, a przyciski **Pause / Skip** (prawy dolny róg, tylko mysz, tworzone w `aboutStage.ts`) robią to samo myszką. Skip kończy przejazd szybkim ślizgiem (`skipSpeed`), nie cięciem. Kafelki portretu i tekst zaczynają się od pierwszego scrolla po oddaniu strony; zakresy ScrollTriggerów są wtedy podane jako liczby (`start: 0`), bo start `'top top'` leżący dokładnie na 0 był mierzony po przestrzeni pinu i nic nie wchodziło przez cały pin. `html.about-hold` ma `scrollbar-gutter: stable`, żeby zniknięcie paska nie przesuwało strony.
+
 Do sprawdzenia na prawdziwym iPhonie i Androidzie: czy 3,4 s przejazdu jest przyjemne, czy drugie machnięcie dobrze go przyspiesza, czy kafelki zaczynają się płynnie po oddaniu strony, i powrót palcem w dół na górze strony.
 
 ## Strona /projects (indeks projektów)

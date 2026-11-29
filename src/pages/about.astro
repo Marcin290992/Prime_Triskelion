@@ -243,7 +243,7 @@ import portrait from '../img/portrait-top.webp';
     /* The opening as a stage (phones and tablets, utils/aboutStage.ts): the scene is a fixed layer played on the clock, so the
        reveal takes no scroll room of its own and the About section starts at the top of the page, under it. The stage hides
        itself when the light has passed; the portrait's tiles (scrubbed, pinned) begin with the first scroll. */
-    @media (hover: none) and (pointer: coarse) {
+    @media all {
       html.about-stage .am-reveal { height: 0; margin-bottom: 0; z-index: 60; }
       html.about-stage .am-reveal__pin {
         position: fixed;
@@ -255,7 +255,8 @@ import portrait from '../img/portrait-top.webp';
       }
       /* (not Safari, see initAboutMobileReveal: Chrome's URL bar is at the top, so the layer is held by its bottom edge) */
       html.about-stage .am-reveal--bottom .am-reveal__pin { top: auto; bottom: 0; }
-      html.about-hold { overflow: hidden !important; }
+      /* (the gutter stays: with a mouse the scrollbar going away would shift the page sideways) */
+      html.about-hold { overflow: hidden !important; scrollbar-gutter: stable; }
     }
     /* Black layer between photo and title; faded out by scroll.
        The pin is as tall as the page's first, toolbar-shown viewport. When
@@ -567,6 +568,34 @@ import portrait from '../img/portrait-top.webp';
      and close; with scroll anchoring on, Chrome nudges scrollTop to "keep
      its place" and the page jumps when scrolling back up. */
   :global(html), :global(body) { overflow-anchor: none; }
+
+  /* Pace controls of the opening (a mouse / trackpad only, created by utils/aboutStage.ts): small, quiet, bottom right */
+  :global(.about-ctl) {
+    position: fixed;
+    right: var(--site-gutter, 2rem);
+    bottom: 1.75rem;
+    z-index: 70;
+    display: flex;
+    gap: 0.5rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+  }
+  :global(.about-ctl.is-on) { opacity: 1; visibility: visible; transition: opacity 0.5s ease 0.6s, visibility 0s; }
+  :global(.about-ctl button) {
+    font-family: var(--f-body);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--c-cream) / 0.7);
+    background: rgb(0 0 0 / 0.55);
+    border: 1px solid rgb(var(--c-cream) / 0.22);
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  :global(.about-ctl button:hover), :global(.about-ctl button:focus-visible) { color: rgb(var(--c-cream)); border-color: rgb(var(--c-cream) / 0.6); }
+  @media (hover: none) and (pointer: coarse) { :global(.about-ctl) { display: none; } }
 </style>
 
 <script>
@@ -574,7 +603,7 @@ import portrait from '../img/portrait-top.webp';
   import ScrollTrigger from 'gsap/ScrollTrigger';
   import { afterPageTransition, revealAfterHero, titleIn } from '../utils/afterPageTransition';
   import { isSafari } from '../utils/isSafari';
-  import { initAboutStage, isTouchAboutStage, type AboutStage } from '../utils/aboutStage';
+  import { initAboutStage, isAboutStage, type AboutStage } from '../utils/aboutStage';
   import { mountAboutLight, type AboutLight } from '../utils/aboutLight';
   import { initFaceTiles, type FaceTiles } from '../utils/faceTiles';
 
@@ -629,8 +658,10 @@ import portrait from '../img/portrait-top.webp';
     const o = 0.28; // light out (0–0.2), title dissolves (0.2–0.44), a breath of dark, then the name at 0.49
     // A mouse scrubs this scene with the scroll, and its length is the scroll it costs: shorter (the title is held and dissolves
     // sooner, the light's way is 0.62 of the timeline instead of 0.9, with the reveal's height cut to match, see .am-reveal).
-    // Touch plays the same timeline on the clock (aboutStage.ts), so its numbers stay as they were.
-    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // The stage (every device but reduced motion) plays the same timeline on the clock (aboutStage.ts), so its numbers are the
+    // long, touch ones; only the scrubbed fallback (reduced motion with a mouse) uses the shorter ones.
+    const staged = isAboutStage();
+    const mouse = !staged && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const titleAt = mouse ? 0.1 : 0.2, titleDur = mouse ? 0.2 : 0.24;
     const sweepAt = mouse ? 0.36 : 0.1 + o + hold, sweepDur = mouse ? 0.62 : 0.9;
     tl.fromTo([wordL, wordR], { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(16px)', duration: titleDur, ease: 'sine.in' }, titleAt)
@@ -658,9 +689,9 @@ import portrait from '../img/portrait-top.webp';
       }
     };
 
-    // Phones and tablets: the scene is played on the clock, one gesture for the whole of it (utils/aboutStage.ts); the scroll
-    // only takes over when the light has passed. Everything else (a mouse, reduced motion) keeps the scrubbed scene below.
-    if (isTouchAboutStage()) {
+    // The scene is played on the clock, one gesture for the whole of it (utils/aboutStage.ts); the scroll only takes over when
+    // the light has passed. With a mouse the visitor keeps the pace (hurry, pause, skip). Reduced motion keeps the scrubbed scene below.
+    if (staged) {
       _aboutStage?.destroy();
       const stage = initAboutStage({ tl, setRays, pin });
       _aboutStage = stage;
@@ -871,21 +902,26 @@ import portrait from '../img/portrait-top.webp';
     tl.to({}, { duration: 0.12 }, lead + copyDur + copyStagger);
 
     const pinDist = () => (baseDist() + holdDist()) * 0.62;
+    // With the stage the opening has already played on the clock, so the section sits at the top of the page and the tiles
+    // begin with the first scroll (before, they began while the light was still passing, 55% up the screen).
+    const staged = document.documentElement.classList.contains('about-stage');
     if (tiles) {
       const EARLY = 0.55; // the tiles start when the section is 55% on screen: after the light has passed the portrait (0.4 was while it was still lit), before the dark sets in (0.75)
       _acPin = ScrollTrigger.create({
         trigger: section, start: 'top top', end: () => `+=${pinDist()}`, pin: true, invalidateOnRefresh: true,
       });
       // the copy (copyDur + copyStagger of the timeline) — from the pin on
+      // (staged: the section is at the top of the page, so the range is given as plain scroll positions: a 'top top' start that
+      // sits exactly on 0 was measured after the pin's spacer, i.e. a whole pin later, and nothing came in while the page was held)
       _acST = ScrollTrigger.create({
-        animation: tl, trigger: section, start: 'top top', end: () => `+=${pinDist()}`, scrub: 1, invalidateOnRefresh: true,
+        animation: tl, trigger: section, start: staged ? 0 : 'top top', end: staged ? () => pinDist() : () => `+=${pinDist()}`, scrub: 1, invalidateOnRefresh: true,
       });
       // the tiles: early, and they land exactly when the last line of copy does
       const tilesTl = gsap.timeline();
       addTiles(tilesTl, 0, 1);
       _acTiles = ScrollTrigger.create({
-        animation: tilesTl, trigger: section, start: `top ${(1 - EARLY) * 100}%`,
-        end: () => `+=${pinDist() * 0.75 + window.innerHeight * EARLY}`, scrub: 1, invalidateOnRefresh: true,
+        animation: tilesTl, trigger: section, start: staged ? 0 : `top ${(1 - EARLY) * 100}%`,
+        end: staged ? () => pinDist() * 0.75 + window.innerHeight * 0.1 : () => `+=${pinDist() * 0.75 + window.innerHeight * EARLY}`, scrub: 1, invalidateOnRefresh: true,
       });
     } else {
       _acST = ScrollTrigger.create({

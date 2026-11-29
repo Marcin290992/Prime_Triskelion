@@ -1,5 +1,8 @@
-// The About opening on PHONES and TABLETS (touch): the title and the light are one scene played on the CLOCK, not scrubbed by the
-// scroll (the method of MOBILE-SCROLL.md: one gesture = one step, the same time on every phone, never left half way).
+// The About opening, on every device but reduced motion: the title and the light are one scene played on the CLOCK, not scrubbed
+// by the scroll (the method of MOBILE-SCROLL.md: one gesture = one step, the same time on every phone, never left half way).
+//
+// With a mouse / trackpad the visitor keeps the pace in their own hands: a further gesture (wheel, arrow) while it plays hurries
+// it on, a gesture up turns it back, Space pauses and resumes it, and a small control (Pause / Skip) sits at the bottom.
 //
 //   progress 0 = "Who's Behind?" on black, 1 = the light has passed and it is dark again (the scene's timeline, built in about.astro)
 //
@@ -25,10 +28,12 @@ export const ABOUT_CFG = {
 	arriveMs: 150,       // ms  the page has come up to the top: the scene plays back after this beat
 	readyMs: 700,        // ms  input opens this long after the page has arrived (the title's own entrance)
 	failsafeMs: 2800,    // ms  ... and at the latest this long after the stage started
+	skipSpeed: 8,        // Skip: the run finishes this much faster (a quick glide to the end, not a cut)
 };
 
-export const isTouchAboutStage = () =>
-	matchMedia('(hover: none) and (pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const isAboutStage = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a mouse or trackpad (not a finger): gets the pace controls
+const hasPointerControls = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 export interface AboutStageHost {
 	tl: gsap.core.Timeline;                 // the scene, paused; progress 0 = title, 1 = the light has passed
@@ -77,27 +82,64 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 	};
 	const keepHeld = () => { if (on) holdLenis(); };
 
+	// ── pace controls (mouse / trackpad): Pause / Play and Skip, shown while the scene runs ──
+	let ctl: HTMLElement | null = null, pauseBtn: HTMLButtonElement | null = null;
+	if (hasPointerControls()) {
+		ctl = document.createElement('div');
+		ctl.className = 'about-ctl';
+		ctl.setAttribute('role', 'group');
+		ctl.setAttribute('aria-label', 'Intro playback');
+		pauseBtn = document.createElement('button');
+		pauseBtn.type = 'button';
+		pauseBtn.textContent = 'Pause';
+		const skipBtn = document.createElement('button');
+		skipBtn.type = 'button';
+		skipBtn.textContent = 'Skip';
+		ctl.append(pauseBtn, skipBtn);
+		document.body.appendChild(ctl);
+		pauseBtn.addEventListener('click', () => togglePause());
+		skipBtn.addEventListener('click', () => skip());
+	}
+	const showCtl = (yes: boolean) => ctl?.classList.toggle('is-on', yes);
+	const labelPause = () => { if (pauseBtn) pauseBtn.textContent = tween?.paused() ? 'Play' : 'Pause'; };
+	function togglePause() {
+		if (!tween) return;
+		tween.paused(!tween.paused());
+		labelPause();
+	}
+	// Skip: the run goes on to the end at once, as a quick glide (never a cut), and hands the page over
+	function skip() {
+		if (!on || !ready || dead) return;
+		if (!tween || heading !== 1) play(1);
+		tween?.paused(false).timeScale(C.skipSpeed);
+		labelPause();
+	}
+
 	// ── the run ──
 	const play = (to: number) => {
 		const from = tl.progress();
 		tween?.kill();
 		heading = to;
 		const dist = Math.abs(to - from);
-		if (dist < 0.0005) { tween = null; if (to === 1) handOff(); return; }
+		if (dist < 0.0005) { tween = null; showCtl(false); if (to === 1) handOff(); return; }
+		showCtl(true);
+		labelPause();
 		tween = gsap.to(tl, {
 			progress: to,
 			duration: ((to > from ? C.forwardMs : C.backMs) / 1000) * dist,
 			ease: 'none',
 			overwrite: true,
 			onUpdate: () => setRays(tl.progress() >= 0.03),
-			onComplete: () => { tween = null; if (to === 1) handOff(); },
+			onComplete: () => { tween = null; showCtl(false); if (to === 1) handOff(); },
 		});
+		labelPause();
 	};
 
 	// The light has passed and it is dark: the page is let go. Its first scroll begins the portrait's tiles.
 	function handOff() {
 		if (dead || !on) return;
 		on = false;
+		showCtl(false);
 		pin.style.visibility = 'hidden';
 		lock(false);
 		releaseLenis();
@@ -125,7 +167,10 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 		if (!ready || dead || menuOpen()) return;
 		if (on) {
 			if (dir > 0) {
-				if (tween && heading === 1) tween.timeScale(C.hurry);   // already running: hurry it on
+				if (tween && heading === 1) {
+					if (tween.paused()) { tween.paused(false); labelPause(); }   // paused: a gesture goes on at the same pace
+					else tween.timeScale(C.hurry);                                // already running: hurry it on
+				}
 				else play(1);
 			} else play(0);
 		} else if (dir < 0) engage();
@@ -136,7 +181,8 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 		if (!ready || e.altKey || e.ctrlKey || e.metaKey || menuOpen()) return;
 		const t = e.target as HTMLElement | null;
 		if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-		if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { if (on) { e.preventDefault(); step(1); } }
+		if (e.key === ' ' && on && tween && heading === 1 && hasPointerControls()) { e.preventDefault(); togglePause(); }   // Space: pause / play
+		else if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { if (on) { e.preventDefault(); step(1); } }
 		else if (['ArrowUp', 'PageUp'].includes(e.key)) { if (on || window.scrollY <= 1) { if (on) e.preventDefault(); step(-1); } }
 	};
 	const capture = (e: PointerEvent) => { if (drag) drag.cap = true; try { root.setPointerCapture(e.pointerId); } catch (_) {} };
@@ -217,6 +263,7 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 			removeEventListener('scroll', onScroll);
 			lock(false);
 			releaseLenis();
+			ctl?.remove();
 			root.classList.remove('about-stage');
 			pin.style.visibility = '';
 		},
