@@ -22,6 +22,7 @@ export const ABOUT_CFG = {
 	commitDist: 0.06,    // share of the height a swipe must travel ...
 	commitSpeed: 0.3,    // ... or this speed, px / ms
 	captureAfter: 6,     // px  a drag captures the pointer only after this
+	arriveMs: 150,       // ms  the page has come up to the top: the scene plays back after this beat
 	readyMs: 700,        // ms  input opens this long after the page has arrived (the title's own entrance)
 	failsafeMs: 2800,    // ms  ... and at the latest this long after the stage started
 };
@@ -166,7 +167,19 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 		wheelStep(e);
 	};
 	// While the stage holds the page nothing may scroll it; if something does (a restored scroll, an anchor) the stage lets go.
-	const onScroll = () => { keepHeld(); if (on && window.scrollY > 1) releaseNow(); };
+	// Coming back up: the scroll that brings the page to the top is the last one (the dark of the top is that one scroll): the
+	// stage takes the page by itself and plays back to the title, without a further gesture started exactly at the top.
+	let lastY = window.scrollY, arriveTimer = 0;
+	const onScroll = () => {
+		keepHeld();
+		const y = window.scrollY;
+		if (on && y > 1) releaseNow();
+		else if (!on && ready && y <= 1 && lastY > 1 && y < lastY) {
+			clearTimeout(arriveTimer);
+			arriveTimer = window.setTimeout(engage, C.arriveMs);   // (engage checks the page is still at the top)
+		}
+		lastY = y;
+	};
 
 	// ── start ──
 	root.classList.add('about-stage');
@@ -192,7 +205,7 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 			dead = true;
 			tween?.kill();
 			cancelAnimationFrame(lenisRaf);
-			clearTimeout(gateTimer);
+			clearTimeout(gateTimer); clearTimeout(arriveTimer);
 			removeEventListener('keydown', onKey);
 			document.removeEventListener('touchstart', keepHeld, true);
 			document.removeEventListener('pointerdown', keepHeld, true);
