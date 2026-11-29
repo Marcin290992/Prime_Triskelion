@@ -172,14 +172,10 @@ const SERVICES = [
     // words follow it down. Every screen alike. The light is made when the card is reached, not up front: one WebGL context at a
     // time, and it is gone again once it has passed.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // A phone or tablet (narrow or touch): the light is run one card at a time, and the words come in on opacity and rise only.
-    // Blur on the words while the light's canvas redraws every frame is what dropped frames on Chrome Android (see BUGS.md), and
-    // two canvases at once is the other thing a phone does not like.
-    const light = window.matchMedia('(max-width: 1024px), (pointer: coarse)').matches;
     const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li'));
     if (!still) {
       cards.forEach((c) => {
-        gsap.set(words(c), light ? { opacity: 0, y: 14 } : { opacity: 0, filter: 'blur(8px)', y: 14 });
+        gsap.set(words(c), { opacity: 0, filter: 'blur(8px)', y: 14 });
         const img = c.querySelector<HTMLImageElement>('img');
         if (img) img.style.visibility = 'hidden';   // (also in the CSS from the first paint)
       });
@@ -187,9 +183,6 @@ const SERVICES = [
 
     const beams: Array<BeamReveal | null> = [];
     const fluids: Array<ImageFluidEngine | null> = [];
-    // the card whose light is running (touch / narrow only): when the next card is reached, this one is brought to its end
-    // at once, so there is never more than one canvas drawing
-    let running: { done: () => void } | null = null;
     const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
       if (!en.isIntersecting) return;
       seen.unobserve(en.target);
@@ -201,13 +194,8 @@ const SERVICES = [
       const title = w.filter((e) => e.classList.contains('sg-title'));
       const lead = w.filter((e) => e.classList.contains('sg-lead'));
       const points = w.filter((e) => e.tagName === 'LI');
-      const into = light ? { opacity: 1, y: 0, ease: 'power3.out' } : { opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' };
-      if (light) running?.done();
-      let ended = false;
+      const into = { opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' };
       const finish = () => {
-        if (ended) return;
-        ended = true;
-        if (running && running.done === settle) running = null;
         beams[i]?.destroy();
         beams[i] = null;
         img.style.visibility = 'visible';
@@ -229,15 +217,12 @@ const SERVICES = [
       if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
       beam.setProgress(0);
       const proxy = { p: 0 };
-      const tl = gsap.timeline()
+      gsap.timeline()
         .to(proxy, { p: 1, duration: 2.6, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
         // the words come down with the light: the name as the front passes the middle, then the line, then the points
         .to(title, { ...into, duration: 0.85 }, 1.2)
         .to(lead, { ...into, duration: 0.75 }, 1.55)
         .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 1.85);
-      // the next card was reached: this one's light is over (the picture and the words are put as they would end up)
-      function settle() { tl.kill(); gsap.set(w, { ...into, overwrite: true }); finish(); }
-      if (light) running = { done: settle };
     }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
     if (!still) cards.forEach((c) => seen.observe(c));
