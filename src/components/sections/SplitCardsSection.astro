@@ -466,6 +466,9 @@
       position: relative;
       display: flex;
       flex-direction: column;
+      /* fills the card: in a row (phone) or a grid (tablet) the cards are as tall as the tallest, and a body that stopped at its
+         own text left a strip of the card's lighter top colour under the gradient */
+      flex: 1 1 auto;
       padding: 1.15rem 1.35rem 1.45rem;
     }
     /* The photo melts into --card-top, and the text part starts from exactly that colour and runs down to --card-end,
