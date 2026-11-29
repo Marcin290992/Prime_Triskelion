@@ -41,6 +41,7 @@ import portrait from '../img/portrait-top.webp';
             <p class="am-greeting">Hi, my name is</p>
             <p class="am-name">Martin.</p>
           </div>
+          <div class="am-sweep" aria-hidden="true"></div>
         </div>
       </div>
     </div>
@@ -307,68 +308,26 @@ import portrait from '../img/portrait-top.webp';
       inset: 0;
       z-index: 5;
       pointer-events: none;
-      will-change: mask-image;
+      /* Hidden until the light is on its way (the timeline shows it): it used to be masked to nothing, and a masked
+         scene is what the page had to re-draw on every frame of the scroll. */
+      visibility: hidden;
       --pc: -100;
-      -webkit-mask-image: linear-gradient(90deg,
-        rgb(0 0 0 / 0) calc(var(--pc) * 1% - 85.0%),
-        rgb(0 0 0 / 0.017) calc(var(--pc) * 1% - 78.4%),
-        rgb(0 0 0 / 0.067) calc(var(--pc) * 1% - 71.8%),
-        rgb(0 0 0 / 0.146) calc(var(--pc) * 1% - 65.2%),
-        rgb(0 0 0 / 0.25) calc(var(--pc) * 1% - 58.7%),
-        rgb(0 0 0 / 0.371) calc(var(--pc) * 1% - 52.1%),
-        rgb(0 0 0 / 0.5) calc(var(--pc) * 1% - 45.5%),
-        rgb(0 0 0 / 0.629) calc(var(--pc) * 1% - 38.9%),
-        rgb(0 0 0 / 0.75) calc(var(--pc) * 1% - 32.3%),
-        rgb(0 0 0 / 0.854) calc(var(--pc) * 1% - 25.8%),
-        rgb(0 0 0 / 0.933) calc(var(--pc) * 1% - 19.2%),
-        rgb(0 0 0 / 0.983) calc(var(--pc) * 1% - 12.6%),
-        rgb(0 0 0 / 1) calc(var(--pc) * 1% - 6.0%),
-        rgb(0 0 0 / 0.99) calc(var(--pc) * 1% + 11.6%),
-        rgb(0 0 0 / 0.962) calc(var(--pc) * 1% + 17.2%),
-        rgb(0 0 0 / 0.916) calc(var(--pc) * 1% + 22.9%),
-        rgb(0 0 0 / 0.854) calc(var(--pc) * 1% + 28.5%),
-        rgb(0 0 0 / 0.778) calc(var(--pc) * 1% + 34.1%),
-        rgb(0 0 0 / 0.691) calc(var(--pc) * 1% + 39.8%),
-        rgb(0 0 0 / 0.598) calc(var(--pc) * 1% + 45.4%),
-        rgb(0 0 0 / 0.5) calc(var(--pc) * 1% + 51.0%),
-        rgb(0 0 0 / 0.402) calc(var(--pc) * 1% + 56.6%),
-        rgb(0 0 0 / 0.309) calc(var(--pc) * 1% + 62.2%),
-        rgb(0 0 0 / 0.222) calc(var(--pc) * 1% + 67.9%),
-        rgb(0 0 0 / 0.146) calc(var(--pc) * 1% + 73.5%),
-        rgb(0 0 0 / 0.084) calc(var(--pc) * 1% + 79.1%),
-        rgb(0 0 0 / 0.038) calc(var(--pc) * 1% + 84.8%),
-        rgb(0 0 0 / 0.01) calc(var(--pc) * 1% + 90.4%),
-        rgb(0 0 0 / 0) calc(var(--pc) * 1% + 96.0%));
-      mask-image: linear-gradient(90deg,
-        rgb(0 0 0 / 0) calc(var(--pc) * 1% - 85.0%),
-        rgb(0 0 0 / 0.017) calc(var(--pc) * 1% - 78.4%),
-        rgb(0 0 0 / 0.067) calc(var(--pc) * 1% - 71.8%),
-        rgb(0 0 0 / 0.146) calc(var(--pc) * 1% - 65.2%),
-        rgb(0 0 0 / 0.25) calc(var(--pc) * 1% - 58.7%),
-        rgb(0 0 0 / 0.371) calc(var(--pc) * 1% - 52.1%),
-        rgb(0 0 0 / 0.5) calc(var(--pc) * 1% - 45.5%),
-        rgb(0 0 0 / 0.629) calc(var(--pc) * 1% - 38.9%),
-        rgb(0 0 0 / 0.75) calc(var(--pc) * 1% - 32.3%),
-        rgb(0 0 0 / 0.854) calc(var(--pc) * 1% - 25.8%),
-        rgb(0 0 0 / 0.933) calc(var(--pc) * 1% - 19.2%),
-        rgb(0 0 0 / 0.983) calc(var(--pc) * 1% - 12.6%),
-        rgb(0 0 0 / 1) calc(var(--pc) * 1% - 6.0%),
-        rgb(0 0 0 / 0.99) calc(var(--pc) * 1% + 11.6%),
-        rgb(0 0 0 / 0.962) calc(var(--pc) * 1% + 17.2%),
-        rgb(0 0 0 / 0.916) calc(var(--pc) * 1% + 22.9%),
-        rgb(0 0 0 / 0.854) calc(var(--pc) * 1% + 28.5%),
-        rgb(0 0 0 / 0.778) calc(var(--pc) * 1% + 34.1%),
-        rgb(0 0 0 / 0.691) calc(var(--pc) * 1% + 39.8%),
-        rgb(0 0 0 / 0.598) calc(var(--pc) * 1% + 45.4%),
-        rgb(0 0 0 / 0.5) calc(var(--pc) * 1% + 51.0%),
-        rgb(0 0 0 / 0.402) calc(var(--pc) * 1% + 56.6%),
-        rgb(0 0 0 / 0.309) calc(var(--pc) * 1% + 62.2%),
-        rgb(0 0 0 / 0.222) calc(var(--pc) * 1% + 67.9%),
-        rgb(0 0 0 / 0.146) calc(var(--pc) * 1% + 73.5%),
-        rgb(0 0 0 / 0.084) calc(var(--pc) * 1% + 79.1%),
-        rgb(0 0 0 / 0.038) calc(var(--pc) * 1% + 84.8%),
-        rgb(0 0 0 / 0.01) calc(var(--pc) * 1% + 90.4%),
-        rgb(0 0 0 / 0) calc(var(--pc) * 1% + 96.0%));
+    }
+    /* The light's edge, now a black layer laid over the scene (the scene used to be MASKED by the same profile, which the page
+       re-drew on every frame). Same shape: the black is 1 - the old mask's alpha, from the beam's centre --pc: it covers
+       from 85% before it to 96% after it. The layer is 400% of the scene wide, its left edge at (pc - 195)% of the scene,
+       and moves by transform only. Behind the scene is the page's black, so the picture is the same as before. */
+    .am-sweep {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 400%;
+      z-index: 10;
+      pointer-events: none;
+      will-change: transform;
+      transform: translate3d(calc((var(--pc) - 195) / 4 * 1%), 0, 0);
+      background: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 1.000) 27.500%, rgb(0 0 0 / 0.983) 29.150%, rgb(0 0 0 / 0.933) 30.800%, rgb(0 0 0 / 0.854) 32.450%, rgb(0 0 0 / 0.750) 34.075%, rgb(0 0 0 / 0.629) 35.725%, rgb(0 0 0 / 0.500) 37.375%, rgb(0 0 0 / 0.371) 39.025%, rgb(0 0 0 / 0.250) 40.675%, rgb(0 0 0 / 0.146) 42.300%, rgb(0 0 0 / 0.067) 43.950%, rgb(0 0 0 / 0.017) 45.600%, rgb(0 0 0 / 0.000) 47.250%, rgb(0 0 0 / 0.010) 51.650%, rgb(0 0 0 / 0.038) 53.050%, rgb(0 0 0 / 0.084) 54.475%, rgb(0 0 0 / 0.146) 55.875%, rgb(0 0 0 / 0.222) 57.275%, rgb(0 0 0 / 0.309) 58.700%, rgb(0 0 0 / 0.402) 60.100%, rgb(0 0 0 / 0.500) 61.500%, rgb(0 0 0 / 0.598) 62.900%, rgb(0 0 0 / 0.691) 64.300%, rgb(0 0 0 / 0.778) 65.725%, rgb(0 0 0 / 0.854) 67.125%, rgb(0 0 0 / 0.916) 68.525%, rgb(0 0 0 / 0.962) 69.950%, rgb(0 0 0 / 0.990) 71.350%, rgb(0 0 0 / 1.000) 72.750%, #000 100%);
     }
     /* A tablet in landscape: full width at half the height made a wide
        strip, and the 16:9 photo, cropped top and bottom to fill it, lost
@@ -565,7 +524,9 @@ import portrait from '../img/portrait-top.webp';
     const o = 0.28; // light out (0–0.2), title dissolves (0.2–0.44), a breath of dark, then the name at 0.49
     tl.fromTo([wordL, wordR], { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(16px)', duration: 0.24, ease: 'sine.in' }, 0.2)
       .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.04 }, 0.06 + o + hold)
-      .fromTo(scene, { '--pc': -100 }, { '--pc': 190, duration: 0.9, ease: 'none' }, 0.1 + o + hold);
+      .set(scene, { visibility: 'visible' }, 0.1 + o + hold)
+      .fromTo(scene, { '--pc': -100 }, { '--pc': 190, duration: 0.9, ease: 'none' }, 0.1 + o + hold)
+      .set(scene, { visibility: 'hidden' }, 1.0 + o + hold);
 
     // The light goes out (and comes back) on the clock, never on the scroll:
     // one slow fade of the same length however fast you scroll. Scrubbing it
