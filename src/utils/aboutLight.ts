@@ -1,9 +1,9 @@
-// The home hero's light on the About page: the same shader and the same settings, but from the top RIGHT corner, aimed at an
-// angle down onto the title ("Who's Behind?") instead of falling straight down from the top centre.
+// The home hero's light on the About page: the same shader (utils/lightRays.ts) and the hero's settings made into a BEAM (a narrow
+// cone, sharp denser rays, little glow and haze: wide, soft settings spread it into a stain over the page), from the top RIGHT
+// corner, aimed at an angle down onto the title ("Who's Behind?") instead of falling straight down from the top centre.
 //
-//  - a mouse (desktop): createLightRays (utils/lightRays.ts), with the options HeroSection's initRays gives it
-//  - touch (phones, tablets): a copy of HeroSection's initLegacyRays (its WebGL1 shader and values: the new light drew hard
-//    bands on touch browsers), which stays in the hero too, untouched
+//  - a mouse (desktop) and touch alike: createLightRays; on touch lighter (DPR 1, 24 fps, no cursor effects, as in the hero)
+//  - no WebGL2: a copy of HeroSection's initLegacyRays shader (the hero's own touch light), with the source in the corner
 //
 // The About page's own scene (about.astro) fades the canvas and sets `.rays-off` on the host once the light is out: drawing stops
 // then (and while the host is off screen or the tab is hidden), and starts again when the class goes.
@@ -16,7 +16,7 @@ export interface AboutLight { destroy(): void; }
 const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 
 export function mountAboutLight(host: HTMLElement): AboutLight | null {
-	const canvas = host.querySelector<HTMLCanvasElement>('canvas.am-rays');
+	let canvas = host.querySelector<HTMLCanvasElement>('canvas.am-rays');
 	if (!canvas) return null;
 	const coarse = window.matchMedia('(pointer: coarse)').matches;
 	const state = { reveal: document.documentElement.classList.contains('pt-restoring') ? 1 : 0 };
@@ -30,34 +30,37 @@ export function mountAboutLight(host: HTMLElement): AboutLight | null {
 		return Math.atan2(0.5 * w, 0.7 * h);   // radians off straight down, towards the left
 	};
 
-	let ctl: { start(): void; stop(): void; resize(): void; destroy(): void; relayout(): void } | null = null;
-	if (!coarse) {
-		const rays: LightRaysController | null = createLightRays(canvas, {
-			reveal: () => state.reveal,
-			raysOrigin: 'top-right',
-			tilt: clamp(aim() * 180 / Math.PI, 0, 65),
-			// the hero's own values (HeroSection.astro initRays, desktop), except what the corner needs: the title is half a screen
-			// away (the hero's text sits right under its light), so the beam reaches further, a narrower cone, a little stronger
-			intensity: 1.35,
-			rayLength: 9,
-			lightSpread: 1.0,
-			rayDensity: 1,
-			raySharpness: 0.35,
-			glow: 0.4,
-			haze: 0.2,
-			maxDevicePixelRatio: 2,
-			frameMs: 0,
-			mouseInfluence: 0.05,
-			cursorShadow: true,
-			clickPulse: true,
-		});
-		if (!rays) return null;
+	type Ctl = { start(): void; stop(): void; resize(): void; destroy(): void; relayout(): void };
+	let ctl: Ctl | null = null;
+	const tilt = () => clamp(aim() * 180 / Math.PI, 0, 65);
+	const rays: LightRaysController | null = createLightRays(canvas, {
+		reveal: () => state.reveal,
+		raysOrigin: 'top-right',
+		tilt: tilt(),
+		intensity: coarse ? 1.1 : 1.5,
+		rayLength: coarse ? 1.15 : 3.4,       // (on a tall screen the light's reach is scaled up by lightRays.ts: much shorter here)
+		lightSpread: coarse ? 0.07 : 0.14,
+		rayDensity: coarse ? 1.2 : 2.2,       // (a phone is narrow: the hero's touch light used a low density to avoid hard bands)
+		raySharpness: coarse ? 0.75 : 0.8,
+		glow: 0.12,
+		haze: 0.0,
+		maxDevicePixelRatio: coarse ? 1 : 2,
+		frameMs: coarse ? 1000 / 24 : 0,
+		mouseInfluence: coarse ? 0 : 0.05,
+		cursorShadow: !coarse,
+		clickPulse: !coarse,
+	});
+	if (rays) {
 		ctl = {
 			start: () => rays.start(), stop: () => rays.stop(), resize: () => rays.resize(), destroy: () => rays.destroy(),
-			relayout: () => { rays.update({ tilt: clamp(aim() * 180 / Math.PI, 0, 65) }); rays.resize(); },
+			relayout: () => { rays.update({ tilt: tilt() }); rays.resize(); },
 		};
 	} else {
-		ctl = createLegacy(canvas, () => state.reveal);
+		// (the WebGL2 context is taken by the failed attempt: a fresh canvas for the old light)
+		const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+		canvas.replaceWith(fresh);
+		canvas = fresh;
+		ctl = createLegacy(fresh, () => state.reveal);
 		if (!ctl) return null;
 	}
 
