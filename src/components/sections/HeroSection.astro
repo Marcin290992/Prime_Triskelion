@@ -348,7 +348,10 @@
 			z-index: 30;
 		}
 		.hero-kicker { margin-top: 0; font-size: 0.63rem; white-space: normal; }
-		.h-hero-claim { font-size: var(--hero-size) !important; line-height: 0.94; word-spacing: 0.08em; margin-top: 0 !important; text-align: center; }
+		/* The claim is a block as wide as its widest line (a flex item of the centred column), centred as a whole, and its lines start at
+		   the block's LEFT edge: "CRAFTED FOR" and the red word (ATTENTION, PRESTIGE, CLARITY, IMPACT) begin at the same place, as on
+		   desktop, instead of each being centred under the other (a short word then started from the middle). */
+		.h-hero-claim { font-size: var(--hero-size) !important; line-height: 0.94; word-spacing: 0.08em; margin-top: 0 !important; text-align: left; }
 		.h-hero-sub { max-width: 27ch; margin-top: 0; font-size: 1.1rem; color: rgb(var(--c-cream) / 0.86); overflow-wrap: anywhere; }
 		.hero-cta-row {
 			width: 100%;
