@@ -303,16 +303,18 @@ export function initIntroStage(): (() => void) | null {
 		else window.scrollTo({ top: handoffY + dist, behavior: 'smooth' });
 	}
 	// coming back up from Services (or a jump to the top): the stage takes the page again
-	function engage(to: number, hurry = false) {
+	// Scrolling back up to the stage plays nothing: the step is simply THERE (the hero whole and lit, or the manifesto whole),
+	// like turning a page back. Only going down (the steps, the hand-off) is animated; an animation on the way up only held
+	// the visitor back.
+	function engage(to: number, _hurry = false) {
 		if (on) return;
-		boost = hurry ? CFG.hurry : 1;
-		returning = true;
+		stopFollow();
+		boost = 1; returning = false;
 		grab();
 		jump(0);
-		S.pos = LAST - CFG.reentry; goal = to; idx = LAST; heroTouched = true;
-		setFill(1);   // the manifesto comes back whole
+		S.pos = to; goal = to; idx = to; heroTouched = true;
+		setFill(to === 1 ? 1 : 0);
 		render();
-		settle(to, true);
 	}
 	// the page came up already past the stage (a restored scroll, an anchor): no step, just let go
 	function releaseNow() {
