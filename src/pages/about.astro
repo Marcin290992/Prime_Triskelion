@@ -188,8 +188,10 @@ import portrait from '../img/portrait-top.webp';
       position: relative;
       /* Above the About section that slides up under its last screen. */
       z-index: 2;
-      height: 345svh;
-      height: calc(var(--app-stable-vh, 1svh) * 345);
+      /* 305, was 345: the scene's timeline lost 0.28 of its length (the dark beat before the light and the empty tail, see
+         initAboutMobileReveal), and the light keeps its speed per screen of scroll (1.4 / 1.68 of the old 245 = 205 + 100). */
+      height: 305svh;
+      height: calc(var(--app-stable-vh, 1svh) * 305);
       /* Once the title scene is over, the About section takes the screen
          at once instead of after one more empty screen of scroll: it
          starts a viewport early, over the (black) pin on its way out. */
@@ -557,12 +559,13 @@ import portrait from '../img/portrait-top.webp';
     // Original order: the light goes out first, then the title dissolves
     // (blur + fade), then the rest; `o` shifts the rest behind them.
     const hold = 0.12; // the name stands alone on black before the face is lit
-    const o = 0.48; // light out (0–0.2), title dissolves (0.2–0.44), a short beat of dark, then the name at 0.53
+    // The scenes interlock: the light is already coming (name first) as the title finishes dissolving, with only a breath of
+    // dark between them (it was 0.26 of the timeline, about 40% of a screen of scroll with nothing on it), and the light's
+    // end is the end of the scene: the page takes the next one at once (the empty tail is gone).
+    const o = 0.28; // light out (0–0.2), title dissolves (0.2–0.44), a breath of dark, then the name at 0.49
     tl.fromTo([wordL, wordR], { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(16px)', duration: 0.24, ease: 'sine.in' }, 0.2)
       .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.04 }, 0.06 + o + hold)
-      .fromTo(scene, { '--pc': -100 }, { '--pc': 190, duration: 0.9, ease: 'none' }, 0.1 + o + hold)
-      // …and then a stretch of pure black before the page carries on.
-      .to({}, { duration: 0.04 }, 1.04 + o + hold);
+      .fromTo(scene, { '--pc': -100 }, { '--pc': 190, duration: 0.9, ease: 'none' }, 0.1 + o + hold);
 
     // The light goes out (and comes back) on the clock, never on the scroll:
     // one slow fade of the same length however fast you scroll. Scrubbing it
