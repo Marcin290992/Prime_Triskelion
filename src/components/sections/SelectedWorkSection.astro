@@ -475,6 +475,10 @@ const SCREENS = projects.length + HOLD;
 		// leave it half blurred), 0.95 s in and 0.45 s out when the page goes back up. Desktop does the same now: a fast wheel
 		// used to scrub the title past before it could be read.
 		let titleLevel = 0, titleTarget = 0, titleFrom = 0, titleT0 = 0, titleMs = 1, titleRaf = 0;
+		// The page is going back up (the stage let go): the title must be gone by the time the options above come in, not when
+		// their button has come all the way down (that left it over the entering options). Cleared when the stage takes the page
+		// again, or when the scroll itself would have taken the title out.
+		let titleForcedOff = false;
 		const titleStep = (now: number) => {
 			const t = clamp((now - titleT0) / titleMs);
 			titleLevel = titleFrom + (titleTarget - titleFrom) * (titleTarget ? 1 - (1 - t) ** 3 : t * (2 - t));
@@ -491,9 +495,10 @@ const SCREENS = projects.length + HOLD;
 				tin = smooth((0.20 - (r.top + r.height / 2) / vh) / 0.25);
 			} else tin = smooth((y - pinStart + 0.4 * vh) / (0.5 * vh));
 			{
-				const want = tin > 0.12 ? 1 : tin < 0.02 ? 0 : titleTarget;   // in above 0.12, out below 0.02
+				let want = tin > 0.12 ? 1 : tin < 0.02 ? 0 : titleTarget;   // in above 0.12, out below 0.02
+				if (titleForcedOff) { if (tin < 0.02) titleForcedOff = false; else want = 0; }
 				if (want !== titleTarget) {
-					titleTarget = want; titleFrom = titleLevel; titleT0 = performance.now(); titleMs = want ? (touchStage ? 950 : 1100) : 450;
+					titleTarget = want; titleFrom = titleLevel; titleT0 = performance.now(); titleMs = want ? (touchStage ? 950 : 1100) : titleForcedOff ? 200 : 450;
 					if (!titleRaf) titleRaf = requestAnimationFrame(titleStep);
 				}
 				tin = titleLevel;
@@ -690,7 +695,7 @@ const SCREENS = projects.length + HOLD;
 			if (!lenis) { if (++tries < 180) waitRaf = requestAnimationFrame(attach); return; }   // ~3 s, then the plain scroll
 			if (touchStage) {
 				cancelAnimationFrame(limitRaf); limitRaf = 0;
-				workStage = createWorkStage({ n, lenis, trigger, stop, unit, smoothExit: !window.matchMedia('(pointer: coarse)').matches, setPos: (p) => place(p), syncFromScroll: () => setFrom(trigger.progress, true) });
+				workStage = createWorkStage({ n, lenis, trigger, stop, unit, onLeave: (dir) => { if (dir < 0) { titleForcedOff = true; updateTitle(); } }, onEngage: () => { titleForcedOff = false; }, smoothExit: !window.matchMedia('(pointer: coarse)').matches, setPos: (p) => place(p), syncFromScroll: () => setFrom(trigger.progress, true) });
 				go = (k) => workStage?.goTo(k);
 				// Back from a project: the page restores its scroll after the stage exists (class pt-restoring); when that is over,
 				// the stage takes the picture the visitor was on (it used to be left showing the title)

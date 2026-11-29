@@ -27,6 +27,8 @@ export interface WorkStageHost {
 	setPos(p: number): void;                // move the light (and all that follows it) to p: 0 = title, k = picture k
 	syncFromScroll(): void;                 // hand the light back to the scroll position
 	smoothExit?: boolean;                   // a mouse / trackpad: leaving the ends hands the page straight back to Lenis (no glide, no stop)
+	onLeave?: (dir: 1 | -1) => void;        // the stage lets the page go and it starts to glide (up: the options above come in)
+	onEngage?: () => void;                  // the stage takes the page again
 	anchoredTop?: boolean;                  // the zone starts at the very top of the page: stepping back from step 0 does nothing
 }
 
@@ -171,6 +173,7 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 		if (on) return;
 		stopTween();
 		grab();
+		host.onEngage?.();
 		if (jumpY !== undefined) jumpTo(jumpY);
 		lockY = jumpY !== undefined ? jumpY : window.scrollY;
 		lastY = lockY;
@@ -180,6 +183,7 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 	};
 	// 1 = on past the last picture to the panel, -1 = back up past the title
 	const leave = (dir: 1 | -1, speed = CFG.leaveSpeedDefault) => {
+		host.onLeave?.(dir);
 		on = false; lock(false);            // the stage lets go; Lenis stays stopped, the glide owns it until it ends
 		gliding = true;
 		glideTimer = window.setTimeout(endGlide, CFG.glideFailsafeMs);
