@@ -26,6 +26,7 @@ export interface WorkStageHost {
 	unit(): number;                         // one screen of scroll inside the zone
 	setPos(p: number): void;                // move the light (and all that follows it) to p: 0 = title, k = picture k
 	syncFromScroll(): void;                 // hand the light back to the scroll position
+	smoothExit?: boolean;                   // a mouse / trackpad: leaving the ends hands the page straight back to Lenis (no glide, no stop)
 	anchoredTop?: boolean;                  // the zone starts at the very top of the page: stepping back from step 0 does nothing
 }
 
@@ -72,7 +73,7 @@ const inOutSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 const outCubic = (t: number) => 1 - (1 - t) ** 3;
 
 export function createWorkStage(host: WorkStageHost): WorkStage {
-	const { n, lenis, trigger, stop, unit, setPos, syncFromScroll, anchoredTop } = host;
+	const { n, lenis, trigger, stop, unit, setPos, syncFromScroll, anchoredTop, smoothExit } = host;
 	const root = document.documentElement;
 	const vh = () => window.innerHeight;
 	const menuOpen = () => document.body.classList.contains('oxygen-menu-open');
@@ -174,6 +175,15 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 		const target = dir > 0 ? trigger.end + CFG.leaveBelow * vh() : Math.max(0, trigger.start - CFG.leaveAbove * vh());
 		glideScroll(target, CFG.leaveMs, endGlide);
 	};
+	// A wheel at an end of the section: the page is simply let go, and the wheel's own momentum goes on scrolling it. The glide
+	// that `leave` makes (right for a finger, whose inertia arrives after the touch) stops the page for a second with Lenis
+	// held, and the rest of the wheel's flick is lost: the visitor has to scroll again to get out.
+	const handOver = () => {
+		stopTween();
+		letGo();
+		lastY = window.scrollY;
+		syncFromScroll();
+	};
 	// One flick down from the panel is enough: the page itself would only move part of the way (the panel is long), so the
 	// flick becomes a glide to the last picture; the stage takes the page when the glide crosses its catch line (onScroll).
 	const assistBack = () => {
@@ -189,8 +199,8 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 	const stepBy = (dir: number) => {
 		if (dir > 0 && titleHeld()) return;
 		const k = idx + dir;
-		if (k > n) { if (idx === n) leave(1); return; }
-		if (k < 0) { if (idx === 0 && !anchoredTop) leave(-1); return; }
+		if (k > n) { if (idx === n) (smoothExit ? handOver : () => leave(1))(); return; }
+		if (k < 0) { if (idx === 0 && !anchoredTop) (smoothExit ? handOver : () => leave(-1))(); return; }
 		idx = k;
 		// a zone that starts at the top of the page: at its first step the scroll position is the top itself (the stage is
 		// pinned, so moving there changes nothing on screen)

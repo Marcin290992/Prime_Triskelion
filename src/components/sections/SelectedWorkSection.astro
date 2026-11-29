@@ -689,7 +689,7 @@ const SCREENS = projects.length + HOLD;
 			if (!lenis) { if (++tries < 180) waitRaf = requestAnimationFrame(attach); return; }   // ~3 s, then the plain scroll
 			if (touchStage) {
 				cancelAnimationFrame(limitRaf); limitRaf = 0;
-				workStage = createWorkStage({ n, lenis, trigger, stop, unit, setPos: (p) => place(p), syncFromScroll: () => setFrom(trigger.progress, true) });
+				workStage = createWorkStage({ n, lenis, trigger, stop, unit, smoothExit: !window.matchMedia('(pointer: coarse)').matches, setPos: (p) => place(p), syncFromScroll: () => setFrom(trigger.progress, true) });
 				go = (k) => workStage?.goTo(k);
 			} else setupDock();
 		};
@@ -697,6 +697,14 @@ const SCREENS = projects.length + HOLD;
 
 		// the arrow keys, while the view is pinned
 		const onKey = (e: KeyboardEvent) => {
+			// the stage holds the page: down / up / space / page keys are steps too (the page itself is not scrolling)
+			if (workStage && workStage.holding() && !e.altKey && !e.ctrlKey && !e.metaKey && !document.body.classList.contains('oxygen-menu-open')) {
+				const t = e.target as HTMLElement | null;
+				if (!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) {
+					if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); workStage.step(1); return; }
+					if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); workStage.step(-1); return; }
+				}
+			}
 			if (!trigger.isActive || pos < 0.5) return;
 			const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
 			const k = Math.round(pos) + dir;

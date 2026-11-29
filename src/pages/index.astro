@@ -32,6 +32,9 @@ import CtaSection from '../components/sections/CtaSection.astro';
 		/* The sections after the hero are pulled up over it (the manifesto's negative margin collapses through this wrapper, so the
 		   wrapper itself starts half way down the hero): the box must not catch the pointer, or the hero's own buttons (Start a
 		   project) under it cannot be clicked. The sections themselves take it back (the manifesto stays click-through). */
+		/* While the touch stage holds the page (utils/introStage.ts) the page cannot scroll at all, however hard the flick: the hero
+		   used to be carried up with it, sticky for half a screen and then away. */
+		html.intro-hold { overflow: hidden !important; }
 		.home-flow { pointer-events: none; }
 		.home-flow > :not(#manifesto) { pointer-events: auto; }
 		/* Desktop: the hero stays put for one more screen while it goes out

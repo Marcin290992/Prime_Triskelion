@@ -19,6 +19,8 @@ export const CFG = {
 	// motion
 	tempo: 0.5,           // speed of a step relative to the page's Lenis (1 = its own lerp)
 	handoffAt: 1.5,       // pos at which the manifesto is gone and the page takes over
+	hurry: 2.6,           // coming back up from the page in a fast scroll: the stage runs this much faster and goes straight to the hero
+	hurrySpeed: 1.4,      // px / ms  an upward scroll faster than this is a visitor in a hurry
 	reentry: 0.35,        // coming back from the page the stage starts this far short of the hand-off (the manifesto is already coming in)
 	seamFocus: 0.5,       // where on the screen (share of its height) the first service name comes to rest after the hand-off
 	// looks
@@ -96,6 +98,8 @@ export function initIntroStage(): (() => void) | null {
 	let dead = false;
 	const shown = [true, false];
 	let lightDark: boolean | null = null, lastFill = -1;
+	let boost = 1;                      // > 1 while the stage hurries to the hero after a fast scroll up
+	let scrollT = 0, scrollSeen = window.scrollY;   // for the speed of the page's own scroll
 	let motionRaf = 0, motionT = 0, arrive: (() => void) | undefined, stopAt: number | undefined;
 	let fillRaf = 0, fillTimer = 0, lenisRaf = 0, lenisTries = 0, gateTimer = 0, layoutTimer = 0;
 
@@ -116,6 +120,7 @@ export function initIntroStage(): (() => void) | null {
 			el.webkitTouchCallout = yes ? 'none' : '';
 		}
 		if (flow) flow.style.pointerEvents = yes ? 'none' : '';
+		root.classList.toggle('intro-hold', yes);   // html.intro-hold { overflow: hidden } (index.astro): no native scroll can slip past a hard flick
 	};
 	const grab = () => {
 		on = true;
@@ -222,11 +227,11 @@ export function initIntroStage(): (() => void) | null {
 	function frame(now: number) {
 		const dt = Math.min(0.05, (now - motionT) / 1000);
 		motionT = now;
-		S.pos += (goal - S.pos) * (1 - Math.pow(1 - lerpBase() * CFG.tempo, dt * 60));
+		S.pos += (goal - S.pos) * (1 - Math.pow(1 - Math.min(0.9, lerpBase() * CFG.tempo * boost), dt * 60));
 		if (Math.abs(goal - S.pos) < 0.003) S.pos = goal;
 		render();
 		const cb = arrive;
-		if ((stopAt != null && S.pos >= stopAt && goal >= stopAt) || S.pos === goal) { motionRaf = 0; arrive = undefined; cb?.(); return; }
+		if ((stopAt != null && S.pos >= stopAt && goal >= stopAt) || S.pos === goal) { motionRaf = 0; arrive = undefined; boost = 1; cb?.(); return; }
 		motionRaf = requestAnimationFrame(frame);
 	}
 	const stopFollow = () => { cancelAnimationFrame(motionRaf); motionRaf = 0; };
@@ -291,8 +296,9 @@ export function initIntroStage(): (() => void) | null {
 		else window.scrollTo({ top: handoffY + dist, behavior: 'smooth' });
 	}
 	// coming back up from Services (or a jump to the top): the stage takes the page again
-	function engage(to: number) {
+	function engage(to: number, hurry = false) {
 		if (on) return;
+		boost = hurry ? CFG.hurry : 1;
 		grab();
 		jump(0);
 		S.pos = LAST - CFG.reentry; goal = to; idx = LAST; heroTouched = true;
@@ -307,9 +313,16 @@ export function initIntroStage(): (() => void) | null {
 	}
 	const onScroll = () => {
 		const y = window.scrollY;
+		const now = performance.now();
+		const up = (scrollSeen - y) / Math.max(1, now - scrollT);   // px / ms, positive going up
+		scrollSeen = y; scrollT = now;
 		if (on) {
 			if (y > 0.5) { if (y >= handoffY - 12 && !drag) releaseNow(); else window.scrollTo(0, 0); }
-		} else if (y < handoffY - 12 && ready) engage(y < window.innerHeight * 0.2 ? 0 : 1);
+		} else if (y < handoffY - 12 && ready) {
+			// a fast scroll up is not stopped on the manifesto: the stage hurries on to the hero, and the visitor is not held by it
+			const hurry = up > CFG.hurrySpeed;
+			engage(hurry || y < window.innerHeight * 0.2 ? 0 : 1, hurry);
+		}
 	};
 
 	// ── input: one gesture = one step ──
@@ -326,6 +339,7 @@ export function initIntroStage(): (() => void) | null {
 	const capture = (e: PointerEvent) => { drag.cap = true; try { root.setPointerCapture(e.pointerId); } catch (_) {} };
 	const onDown = (e: PointerEvent) => {
 		if (!free() || e.pointerType === 'mouse') return;
+		boost = 1;   // a finger down is a new gesture: the normal pace
 		drag = { y: e.clientY, ly: e.clientY, t: performance.now(), id: e.pointerId, moved: 0, p0: S.pos, cap: false };
 		if (!(e.target as HTMLElement).closest('button,a')) capture(e);   // taps on buttons and links must still click
 	};
