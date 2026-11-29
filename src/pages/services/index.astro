@@ -172,10 +172,15 @@ const SERVICES = [
     // words follow it down. Every screen alike. The light is made when the card is reached, not up front: one WebGL context at a
     // time, and it is gone again once it has passed.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Three tiers, as on the Projects page. Desktop: as it was. A phone / tablet: the same light, a little shorter (2 s, not 2.6),
+    // and the words come in without a blur (a blur next to a canvas that is redrawn every frame dropped frames on Chrome Android).
+    // A weak touch device (few cores, little memory, save-data): no light at all, no WebGL here: the picture and the words fade in.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const weak = touch && ((navigator.hardwareConcurrency || 8) <= 4 || ((navigator as any).deviceMemory || 8) <= 3 || !!(navigator as any).connection?.saveData);
     const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li'));
     if (!still) {
       cards.forEach((c) => {
-        gsap.set(words(c), { opacity: 0, filter: 'blur(8px)', y: 14 });
+        gsap.set(words(c), touch ? { opacity: 0, y: 14 } : { opacity: 0, filter: 'blur(8px)', y: 14 });
         const img = c.querySelector<HTMLImageElement>('img');
         if (img) img.style.visibility = 'hidden';   // (also in the CSS from the first paint)
       });
@@ -194,7 +199,7 @@ const SERVICES = [
       const title = w.filter((e) => e.classList.contains('sg-title'));
       const lead = w.filter((e) => e.classList.contains('sg-lead'));
       const points = w.filter((e) => e.tagName === 'LI');
-      const into = { opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' };
+      const into = touch ? { opacity: 1, y: 0, ease: 'power3.out' } : { opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' };
       const finish = () => {
         beams[i]?.destroy();
         beams[i] = null;
@@ -212,17 +217,25 @@ const SERVICES = [
       // the plain picture takes over when it has passed), so a phone does it as easily as a laptop.
       // Every card gets the full opening of the first one (the short version looked worse: the front did not have the time to
       // show its torn edge and colours).
+      if (weak) {
+        // a plain entrance: the picture fades in, the words follow it (nothing is drawn on a canvas)
+        img.style.visibility = 'visible';
+        gsap.fromTo(img, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power1.out', clearProps: 'opacity' });
+        gsap.to(w, { ...into, duration: 0.7, stagger: 0.06, delay: 0.25 });
+        return;
+      }
       const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 1.25 });
       beams[i] = beam;
       if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
       beam.setProgress(0);
       const proxy = { p: 0 };
+      const k = touch ? 2 / 2.6 : 1;   // the light's way takes 2 s on a phone / tablet, 2.6 s on a desktop; the words keep their places in it
       gsap.timeline()
-        .to(proxy, { p: 1, duration: 2.6, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+        .to(proxy, { p: 1, duration: 2.6 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
         // the words come down with the light: the name as the front passes the middle, then the line, then the points
-        .to(title, { ...into, duration: 0.85 }, 1.2)
-        .to(lead, { ...into, duration: 0.75 }, 1.55)
-        .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 1.85);
+        .to(title, { ...into, duration: 0.85 }, 1.2 * k)
+        .to(lead, { ...into, duration: 0.75 }, 1.55 * k)
+        .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 1.85 * k);
     }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
     if (!still) cards.forEach((c) => seen.observe(c));
