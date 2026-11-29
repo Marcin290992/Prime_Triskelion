@@ -33,6 +33,8 @@ export interface WorkStageHost {
 export interface WorkStage {
 	goTo(k: number): void;                  // a button: go to picture k (only while the stage has the page)
 	step(dir: 1 | -1): void;                // a key: one picture on / back (only while the stage has the page)
+	catchHere(prefer?: number): void;                      // take the page if it stands inside the zone (after a restored scroll)
+	index(): number;                        // the picture the stage is at (or going to)
 	holding(): boolean;                     // the stage (or its glide) owns the light: the scroll must not drive it
 	destroy(): void;
 }
@@ -318,19 +320,27 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 	addEventListener('scroll', onScroll, { passive: true });
 	ScrollTrigger.addEventListener('refresh', onRefresh);
 
-	// a page that opens already inside the zone (a restored scroll): the stage takes it at the nearest picture
-	{
+	// a page that opens already inside the zone (a restored scroll, coming Back from a project): the stage takes it at the nearest
+	// picture. The section calls this again when the page has finished restoring its scroll (that comes later than the stage).
+	const catchHere = (prefer?: number) => {
+		if (on || gliding || root.classList.contains('pt-restoring')) return;
 		const y = window.scrollY, u = unit();
 		if (y >= stop(0) - CFG.catchAbove * u && y < trigger.end - CFG.catchBelow * u) {
 			let k = 0;
 			for (let i = 1; i <= n; i++) if (Math.abs(stop(i) - y) < Math.abs(stop(k) - y)) k = i;
+			// The stage holds the page at the title's rest whichever picture is showing, so the scroll alone cannot say which one the
+			// visitor left on: the caller remembers it (`prefer`).
+			if (prefer !== undefined && Math.abs(y - stop(0)) < 0.5 * u) k = clamp(prefer, 0, n);
 			engage(k, stop(k));
 		}
-	}
+	};
+	catchHere();
 
 	return {
 		goTo(k) { if (on) { idx = clamp(k, 0, n); tweenTo(idx); } },
 		step(dir) { if (free()) stepBy(dir); },
+		catchHere,
+		index: () => idx,
 		holding: () => on || gliding,
 		destroy() {
 			stopTween(); stopGlide();

@@ -684,6 +684,7 @@ const SCREENS = projects.length + HOLD;
 		};
 
 		let waitRaf = 0, tries = 0;
+	let restoreWatch: MutationObserver | null = null;
 		const attach = () => {
 			lenis = (window as any).__lenis;
 			if (!lenis) { if (++tries < 180) waitRaf = requestAnimationFrame(attach); return; }   // ~3 s, then the plain scroll
@@ -691,6 +692,15 @@ const SCREENS = projects.length + HOLD;
 				cancelAnimationFrame(limitRaf); limitRaf = 0;
 				workStage = createWorkStage({ n, lenis, trigger, stop, unit, smoothExit: !window.matchMedia('(pointer: coarse)').matches, setPos: (p) => place(p), syncFromScroll: () => setFrom(trigger.progress, true) });
 				go = (k) => workStage?.goTo(k);
+				// Back from a project: the page restores its scroll after the stage exists (class pt-restoring); when that is over,
+				// the stage takes the picture the visitor was on (it used to be left showing the title)
+				restoreWatch = new MutationObserver(() => {
+						if (root.classList.contains('pt-restoring')) return;
+						let saved: number | undefined;
+						try { const v = sessionStorage.getItem('pt-sw-idx'); if (v !== null) saved = Number(v); sessionStorage.removeItem('pt-sw-idx'); } catch { /* private mode */ }
+						workStage?.catchHere(saved);
+					});
+				restoreWatch.observe(root, { attributes: true, attributeFilter: ['class'] });
 			} else setupDock();
 		};
 		if (!reduced()) attach();
@@ -720,6 +730,9 @@ const SCREENS = projects.length + HOLD;
 			window.removeEventListener('scroll', onTitleScroll);
 			ScrollTrigger.removeEventListener('refresh', titleTick);
 			cancelAnimationFrame(waitRaf); cancelAnimationFrame(limitRaf); cancelAnimationFrame(titleTickRaf); cancelAnimationFrame(titleRaf);
+			restoreWatch?.disconnect();
+			// leaving with the stage on a picture: remember which, for Back
+			try { if (workStage?.holding()) sessionStorage.setItem('pt-sw-idx', String(workStage.index())); else sessionStorage.removeItem('pt-sw-idx'); } catch { /* private mode */ }
 			workStage?.destroy();
 			dockOff();
 			intro.style.visibility = '';
