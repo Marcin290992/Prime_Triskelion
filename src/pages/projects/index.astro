@@ -178,7 +178,7 @@ const slides = await Promise.all(
 		pointer: { parallax: 0.5, vertical: 0.6, image: 0.008, ease: 3 },
 		// Phones and tablets: the agency's own opening (the chosen card grows to the whole screen, the picture a touch closer), then the
 		// project page; no light beam there (it was filler on a small screen). Desktop skips the growing card: our beam opens it.
-		expand: { duration: 1.2, ease: 'power4.inOut', zoom: matchMedia('(pointer: coarse)').matches ? 1.08 : 1.4, skip: !matchMedia('(pointer: coarse)').matches },
+		expand: { duration: 1.2, ease: 'power4.inOut', zoom: matchMedia('(pointer: coarse)').matches ? 1 : 1.4, skip: !matchMedia('(pointer: coarse)').matches },
 		intro: {
 			delay: 0.5, duration: 4, ease: 'power3.out',
 			noise: { scale: 1.1, speed: 0.4, spread: 0.45, warp: 3.5, twist: 1.5 },
