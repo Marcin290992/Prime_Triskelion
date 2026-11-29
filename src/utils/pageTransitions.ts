@@ -181,7 +181,7 @@ function preparePageExit(event: PreparationEvent): void {
 	const exit = content.length
 		? gsap.to(content, { opacity: 0, duration: heavy ? 0.6 : 0.75, ease: heavy ? 'sine.inOut' : 'power2.inOut' }).then(() => {})
 		: Promise.resolve();
-	if (content.length && !heavy) gsap.to(content, { filter: 'blur(14px)', duration: 0.6, delay: 0.15, ease: 'power2.in' });
+	if (content.length && !heavy) gsap.to(content, { filter: matchMedia('(max-width: 1024px), (pointer: coarse)').matches ? 'blur(6px)' : 'blur(14px)', duration: 0.6, delay: 0.15, ease: 'power2.in' });
 
 	const load = event.loader;
 	event.loader = async () => { await Promise.all([load(), exit]); };

@@ -1263,8 +1263,16 @@ import { createLightRays } from '../../utils/lightRays';
 		const heroSectionEl = document.getElementById('hero');
 		let heroIO: IntersectionObserver | null = null;
 
+		// The opening stage (introStage.ts) dims the light to black well before the hero leaves the screen (the hero is pinned
+		// there, so the observer below still says "visible"): from then on nothing is worth drawing. The new light already
+		// listens to this; the original one drew on every frame behind the manifesto.
+		let raysDark = canvas.dataset.dark === '1';
 		function stopRaysAnimation() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
-		function startRaysAnimation() { if (!rafId && !document.hidden && isHeroVisible && !menuOpen) rafId = requestAnimationFrame(loop); }
+		function startRaysAnimation() { if (!rafId && !document.hidden && isHeroVisible && !menuOpen && !raysDark) rafId = requestAnimationFrame(loop); }
+		canvas.addEventListener('pt:rays-dark', (event) => {
+			raysDark = (event as CustomEvent<boolean>).detail;
+			if (raysDark) stopRaysAnimation(); else startRaysAnimation();
+		});
 
 		// The menu covers the hero: keep the shader from competing with the
 		// menu's own animations for the GPU while it opens (the last frame
@@ -1312,7 +1320,7 @@ import { createLightRays } from '../../utils/lightRays';
 			heroIO.observe(heroSectionEl);
 		}
 
-		rafId = requestAnimationFrame(loop);
+		if (!raysDark) rafId = requestAnimationFrame(loop);
 
 		document.addEventListener('astro:before-swap', () => {
 			cancelAnimationFrame(rafId);

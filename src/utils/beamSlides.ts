@@ -235,16 +235,47 @@ export function createBeamSlides(
 		const v = parseFloat(axis === 0 ? img.dataset.fx ?? '' : img.dataset.fy ?? '');
 		return Number.isFinite(v) ? v : axis === 0 ? 0.5 : 0.4;
 	};
-	const upload = (k: number) => {
+	// Textures go up ONE AT A TIME, in idle time: a texImage2D of a big picture blocks the main thread for tens of ms, and
+	// four of them landing together (or in the middle of a swipe) was a visible hitch. The picture is decoded off the main
+	// thread first (ImageBitmap), and each new texture gets a throwaway 1-pixel draw so the driver really takes it up now,
+	// not on the first frame that shows it.
+	const pending: number[] = [];
+	let pumping = false;
+	const idle = (fn: () => void) => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(fn, { timeout: 160 }) : setTimeout(fn, 40));
+	const warm = (f: Frame) => {
+		gl.viewport(0, 0, 1, 1);
+		gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, f.tex);
+		gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.tex);
+		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+		gl.viewport(0, 0, canvas.width, canvas.height);
+	};
+	const upload = async (k: number) => {
 		const img = images[k];
-		if (dead || !img.naturalWidth) return;
-		if (frames[k + 1]?.ready) return;
-		frames[k + 1] = makeTexture(img, img.naturalWidth, img.naturalHeight, focusOf(img, 0), focusOf(img, 1));
+		if (dead || !img.naturalWidth || frames[k + 1]?.ready) return;
+		let source: TexImageSource = img;
+		let bitmap: ImageBitmap | null = null;
+		try { bitmap = await createImageBitmap(img, { premultiplyAlpha: 'none' }); source = bitmap; } catch { /* the image itself works too */ }
+		if (dead) { bitmap?.close(); return; }
+		gl.deleteTexture(frames[k + 1].tex);
+		frames[k + 1] = makeTexture(source, img.naturalWidth, img.naturalHeight, focusOf(img, 0), focusOf(img, 1));
+		bitmap?.close();
+		warm(frames[k + 1]);
 		requestDraw();
+	};
+	const pump = async () => {
+		const k = pending.shift();
+		if (k !== undefined) await upload(k);
+		if (pending.length && !dead) idle(pump); else pumping = false;
+	};
+	const enqueue = (k: number) => {
+		if (dead || pending.includes(k) || frames[k + 1]?.ready || !images[k].naturalWidth) return;
+		pending.push(k);
+		pending.sort((a, b) => a - b);
+		if (!pumping) { pumping = true; idle(pump); }
 	};
 	images.forEach((img, k) => {
 		frames[k + 1] = { tex: gl.createTexture()!, aspect: 1, ready: false, fx: 0.5, fy: 0.4 };
-		const go = () => upload(k);
+		const go = () => enqueue(k);
 		if (img.complete && img.naturalWidth) go();
 		else img.addEventListener('load', go, { once: true });
 		img.decode?.().then(go).catch(() => {});

@@ -27,12 +27,12 @@ export const CFG = {
 	// looks
 	overlap: 0.2,         // neighbouring steps start showing this much earlier (share of a step): at the midpoint both are partly there
 	stagger: 0.035,       // per element index, for the step coming in
-	stepBlur: 10,         // px  blur of a step's elements out of focus
-	stepBlurLow: 8,       // px  ... on weaker phones
-	heroBlur: 16,         // px  the hero's copy going out: it sinks into the dark in place (no rise, no scale), by the middle of the step
-	heroBlurLow: 12,
-	wordBlur: 7,          // px  blur of manifesto words the fill has not reached
-	wordBlurLow: 6,
+	stepBlur: 7,          // px  blur of a step's elements out of focus
+	stepBlurLow: 5,       // px  ... on weaker phones
+	heroBlur: 10,         // px  the hero's copy going out: it sinks into the dark in place (no rise, no scale), by the middle of the step
+	heroBlurLow: 7, 
+	wordBlur: 5,          // px  blur of manifesto words the fill has not reached
+	wordBlurLow: 4,
 	fillTime: 1.9,        // s   the manifesto filling itself
 	soft: 0.4,            // softness of the fill's edge
 	emptyTime: 1.2,       // s   the fill emptying when leaving for the hero
@@ -167,7 +167,7 @@ export function initIntroStage(): (() => void) | null {
 		applyLight(1 - smooth(p / 0.25));
 		const blur = smooth(p / 0.25), dark = smooth((p - 0.1) / 0.3), live = v < 1;
 		blurLayer.style.visibility = blur > 0 && live ? 'visible' : 'hidden';
-		blurLayer.style.backdropFilter = blurLayer.style.webkitBackdropFilter = blur > 0 ? `blur(${(blur * 5.5).toFixed(1)}px)` : '';
+		blurLayer.style.backdropFilter = blurLayer.style.webkitBackdropFilter = blur > 0 ? `blur(${(blur * 3.2).toFixed(1)}px)` : '';
 		veil.style.visibility = dark > 0 && live ? 'visible' : 'hidden';
 		veil.style.opacity = dark.toFixed(3);
 
