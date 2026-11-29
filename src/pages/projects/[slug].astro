@@ -70,6 +70,9 @@ const [line1, line2] = d.titleLines;
           <div class="wos-pd__side-inner" id="wos-stage">
             <!-- phone/tablet: the title alone on black, laid over the panel; scroll blurs it away
                  and the panel comes up out of blur in the same place -->
+            <!-- phone/tablet: the hero picture behind the panel (the one the Projects light leaves on screen), with a scrim over it -->
+            <img class="wos-mpic" src={d.heroImage.src} alt="" aria-hidden="true" draggable="false" />
+            <div class="wos-mscrim" aria-hidden="true"></div>
             <div class="wos-splash" aria-hidden="true">
               <span class="wos-splash__title">{line1}<br/>{line2}</span>
             </div>
@@ -692,7 +695,8 @@ const [line1, line2] = d.titleLines;
      MOBILE — the desktop's scenes, on a finger scroll
      (scroll is the global Lenis from Layout.astro, see utils/touchLenis.ts on touch)
   ───────────────────────────────────────── */
-  .wos-splash { display: none; }
+  .wos-splash, .wos-mpic, .wos-mscrim { display: none; }
+  :global(html.pt-slider-in) .wos-pd__side-inner { --cin-scrim: 0; }
   .wos-splash__title { opacity: 0; display: block; }
 
   @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
@@ -705,6 +709,25 @@ const [line1, line2] = d.titleLines;
       box-sizing: border-box;
       padding: 5rem 0 6rem;
     }
+    /* The picture and its scrim: one screen tall from the top of the stage, the full width of the screen, behind the panel. */
+    .wos-mpic, .wos-mscrim {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: calc(50% - 50vw);
+      width: 100vw;
+      height: 100svh;
+      height: calc(var(--app-stable-vh, 1svh) * 100);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .wos-mpic { object-fit: cover; }
+    .wos-mscrim {
+      background:
+        linear-gradient(to bottom, rgb(var(--c-bg) / 0.55) 0%, rgb(var(--c-bg) / 0.7) 45%, rgb(var(--c-bg) / 0.88) 80%, rgb(var(--c-bg)) 100%);
+      opacity: var(--cin-scrim, 1);
+    }
+    .wos-pd__side-inner > :not(.wos-mpic):not(.wos-mscrim):not(.wos-splash) { position: relative; z-index: 1; }
     .wos-splash {
       position: absolute;
       /* One screen tall from the top of the stage, so the title is centred on the
@@ -788,7 +811,9 @@ const [line1, line2] = d.titleLines;
     const stage = document.getElementById('wos-stage');
     if (!stage) return;
     stage.querySelector<HTMLElement>('.wos-splash')?.style.setProperty('display', 'none');
-    try { sessionStorage.removeItem('pt-from-slider'); } catch { /* private mode */ }   // (only the desktop hero uses it)
+    // Arriving from the Projects light: the picture is already on screen (see .wos-mpic), the scrim comes in over it, then the panel.
+    let fromSlider = false;
+    try { fromSlider = sessionStorage.getItem('pt-from-slider') === '1'; sessionStorage.removeItem('pt-from-slider'); } catch { /* private mode */ }
 
     // The tab timer may run only once the panel is fully out of blur.
     const gate = (on: boolean) => {
@@ -797,13 +822,15 @@ const [line1, line2] = d.titleLines;
       document.dispatchEvent(new CustomEvent('wos:tabs-gate', { detail: on }));
     };
     const items = stage.querySelectorAll<HTMLElement>('.wos-pd__topbar, .wos-pd__meta, .wos-pd__title, .wos-pd__sub, .wos-pd__cats, .wos-pd__tabs, .wos-pd__actions');
-    if (reducedMotion() || subpageMode() === 'none') { gsap.set(items, { opacity: 1, filter: 'none' }); return; }
+    if (reducedMotion() || subpageMode() === 'none') { gsap.set(items, { opacity: 1, filter: 'none' }); gsap.set(stage, { '--cin-scrim': 1 }); return; }
 
     gsap.set(items, { opacity: 0, filter: 'blur(12px)' });
+    if (fromSlider) gsap.set(stage, { '--cin-scrim': 0 });
     (window as any).__wosTabsGate = false;
     afterPageTransition(() => {
+      if (fromSlider) gsap.to(stage, { '--cin-scrim': 1, duration: 0.7, ease: 'sine.inOut', delay: 0.1 });
       gsap.to(items, {
-        opacity: 1, filter: 'blur(0px)', stagger: 0.1, duration: 0.6, ease: 'sine.out', delay: 0.15,
+        opacity: 1, filter: 'blur(0px)', stagger: 0.1, duration: 0.6, ease: 'sine.out', delay: fromSlider ? 0.45 : 0.15,
         onComplete: () => gate(true),
       });
     });
