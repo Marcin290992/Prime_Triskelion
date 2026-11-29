@@ -176,7 +176,9 @@ const slides = await Promise.all(
 		fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: matchMedia('(pointer: coarse)').matches ? 0.25 : 0.5, still: matchMedia('(pointer: coarse)').matches },
 		grain: { amount: 0.11, blend: 0.1 },
 		pointer: { parallax: 0.5, vertical: 0.6, image: 0.008, ease: 3 },
-		expand: { duration: 1.2, ease: 'power4.inOut', zoom: 1.4, skip: true },
+		// Phones and tablets: the agency's own opening (the chosen card grows to the whole screen, the picture a touch closer), then the
+		// project page; no light beam there (it was filler on a small screen). Desktop skips the growing card: our beam opens it.
+		expand: { duration: 1.2, ease: 'power4.inOut', zoom: matchMedia('(pointer: coarse)').matches ? 1.08 : 1.4, skip: !matchMedia('(pointer: coarse)').matches },
 		intro: {
 			delay: 0.5, duration: 4, ease: 'power3.out',
 			noise: { scale: 1.1, speed: 0.4, spread: 0.45, warp: 3.5, twist: 1.5 },
@@ -213,6 +215,13 @@ const slides = await Promise.all(
 			await el.decode().catch(() => {});
 			const next = matchMedia('(min-width: 1025px)').matches ? heroLarge : heroSmall;
 			if (href && next) { const h = new Image(); h.src = next; await Promise.race([h.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]); }
+			if (touch && href) {
+				// the card has already grown to the whole screen (the engine's own expand): straight on to the page, which starts on the same picture
+				engine.pause();
+				try { sessionStorage.setItem('pt-from-slider', '1'); } catch { /* private mode */ }
+				cutNextTransition(false); navigate(href);
+				return;
+			}
 			// the ribbon is going out and the light takes over: stop drawing the ribbon (on a phone two WebGL scenes at once, and
 			// a CSS blur over a full-screen canvas, starved the compositor: the menu's beam stuttered)
 			if (href) engine.pause();   // (a placeholder with no page stays here: the ribbon must still be there on Back)
@@ -252,6 +261,8 @@ const slides = await Promise.all(
 			const i = slides.findIndex((sl) => sl.name === titleEl.textContent);
 			if (i < 0) return;
 			current = i;
+			// touch: a card with a page grows to the whole screen; a placeholder (no page) keeps the plain beam opening
+			CONFIG.expand.skip = !touch || !slides[i].href;
 			metaEl.textContent = slides[i].meta;
 			ticks.forEach((t, k) => t.classList.toggle('is-active', k === i));
 			left.classList.add('is-swap');
@@ -276,7 +287,7 @@ const slides = await Promise.all(
 			slides,
 			titleElement: titleEl,
 			counterElement: countEl,
-			onExpand: () => {},
+			onExpand: (expanded: boolean) => { if (touch) gsap.to(info, { opacity: expanded ? 0 : 1, duration: 0.5, ease: 'power2.out', overwrite: true }); },
 			onOpen: openProject,
 		});
 
