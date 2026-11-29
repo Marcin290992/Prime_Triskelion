@@ -200,6 +200,13 @@ import portrait from '../img/portrait-top.webp';
       margin-bottom: -100svh;
       margin-bottom: calc(var(--app-stable-vh, 1svh) * -100);
     }
+    /* A mouse: the scene's timeline is shorter (initAboutMobileReveal), 0.98 of it over about 130 screen-heights of scroll per unit */
+    @media (hover: hover) and (pointer: fine) {
+      .am-reveal {
+        height: 230svh;
+        height: calc(var(--app-stable-vh, 1svh) * 230);
+      }
+    }
     /* Positioned so it paints above the sticky pin's black veil it now
        overlaps by that 25%. */
     .am-after {
@@ -620,11 +627,17 @@ import portrait from '../img/portrait-top.webp';
     // dark between them (it was 0.26 of the timeline, about 40% of a screen of scroll with nothing on it), and the light's
     // end is the end of the scene: the page takes the next one at once (the empty tail is gone).
     const o = 0.28; // light out (0–0.2), title dissolves (0.2–0.44), a breath of dark, then the name at 0.49
-    tl.fromTo([wordL, wordR], { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(16px)', duration: 0.24, ease: 'sine.in' }, 0.2)
-      .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.04 }, 0.06 + o + hold)
-      .set(scene, { visibility: 'visible' }, 0.1 + o + hold)
-      .fromTo(scene, { '--pc': -100 }, { '--pc': 190, duration: 0.9, ease: 'none' }, 0.1 + o + hold)
-      .set(scene, { visibility: 'hidden' }, 1.0 + o + hold);
+    // A mouse scrubs this scene with the scroll, and its length is the scroll it costs: shorter (the title is held and dissolves
+    // sooner, the light's way is 0.62 of the timeline instead of 0.9, with the reveal's height cut to match, see .am-reveal).
+    // Touch plays the same timeline on the clock (aboutStage.ts), so its numbers stay as they were.
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const titleAt = mouse ? 0.1 : 0.2, titleDur = mouse ? 0.2 : 0.24;
+    const sweepAt = mouse ? 0.36 : 0.1 + o + hold, sweepDur = mouse ? 0.62 : 0.9;
+    tl.fromTo([wordL, wordR], { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(16px)', duration: titleDur, ease: 'sine.in' }, titleAt)
+      .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.04 }, sweepAt - 0.04)
+      .set(scene, { visibility: 'visible' }, sweepAt)
+      .fromTo(scene, { '--pc': -100 }, { '--pc': 190, duration: sweepDur, ease: 'none' }, sweepAt)
+      .set(scene, { visibility: 'hidden' }, sweepAt + sweepDur);
 
     // The light goes out (and comes back) on the clock, never on the scroll:
     // one slow fade of the same length however fast you scroll. Scrubbing it
@@ -807,7 +820,7 @@ import portrait from '../img/portrait-top.webp';
     const travel = () => window.innerHeight + inner.offsetHeight;
     const develop = 0.14;
     // The scene's own length (the pin holds for 62% of it, see `end`).
-    const baseDist = () => window.innerHeight * 1.5 + travel() * 0.5;
+    const baseDist = () => window.innerHeight * 1.1 + travel() * 0.4;   // (was 1.5 and 0.5: the pin took 1.4 screens, now about 1.1)
     const holdDist = () => 0;
 
     const tl = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
@@ -838,7 +851,7 @@ import portrait from '../img/portrait-top.webp';
 
     const pinDist = () => (baseDist() + holdDist()) * 0.62;
     if (tiles) {
-      const EARLY = 0.5; // the tiles start when the section is half on screen
+      const EARLY = 0.4; // the tiles start when the section is 40% on screen (was half: the light was gone and they had not begun)
       _acPin = ScrollTrigger.create({
         trigger: section, start: 'top top', end: () => `+=${pinDist()}`, pin: true, invalidateOnRefresh: true,
       });
