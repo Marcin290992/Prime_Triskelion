@@ -232,6 +232,23 @@ import portrait from '../img/portrait-top.webp';
       bottom: 0;
       flex-shrink: 0;
     }
+    /* The opening as a stage (phones and tablets, utils/aboutStage.ts): the scene is a fixed layer played on the clock, so the
+       reveal takes no scroll room of its own and the About section starts at the top of the page, under it. The stage hides
+       itself when the light has passed; the portrait's tiles (scrubbed, pinned) begin with the first scroll. */
+    @media (hover: none) and (pointer: coarse) {
+      html.about-stage .am-reveal { height: 0; margin-bottom: 0; z-index: 60; }
+      html.about-stage .am-reveal__pin {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100svh;
+        height: calc(var(--app-stable-vh, 1svh) * 100);
+      }
+      /* (not Safari, see initAboutMobileReveal: Chrome's URL bar is at the top, so the layer is held by its bottom edge) */
+      html.about-stage .am-reveal--bottom .am-reveal__pin { top: auto; bottom: 0; }
+      html.about-hold { overflow: hidden !important; }
+    }
     /* Black layer between photo and title; faded out by scroll.
        The pin is as tall as the page's first, toolbar-shown viewport. When
        the browser's toolbar slides away the viewport grows past it — at the
@@ -472,6 +489,7 @@ import portrait from '../img/portrait-top.webp';
   import ScrollTrigger from 'gsap/ScrollTrigger';
   import { afterPageTransition, revealAfterHero, titleIn } from '../utils/afterPageTransition';
   import { isSafari } from '../utils/isSafari';
+  import { initAboutStage, isTouchAboutStage, type AboutStage } from '../utils/aboutStage';
   import { initFaceTiles, type FaceTiles } from '../utils/faceTiles';
 
   gsap.registerPlugin(ScrollTrigger);
@@ -494,6 +512,7 @@ import portrait from '../img/portrait-top.webp';
   // (its sticky pin holds for exactly that distance, then scrolls away into
   // the name/bio below).
   let _amRevealST: ScrollTrigger | null = null;
+  let _aboutStage: AboutStage | null = null;
   function initAboutMobileReveal() {
     const reveal = document.querySelector<HTMLElement>('.am-reveal');
     const pin    = document.querySelector<HTMLElement>('.am-reveal__pin');
@@ -546,6 +565,17 @@ import portrait from '../img/portrait-top.webp';
         gsap.to(rays, { opacity: 1, duration: 1.2, ease: 'power2.out', overwrite: 'auto' });
       }
     };
+
+    // Phones and tablets: the scene is played on the clock, one gesture for the whole of it (utils/aboutStage.ts); the scroll
+    // only takes over when the light has passed. Everything else (a mouse, reduced motion) keeps the scrubbed scene below.
+    if (isTouchAboutStage()) {
+      _aboutStage?.destroy();
+      const stage = initAboutStage({ tl, setRays, pin });
+      _aboutStage = stage;
+      afterPageTransition(() => stage.open());
+      document.addEventListener('astro:before-swap', () => { stage.destroy(); if (_aboutStage === stage) _aboutStage = null; }, { once: true });
+      return;
+    }
 
     _amRevealST = ScrollTrigger.create({
       animation: tl,

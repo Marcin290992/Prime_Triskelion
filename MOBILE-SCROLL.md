@@ -81,6 +81,19 @@ Services ──scroll w dół──▶ tytuł się zapiął ──▶ scena prze
 
 **Tytuł „Selected work":** wchodzi na zegarze (0,95 s), gdy ostatnia opcja Services wyjdzie u góry, a wychodzi w 0,45 s przy powrocie w górę. Scroll decyduje tylko kiedy (histereza: wejście powyżej 0,12, wyjście poniżej 0,02). Przy scrubie powolny scroll zostawiał tytuł w połowie rozmycia.
 
+## Strona About: wstęp jako scena (`aboutStage.ts`)
+
+Ta sama zasada co hero i manifest: na dotyku (`(hover: none) and (pointer: coarse)`, bez reduced motion) wstęp About nie jest sterowany scrollem. **Jedno machnięcie gra cały wstęp na zegarze** (tytuł „Who's Behind?" rozpuszcza się, światło przechodzi po imieniu i portrecie, `CFG.forwardMs` = 3,4 s), a gdy światło przejdzie i znów jest ciemno, **scena oddaje stronę** (chowa się, startuje Lenis). Portret z kafelków (przypięty, sterowany scrollem, `initAboutContent`) zaczyna się wtedy od pierwszego scrolla: scena kończy się tam, gdzie wjeżdża pierwszy kafelek.
+
+- Oś czasu sceny (`tl` w `initAboutMobileReveal`) jest ta sama co na desktopie; scena tylko ją gra (`gsap.to(tl, { progress })`) zamiast podpiąć ją do ScrollTrigger.
+- Warstwa sceny jest `position: fixed` (`html.about-stage`), a `.am-reveal` nie ma własnej wysokości, więc sekcja About zaczyna się na górze strony, pod sceną. Nie ma pinu ani 305 ekranów scrolla.
+- Drugie machnięcie w trakcie przejazdu przyspiesza go (`hurry`). Machnięcie w dół na górze strony (albo kółko w górę, strzałka w górę) przejmuje stronę i gra scenę do tytułu.
+- Przywrócony scroll (powrót z innej strony, kotwica) albo reduced motion: scena nie gra, strona jest od razu oddana (`releaseNow`).
+- Wejście jest przyjmowane `readyMs` po zakończeniu przejścia strony (tytuł ma swoje wejście), najpóźniej po `failsafeMs`.
+- Do strojenia: `ABOUT_CFG` na górze `aboutStage.ts`; oddech czerni między tytułem a światłem to `o` w `initAboutMobileReveal`.
+
+Do sprawdzenia na prawdziwym iPhonie i Androidzie: czy 3,4 s przejazdu jest przyjemne, czy drugie machnięcie dobrze go przyspiesza, czy kafelki zaczynają się płynnie po oddaniu strony, i powrót palcem w dół na górze strony.
+
 ## Strona /projects (indeks projektów)
 
 Ten sam mechanizm (`workStage.ts`, bez zmian) prowadzi listę projektów na telefonie: **jedno machnięcie = jeden projekt**.

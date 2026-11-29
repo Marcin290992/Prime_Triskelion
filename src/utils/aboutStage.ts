@@ -1,0 +1,211 @@
+// The About opening on PHONES and TABLETS (touch): the title and the light are one scene played on the CLOCK, not scrubbed by the
+// scroll (the method of MOBILE-SCROLL.md: one gesture = one step, the same time on every phone, never left half way).
+//
+//   progress 0 = "Who's Behind?" on black, 1 = the light has passed and it is dark again (the scene's timeline, built in about.astro)
+//
+//  - one gesture (swipe up, wheel, key) plays the scene from the title to the end, in CFG.forwardMs; a second gesture while it
+//    plays hurries it on
+//  - when it is over the stage lets the page go (hides itself, starts Lenis) and the portrait's tiles (a scrubbed, pinned scene
+//    below, about.astro) begin with the first scroll: the stage stops where the first tile starts to come in
+//  - at the top of the page a swipe down / wheel up takes the page again and plays the scene back to the title
+//  - a restored scroll (back from another page, an anchor) or reduced motion: no stage, the page is simply let go
+//
+// Only the mechanism lives here: the look (the timeline, the markup) stays in about.astro. Everything tunable is in CFG.
+
+import gsap from 'gsap';
+import { createWheelGesture } from './wheelGesture';
+
+export const ABOUT_CFG = {
+	forwardMs: 3400,     // ms  title -> the light has passed (a full run)
+	backMs: 2200,        // ms  the way back to the title
+	hurry: 3.5,          // a second gesture while it plays: the run goes this much faster
+	commitDist: 0.06,    // share of the height a swipe must travel ...
+	commitSpeed: 0.3,    // ... or this speed, px / ms
+	captureAfter: 6,     // px  a drag captures the pointer only after this
+	readyMs: 700,        // ms  input opens this long after the page has arrived (the title's own entrance)
+	failsafeMs: 2800,    // ms  ... and at the latest this long after the stage started
+};
+
+export const isTouchAboutStage = () =>
+	matchMedia('(hover: none) and (pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export interface AboutStageHost {
+	tl: gsap.core.Timeline;                 // the scene, paused; progress 0 = title, 1 = the light has passed
+	setRays: (off: boolean) => void;        // the veil's light goes out / comes back (about.astro)
+	pin: HTMLElement;                       // the fixed layer that carries the scene
+}
+
+export interface AboutStage {
+	open(): void;                           // start taking input (the page's entrance is over)
+	destroy(): void;
+}
+
+export function initAboutStage(host: AboutStageHost): AboutStage {
+	const { tl, setRays, pin } = host;
+	const root = document.documentElement;
+	const C = ABOUT_CFG;
+
+	let on = true;                          // the stage holds the page
+	let ready = false;
+	let dead = false;
+	let lenis: any = null, weStopped = false, lenisRaf = 0, lenisTries = 0;
+	let tween: gsap.core.Tween | null = null;
+	let heading = 0;                        // where the run is going (0 title, 1 end)
+	let drag: { y: number; t: number; id: number; cap: boolean; moved: number } | null = null;
+	let gateTimer = 0;
+	const menuOpen = () => document.body.classList.contains('oxygen-menu-open');
+
+	// ── holding the page (inline styles: a stylesheet rule for these did not reliably reach the page) ──
+	const lock = (yes: boolean) => {
+		root.classList.toggle('about-hold', yes);   // html.about-hold { overflow: hidden } (about.astro)
+		for (const el of [root.style, document.body.style] as any[]) {
+			el.touchAction = yes ? 'none' : '';
+			el.overscrollBehavior = yes ? 'none' : '';
+			el.userSelect = yes ? 'none' : '';
+			el.webkitUserSelect = yes ? 'none' : '';
+			el.webkitTouchCallout = yes ? 'none' : '';
+		}
+	};
+	const holdLenis = () => { if (lenis && !lenis.isStopped) { lenis.stop(); weStopped = true; } };
+	const releaseLenis = () => { if (lenis && weStopped) { lenis.start(); weStopped = false; } };
+	// Lenis is created a frame or so after the page loads: picked up when it appears
+	const attachLenis = () => {
+		lenis = (window as any).__lenis;
+		if (lenis) { if (on) holdLenis(); return; }
+		if (++lenisTries < 120) lenisRaf = requestAnimationFrame(attachLenis);
+	};
+	const keepHeld = () => { if (on) holdLenis(); };
+
+	// ── the run ──
+	const play = (to: number) => {
+		const from = tl.progress();
+		tween?.kill();
+		heading = to;
+		const dist = Math.abs(to - from);
+		if (dist < 0.0005) { tween = null; if (to === 1) handOff(); return; }
+		tween = gsap.to(tl, {
+			progress: to,
+			duration: ((to > from ? C.forwardMs : C.backMs) / 1000) * dist,
+			ease: 'none',
+			overwrite: true,
+			onUpdate: () => setRays(tl.progress() >= 0.03),
+			onComplete: () => { tween = null; if (to === 1) handOff(); },
+		});
+	};
+
+	// The light has passed and it is dark: the page is let go. Its first scroll begins the portrait's tiles.
+	function handOff() {
+		if (dead || !on) return;
+		on = false;
+		pin.style.visibility = 'hidden';
+		lock(false);
+		releaseLenis();
+	}
+	// The visitor is back at the top and asks for the title again: the stage takes the page and plays the scene back.
+	function engage() {
+		if (on || !ready || dead || window.scrollY > 1) return;
+		on = true;
+		pin.style.visibility = '';
+		lock(true);
+		holdLenis();
+		tl.progress(1);
+		play(0);
+	}
+	// the page came up already past the stage (a restored scroll, an anchor): nothing to play, just let go
+	function releaseNow() {
+		tween?.kill(); tween = null;
+		tl.progress(1);
+		setRays(true);
+		handOff();
+	}
+
+	// one gesture
+	const step = (dir: 1 | -1) => {
+		if (!ready || dead || menuOpen()) return;
+		if (on) {
+			if (dir > 0) {
+				if (tween && heading === 1) tween.timeScale(C.hurry);   // already running: hurry it on
+				else play(1);
+			} else play(0);
+		} else if (dir < 0) engage();
+	};
+
+	// ── input ──
+	const onKey = (e: KeyboardEvent) => {
+		if (!ready || e.altKey || e.ctrlKey || e.metaKey || menuOpen()) return;
+		const t = e.target as HTMLElement | null;
+		if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+		if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { if (on) { e.preventDefault(); step(1); } }
+		else if (['ArrowUp', 'PageUp'].includes(e.key)) { if (on || window.scrollY <= 1) { if (on) e.preventDefault(); step(-1); } }
+	};
+	const capture = (e: PointerEvent) => { if (drag) drag.cap = true; try { root.setPointerCapture(e.pointerId); } catch (_) {} };
+	const onDown = (e: PointerEvent) => {
+		if (e.pointerType === 'mouse' || !ready || menuOpen()) return;
+		if (!on && window.scrollY > 1) return;
+		drag = { y: e.clientY, t: performance.now(), id: e.pointerId, cap: false, moved: 0 };
+		if (on && !(e.target as HTMLElement).closest('button,a')) capture(e);
+	};
+	const onMove = (e: PointerEvent) => {
+		if (!drag || e.pointerId !== drag.id) return;
+		drag.moved = Math.max(drag.moved, Math.abs(e.clientY - drag.y));
+		if (on && !drag.cap && drag.moved > C.captureAfter) capture(e);
+	};
+	const onUp = (e: PointerEvent) => {
+		if (!drag || e.pointerId !== drag.id) return;
+		const y = e.type === 'pointercancel' ? drag.y : e.clientY;   // a cancelled pointer reports y = 0
+		const d = y - drag.y, v = d / Math.max(1, performance.now() - drag.t);
+		drag = null;
+		try { root.releasePointerCapture(e.pointerId); } catch (_) {}
+		if (Math.abs(d) > innerHeight * C.commitDist || Math.abs(v) > C.commitSpeed) step(d < 0 ? 1 : -1);
+	};
+	const wheelStep = createWheelGesture((dir) => step(dir));
+	const onWheel = (e: WheelEvent) => {
+		if (!ready || menuOpen()) return;
+		if (on) e.preventDefault();
+		else if (!(e.deltaY < 0 && window.scrollY <= 1)) return;
+		wheelStep(e);
+	};
+	// While the stage holds the page nothing may scroll it; if something does (a restored scroll, an anchor) the stage lets go.
+	const onScroll = () => { keepHeld(); if (on && window.scrollY > 1) releaseNow(); };
+
+	// ── start ──
+	root.classList.add('about-stage');
+	tl.pause(0);
+	if (window.scrollY > 1) { on = false; tl.progress(1); setRays(true); pin.style.visibility = 'hidden'; }
+	else { lock(true); }
+	attachLenis();
+	gateTimer = window.setTimeout(() => { ready = true; }, C.failsafeMs);
+
+	addEventListener('keydown', onKey);
+	document.addEventListener('touchstart', keepHeld, { capture: true, passive: true });
+	document.addEventListener('pointerdown', keepHeld, { capture: true, passive: true });
+	addEventListener('wheel', onWheel, { passive: false });
+	document.addEventListener('pointerdown', onDown);
+	document.addEventListener('pointermove', onMove);
+	document.addEventListener('pointerup', onUp);
+	document.addEventListener('pointercancel', onUp);
+	addEventListener('scroll', onScroll, { passive: true });
+
+	return {
+		open() { if (!dead) { clearTimeout(gateTimer); gateTimer = window.setTimeout(() => { ready = true; }, C.readyMs); } },
+		destroy() {
+			dead = true;
+			tween?.kill();
+			cancelAnimationFrame(lenisRaf);
+			clearTimeout(gateTimer);
+			removeEventListener('keydown', onKey);
+			document.removeEventListener('touchstart', keepHeld, true);
+			document.removeEventListener('pointerdown', keepHeld, true);
+			removeEventListener('wheel', onWheel);
+			document.removeEventListener('pointerdown', onDown);
+			document.removeEventListener('pointermove', onMove);
+			document.removeEventListener('pointerup', onUp);
+			document.removeEventListener('pointercancel', onUp);
+			removeEventListener('scroll', onScroll);
+			lock(false);
+			releaseLenis();
+			root.classList.remove('about-stage');
+			pin.style.visibility = '';
+		},
+	};
+}
