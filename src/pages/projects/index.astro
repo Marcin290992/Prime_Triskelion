@@ -69,11 +69,14 @@ const slides = await Promise.all(
 	#pz-page.is-intro .pz-left, #pz-page.is-intro .pz-nav, #pz-page.is-intro .pz-count { opacity: 0; }
 	.pz-left { position: relative; display: grid; gap: 0.45rem; min-width: 0; }
 	.pz-meta {
-		margin: 0; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(var(--c-cream) / 0.88);
+		margin: 0; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(var(--c-red));
+		/* a shadow under each letter (not a pool or a gradient behind the text): tight, so it holds over a bright picture */
+		text-shadow: 0 1px 2px rgb(0 0 0 / 0.85), 0 2px 8px rgb(0 0 0 / 0.55);
 	}
 	.pz-title {
 		margin: 0; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.92;
 		font-size: clamp(1.15rem, 1.7vw, 1.7rem); color: rgb(var(--c-cream));
+		text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 3px 12px rgb(0 0 0 / 0.6);
 	}
 	/* the name and line come in out of blur each time the project changes (script adds .is-swap) */
 	.pz-title, .pz-meta { transition: opacity 0.5s ease, filter 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
