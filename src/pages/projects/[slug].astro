@@ -28,7 +28,7 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
       <div class="wos-cin__image" aria-hidden="true">
         <picture>
           <source media="(min-width: 1025px)" srcset={heroLarge}>
-          <img src={heroSmall} alt="" draggable="false" decoding="async" fetchpriority="high">
+          <img src={heroSmall} alt="" draggable="false" fetchpriority="high">
         </picture>
       </div>
       <div class="wos-cin__texts" aria-hidden="true">
@@ -78,7 +78,7 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
             <!-- phone/tablet: the title alone on black, laid over the panel; scroll blurs it away
                  and the panel comes up out of blur in the same place -->
             <!-- phone/tablet: the hero picture behind the panel (the one the Projects light leaves on screen), with a scrim over it -->
-            <img class="wos-mpic" src={heroSmall} alt="" aria-hidden="true" draggable="false" decoding="async" fetchpriority="high" />
+            <img class="wos-mpic" src={heroSmall} alt="" aria-hidden="true" draggable="false" fetchpriority="high" />
             <div class="wos-mscrim" aria-hidden="true"></div>
             <div class="wos-splash" aria-hidden="true">
               <span class="wos-splash__title">{line1}<br/>{line2}</span>

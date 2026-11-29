@@ -15,6 +15,10 @@ const slides = await Promise.all(
 		slug: p.slug,
 		img: (await getImage({ src: p.card, width: 1600 })).src,
 		href: p.detail ? hrefOf(p) : '',
+		// the project page's own hero picture (same sizes and settings as projects/[slug].astro, so it is the very same file):
+		// fetched and decoded before the page opens, so it is on screen from the first frame (no blink while it loads)
+		heroSmall: p.detail ? (await getImage({ src: p.detail.heroImage, width: 1200, format: 'webp', quality: 72 })).src : '',
+		heroLarge: p.detail ? (await getImage({ src: p.detail.heroImage, width: 2400, format: 'webp', quality: 76 })).src : '',
 	}))
 );
 ---
@@ -184,7 +188,7 @@ const slides = await Promise.all(
 		const page = document.getElementById('pz-page');
 		const host = document.getElementById('pz-slider');
 		if (!page || !host) return;
-		const slides: Array<{ name: string; meta: string; slug: string; img: string; href: string }> = JSON.parse(document.getElementById('pz-data')!.textContent || '[]');
+		const slides: Array<{ name: string; meta: string; slug: string; img: string; href: string; heroSmall: string; heroLarge: string }> = JSON.parse(document.getElementById('pz-data')!.textContent || '[]');
 		const titleEl = document.getElementById('pz-title')!;
 		const metaEl = document.getElementById('pz-meta')!;
 		const nav = document.getElementById('pz-nav')!;
@@ -203,10 +207,12 @@ const slides = await Promise.all(
 		// from the bottom) passes over the project's picture, full screen, while the ribbon is still going out (no dark pause in
 		// between), and the project page follows with the picture already in place. About 1.4 s in all.
 		const openProject = async (index: number) => {
-			const { img, href } = slides[index];
+			const { img, href, heroSmall, heroLarge } = slides[index];
 			const el = new Image();
 			el.src = img;
 			await el.decode().catch(() => {});
+			const next = matchMedia('(min-width: 1025px)').matches ? heroLarge : heroSmall;
+			if (href && next) { const h = new Image(); h.src = next; await Promise.race([h.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]); }
 			// the ribbon is going out and the light takes over: stop drawing the ribbon (on a phone two WebGL scenes at once, and
 			// a CSS blur over a full-screen canvas, starved the compositor: the menu's beam stuttered)
 			if (href) engine.pause();   // (a placeholder with no page stays here: the ribbon must still be there on Back)

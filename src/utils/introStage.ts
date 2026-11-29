@@ -19,6 +19,7 @@ export const CFG = {
 	// motion
 	tempo: 0.5,           // speed of a step relative to the page's Lenis (1 = its own lerp)
 	handoffAt: 1.5,       // pos at which the manifesto is gone and the page takes over
+	backTempo: 2.0,       // coming back up from the page (the manifesto, then the hero): the stage runs this much faster than going down
 	hurry: 2.6,           // coming back up from the page in a fast scroll: the stage runs this much faster and goes straight to the hero
 	hurrySpeed: 1.4,      // px / ms  an upward scroll faster than this is a visitor in a hurry
 	reentry: 0.35,        // coming back from the page the stage starts this far short of the hand-off (the manifesto is already coming in)
@@ -266,7 +267,7 @@ export function initIntroStage(): (() => void) | null {
 			if (back) { setFill(1); render(); }
 			else fillTo(1, CFG.fillTime * 1000, 0);   // reached the text: it fills itself
 		} else if (n !== LAST) {
-			fillTo(0, CFG.emptyTime * 1000, 0.25);    // left it for the hero: it empties, ready for the next time
+			fillTo(0, CFG.emptyTime * 1000 / boost, 0.25 / boost);    // left it for the hero: it empties, ready for the next time
 		}
 		// n === LAST: going out to the page, the text leaves as it stands
 	}
@@ -307,7 +308,7 @@ export function initIntroStage(): (() => void) | null {
 	// blur), then the hero. A fast scroll up (`hurry`) goes straight on to the hero, quicker.
 	function engage(to: number, hurry = false) {
 		if (on) return;
-		boost = hurry ? CFG.hurry : 1;
+		boost = hurry ? CFG.hurry : CFG.backTempo;
 		returning = false;
 		grab();
 		jump(0);
