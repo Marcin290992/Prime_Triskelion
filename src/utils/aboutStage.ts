@@ -231,7 +231,7 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 	root.classList.add('about-stage');
 	tl.pause(0);
 	if (window.scrollY > 1) { on = false; tl.progress(1); setRays(true); pin.style.visibility = 'hidden'; }
-	else { lock(true); }
+	else { pin.style.visibility = ''; lock(true); }
 	attachLenis();
 	gateTimer = window.setTimeout(() => { ready = true; }, C.failsafeMs);
 
@@ -264,8 +264,9 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 			lock(false);
 			releaseLenis();
 			ctl?.remove();
-			root.classList.remove('about-stage');
-			pin.style.visibility = '';
+			// Nothing visual is undone here: destroy runs in astro:before-swap, a moment before the page is replaced, and taking the
+			// stage class off / un-hiding the pin re-laid the old page out for a frame (the title could flash up in Safari). Astro
+			// replaces <html>'s attributes on the swap anyway, and a re-init sets the pin's state itself (see the start).
 		},
 	};
 }
