@@ -214,7 +214,7 @@ const slides = await Promise.all(
 			el.src = img;
 			await el.decode().catch(() => {});
 			const next = matchMedia('(min-width: 1025px)').matches ? heroLarge : heroSmall;
-			if (href && next) { const h = new Image(); h.src = next; await Promise.race([h.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]); }
+			if (href && next) { const h = warmPics.find((w) => w.src.endsWith(next) || w.getAttribute('src') === next) ?? Object.assign(new Image(), { src: next }); await Promise.race([h.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]); }
 			if (touch && href) {
 				// the card has already grown to the whole screen (the engine's own expand): straight on to the page, which starts on the same picture
 				engine.pause();
@@ -298,6 +298,23 @@ const slides = await Promise.all(
 			if (d > n / 2) d -= n; else if (d < -n / 2) d += n;
 			for (let k = 0; k < Math.abs(d); k++) key(d > 0 ? 'ArrowRight' : 'ArrowLeft');
 		}));
+		// Each project's page picture is fetched and decoded while the visitor is still looking at the list (one at a time, when the
+		// browser is idle). Fetched only at the tap, it made the grown card wait (up to 1.2 s) before the page could start.
+		const warmPics: HTMLImageElement[] = [];
+		{
+			const size = matchMedia('(min-width: 1025px)').matches ? 'heroLarge' : 'heroSmall';
+			const queue = slides.map((s) => s[size]).filter(Boolean);
+			const idle = (fn: () => void) => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(fn, { timeout: 2500 }) : window.setTimeout(fn, 800));
+			const next = () => {
+				const src = queue.shift();
+				if (!src) return;
+				const im = new Image();
+				im.src = src;
+				warmPics.push(im);   // held, so the decoded picture is still there at the tap
+				im.decode().catch(() => {}).then(() => idle(next));
+			};
+			idle(next);
+		}
 		const used = () => nav.classList.add('is-used');
 		addEventListener('wheel', used, { once: true, passive: true });
 		addEventListener('pointerdown', used, { once: true });

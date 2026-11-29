@@ -835,9 +835,11 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     if (fromSlider) gsap.set(stage, { '--cin-scrim': 0 });
     (window as any).__wosTabsGate = false;
     afterPageTransition(() => {
-      if (fromSlider) gsap.to(stage, { '--cin-scrim': 1, duration: 0.7, ease: 'sine.inOut', delay: 0.1 });
+      // Arriving from the list the picture is already there, so the copy follows it at once and quickly (it started 0.45 s
+      // late and went in one element at a time, 1.6 s in all)
+      if (fromSlider) gsap.to(stage, { '--cin-scrim': 1, duration: 0.45, ease: 'sine.inOut' });
       gsap.to(items, {
-        opacity: 1, filter: 'blur(0px)', stagger: 0.1, duration: 0.6, ease: 'sine.out', delay: fromSlider ? 0.45 : 0.15,
+        opacity: 1, filter: 'blur(0px)', stagger: fromSlider ? 0.04 : 0.1, duration: fromSlider ? 0.45 : 0.6, ease: 'sine.out', delay: fromSlider ? 0.04 : 0.15,
         onComplete: () => gate(true),
       });
     });
