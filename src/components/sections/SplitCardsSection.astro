@@ -55,7 +55,7 @@
 <div id="sc-mobile" aria-label="Three pillars one ascent mobile">
   <h2 class="sc-title-m">Three pillars.<br /><em>One ascent.</em></h2>
 
-  <div class="sc-cards-m">
+  <div class="sc-cards-m" data-h-scroll>
     <article class="sc-card-m c1">
       <div class="sc-card-m__media" aria-hidden="true"></div>
       <div class="sc-card-m__body">
@@ -516,6 +516,8 @@
         scroll-snap-type: x mandatory;
         overscroll-behavior-x: contain;
         -webkit-overflow-scrolling: touch;
+        /* the browser pans it sideways only; a vertical swipe on it is left to Lenis (utils/hScroll.ts) */
+        touch-action: pan-x;
         scrollbar-width: none;
         /* to the screen's edges (the section has the gutter as padding) */
         margin-inline: calc(var(--site-gutter) * -1);

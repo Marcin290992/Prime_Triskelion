@@ -406,6 +406,7 @@ const { title, description = "Prime Triskelion — one-person design studio craf
   import gsap from 'gsap';
   import ScrollTrigger from 'gsap/ScrollTrigger';
   import { TOUCH_LENIS_OPTIONS } from '../utils/touchLenis';
+  import { hScrollPrevent } from '../utils/hScroll';
   import { syncTickerToScroll, skipsNativeTransition } from '../utils/afterPageTransition';
   import '../utils/pageCache';
   import '../utils/starBorder.js';
@@ -444,7 +445,8 @@ const { title, description = "Prime Triskelion — one-person design studio craf
         : feel === 'light' ? { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.16 }
         : feel === 'heavy' ? { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.04 }
         : { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.04 };   // the longer drag felt best on a real phone
-      _layoutLenis = new Lenis(isTouch ? touchOptions : {
+      _layoutLenis = new Lenis(isTouch ? { ...touchOptions, prevent: hScrollPrevent } : {
+        prevent: hScrollPrevent,
         // Narrow windows (phone/tablet widths) get a much lighter drag.
         // Cinematic on a wide screen: a longer glide (0.06 -> 0.035) and a heavier wheel (0.5 -> 0.36).
         lerp: window.matchMedia('(max-width: 1024px)').matches ? 0.16 : 0.035,
