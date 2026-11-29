@@ -216,7 +216,7 @@ function prepareCaseStudy(event: PreparationEvent): boolean {
 	caseShot?.remove();
 	const shot = document.createElement('div');
 	shot.setAttribute('aria-hidden', 'true');
-	shot.style.cssText = 'position:fixed;inset:0;z-index:1000;pointer-events:none;visibility:hidden';
+	shot.style.cssText = 'position:fixed;inset:0;z-index:996;pointer-events:none;visibility:hidden';
 	document.documentElement.append(shot);
 	caseShot = shot;
 

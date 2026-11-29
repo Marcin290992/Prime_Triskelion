@@ -323,14 +323,18 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 	// a page that opens already inside the zone (a restored scroll, coming Back from a project): the stage takes it at the nearest
 	// picture. The section calls this again when the page has finished restoring its scroll (that comes later than the stage).
 	const catchHere = (prefer?: number) => {
-		if (on || gliding || root.classList.contains('pt-restoring')) return;
+		if (root.classList.contains('pt-restoring')) return;
+		// already holding the page (a scroll event took it a moment earlier, at whichever end): the remembered picture still wins
+		if (on && !gliding && prefer !== undefined) { idx = clamp(prefer, 0, n); stopTween(); show(idx); return; }
+		if (on || gliding) return;
 		const y = window.scrollY, u = unit();
 		if (y >= stop(0) - CFG.catchAbove * u && y < trigger.end - CFG.catchBelow * u) {
 			let k = 0;
 			for (let i = 1; i <= n; i++) if (Math.abs(stop(i) - y) < Math.abs(stop(k) - y)) k = i;
 			// The stage holds the page at the title's rest whichever picture is showing, so the scroll alone cannot say which one the
 			// visitor left on: the caller remembers it (`prefer`).
-			if (prefer !== undefined && Math.abs(y - stop(0)) < 0.5 * u) k = clamp(prefer, 0, n);
+			// (Held at the title's rest only when entered from above; from below it is held at the last picture's.)
+			if (prefer !== undefined) k = clamp(prefer, 0, n);
 			engage(k, stop(k));
 		}
 	};
