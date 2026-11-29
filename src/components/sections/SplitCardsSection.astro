@@ -443,24 +443,23 @@
          to keep the ratio once the height cap kicks in (Chrome keeps it full
          width), so on an iPhone the picture didn't fill the card. */
       width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 44vh;
+      /* The desktop's slices: each card is exactly one third of the whole photo (2746 x 1536, so a third is 0.596 as wide as it
+         is tall), the picture stretched over the card (300% 100%) and set to the left / middle / right third. Nothing is cut
+         off at the top or the bottom and nothing is moved off the pillar, so the three meet into the picture the desktop splits. */
+      aspect-ratio: 2746 / 4608;
       background-image: url('../../img/triskelion-pillars.webp');
       background-repeat: no-repeat;
-      background-size: 300% auto;
-      /* Phone (stacked): each card centred on its own monolith — the
-         photo's three stand at about 27%, 50% and 73% of its width, and
-         a third-wide window is centred on one at (3x − 0.5) / 2. */
-      background-position: 16% 50%;
+      background-size: 300% 100%;
+      background-position: 0% center;
     }
-    .c2 .sc-card-m__media { background-position: 50% 50%; }
-    .c3 .sc-card-m__media { background-position: 85% 50%; }
+    .c2 .sc-card-m__media { background-position: 50% center; }
+    .c3 .sc-card-m__media { background-position: 100% center; }
     /* The photo melts into the card's own colour. */
     .sc-card-m__media::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, transparent 22%, color-mix(in srgb, var(--card-top) 55%, transparent) 70%, var(--card-top) 100%);
+      background: linear-gradient(180deg, transparent 66%, color-mix(in srgb, var(--card-top) 55%, transparent) 86%, var(--card-top) 100%);
     }
     .sc-card-m__body {
       position: relative;
@@ -496,10 +495,7 @@
 
     @media (min-width: 700px) {
       /* Side by side the three thirds meet into the whole photo again. */
-      .c1 .sc-card-m__media { background-position: 0% 50%; }
-      .c3 .sc-card-m__media { background-position: 100% 50%; }
       .sc-cards-m { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-      .sc-card-m__media { aspect-ratio: 4 / 5; max-height: none; }
       .sc-card-m .sc-name { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
       .sc-card-m .sc-desc { font-size: 0.8rem; }
     }
@@ -529,7 +525,8 @@
       }
       .sc-cards-m::-webkit-scrollbar { display: none; }
       .sc-card-m {
-        flex: 0 0 84%;
+        /* 84% of the width, but not wider than a card whose whole slice (0.596 wide to 1 tall) and copy fit one screen */
+        flex: 0 0 min(84%, calc(var(--app-stable-vh, 1svh) * 34));
         scroll-snap-align: start;
       }
     }
