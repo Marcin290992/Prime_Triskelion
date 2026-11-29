@@ -474,7 +474,8 @@
     /* The photo melts into --card-top, and the text part starts from exactly that colour and runs down to --card-end,
        so there is no seam where the picture ends. */
     .c1 { --card-top: #f5efe7; --card-end: #b9b3a9; color: rgb(var(--c-bg)); }
-    .c2 { --card-top: #a9a9ad; --card-end: #1b1b1e; color: rgb(var(--c-cream)); }
+    /* Design: a white-to-grey gradient, so the type is dark (as on Strategy). Cream type on this light ground was about 2:1. */
+    .c2 { --card-top: #e4e4e7; --card-end: #9a9a9f; color: rgb(var(--c-bg)); }
     .c3 { --card-top: #1a1a1c; --card-end: #050505; color: rgb(var(--c-cream)); }
     .sc-card-m { background: var(--card-top); }
     /* The fade up to --card-top and the run down to --card-end meet in a peak of light, which the eye reads as a line

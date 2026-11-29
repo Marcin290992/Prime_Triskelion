@@ -392,7 +392,12 @@ const SCREENS = projects.length + HOLD;
 		.swb__title { font-size: clamp(3rem, 15vw, 6rem); }
 		/* the text on top, the controls in a row under it (buttons right, bar left) */
 		.swb__top { left: var(--site-gutter, 2rem); }
-		.swb__bottom { left: var(--site-gutter, 2rem); right: var(--site-gutter, 2rem); bottom: calc(var(--band) + 1.25rem); grid-template-columns: 1fr; gap: 1.1rem; padding-top: 1.1rem; }
+		/* The stage is as tall as --app-stable-vh was when it was measured once. If that moment was with the browser's
+		   bars hidden (back navigation, a restored scroll, a reload while scrolled), the stage is taller than the area
+		   that is visible once the bars are out, and the text and Explore sit under the bottom bar. 100svh is the
+		   shortest the viewport ever gets, so the block is lifted by whatever the stage has over it (0 when they agree),
+		   and always clears the home indicator. */
+		.swb__bottom { left: var(--site-gutter, 2rem); right: var(--site-gutter, 2rem); bottom: calc(var(--band) + 1.25rem + max(0px, var(--app-stable-vh, 1svh) * 100 - 100svh) + env(safe-area-inset-bottom, 0px)); grid-template-columns: 1fr; gap: 1.1rem; padding-top: 1.1rem; }
 		.swb__info { min-height: 12.5rem; }
 		.swb__slide { width: 100%; }
 		/* (the shadow is on the letters themselves, see --ink-shadow) */
