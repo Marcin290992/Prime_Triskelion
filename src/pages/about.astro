@@ -668,15 +668,13 @@ import portrait from '../img/portrait-top.webp';
     const tiles = img ? initFaceTiles(photo, img, { focusX: 0.5, focusY: 0.72 }) : null;
     _tiles = tiles;
     const proxy = { a: 0 };
-    // `from`: where the tiles' own progress starts. The first fifth of it draws nothing visible (the tiles are still off the
-    // frame, almost transparent), which on a phone was a dead stretch of dark scroll at the top: it is skipped there.
-    const addTiles = (tl: gsap.core.Timeline, start: number, dur: number, from = 0) => {
+    const addTiles = (tl: gsap.core.Timeline, start: number, dur: number) => {
       if (!tiles || !img) return;
       // (not 0: a layer at exactly 0 may never be painted, and would then pop in
       // late — a blink — when the tiles fade off it)
       gsap.set(img, { opacity: 0.001 });
       gsap.set(tiles.canvas, { opacity: 1 });
-      tl.fromTo(proxy, { a: 0 }, { a: 1, duration: dur, ease: 'none', onUpdate: () => { tiles.setProgress(from + (1 - from) * proxy.a); if (proxy.a >= 0.999) colour?.on(true); else if (proxy.a < 0.97) colour?.on(false); } }, start)
+      tl.fromTo(proxy, { a: 0 }, { a: 1, duration: dur, ease: 'none', onUpdate: () => { tiles.setProgress(proxy.a); if (proxy.a >= 0.999) colour?.on(true); else if (proxy.a < 0.97) colour?.on(false); } }, start)
         // The real image is put in place UNDER the finished (opaque) tiles at
         // once, and only then are the tiles faded away: cross-fading the two
         // against each other dips in brightness half-way — a visible blink.
@@ -692,7 +690,7 @@ import portrait from '../img/portrait-top.webp';
       // Real blur, kept cheap: it lives on the <img> in a single filter chain
       // (with the grayscale/brightness), so the masked container only ever
       // animates opacity and is never re-rasterised per frame.
-      if (tiles) addTiles(mtl, 0, 0.78, 0.18);   // the first tile comes in at once, as the stage hands the page over
+      if (tiles) addTiles(mtl, 0, 0.78);
       else mtl.fromTo(photo, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'sine.out' }, 0);
       if (img && !tiles) {
         gsap.set(img, { transformOrigin: '50% 72%' });
@@ -707,7 +705,7 @@ import portrait from '../img/portrait-top.webp';
         // With the tiles the portrait is held for longer (a finger flick used
         // to run through the whole assembly in an instant), and a little
         // smoothing keeps a fast swipe from jumping the tiles.
-        end: () => `+=${stableVh() * (tiles ? 1.0 : 0.7)}`,   // one screen of scroll for the whole assembly (was 1.7, with a dark first part)
+        end: () => `+=${stableVh() * (tiles ? 1.7 : 0.7)}`,
         pin: true,
         scrub: tiles ? 0.8 : true,
         invalidateOnRefresh: true,
