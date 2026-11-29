@@ -724,7 +724,8 @@ import portrait from '../img/portrait-top.webp';
         if (v === want) return;
         want = v;
         tween?.kill();
-        tween = gsap.to(state, { g: v ? 0 : 1, duration: v ? 2.8 : 0.5, delay: v ? 0.4 : 0, ease: 'sine.inOut', onUpdate: apply });
+        // once the tiles are together the colour comes at once and in 1.2 s (it was 2.8 s after a 0.4 s wait), on every device
+        tween = gsap.to(state, { g: v ? 0 : 1, duration: v ? 1.2 : 0.5, delay: v ? 0.1 : 0, ease: 'sine.inOut', onUpdate: apply });
       },
       kill() {
         tween?.kill();
@@ -839,23 +840,26 @@ import portrait from '../img/portrait-top.webp';
     // (blur + fade). With the tiles the picture has its own, earlier trigger
     // (below) and only the tiles ride in with the page.
     const lead = tiles ? 0 : develop;
+    // The copy's lines: with the tiles (the portrait has its own trigger) they come in quicker, so the text is there before the
+    // portrait has landed, not at the same moment (0.1 + 0.12 of the timeline instead of 0.14 + 0.22).
+    const copyDur = tiles ? 0.1 : 0.14, copyStagger = tiles ? 0.12 : 0.22;
     gsap.set(inner.querySelectorAll('.ac-body, .am-item'), { opacity: 0, filter: 'blur(14px)' });
     tl.fromTo(inner.querySelectorAll('.ac-body, .am-item'),
       { opacity: 0, filter: 'blur(14px)' },
-      { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'sine.out', stagger: { amount: 0.22 } },
+      { opacity: 1, filter: 'blur(0px)', duration: copyDur, ease: 'sine.out', stagger: { amount: copyStagger } },
       lead);
     if (!tiles) addTiles(tl, lead, 0.36);
     // …and it stays there, at rest: the pin lets go and the page scrolls
     // on normally to the closing line.
-    tl.to({}, { duration: 0.12 }, lead + 0.36);
+    tl.to({}, { duration: 0.12 }, lead + copyDur + copyStagger);
 
     const pinDist = () => (baseDist() + holdDist()) * 0.62;
     if (tiles) {
-      const EARLY = 0.4; // the tiles start when the section is 40% on screen (was half: the light was gone and they had not begun)
+      const EARLY = 0.55; // the tiles start when the section is 55% on screen: after the light has passed the portrait (0.4 was while it was still lit), before the dark sets in (0.75)
       _acPin = ScrollTrigger.create({
         trigger: section, start: 'top top', end: () => `+=${pinDist()}`, pin: true, invalidateOnRefresh: true,
       });
-      // the copy (0.36 of the timeline's 0.48) — from the pin on
+      // the copy (copyDur + copyStagger of the timeline) — from the pin on
       _acST = ScrollTrigger.create({
         animation: tl, trigger: section, start: 'top top', end: () => `+=${pinDist()}`, scrub: 1, invalidateOnRefresh: true,
       });
