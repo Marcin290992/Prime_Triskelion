@@ -767,12 +767,29 @@ import portrait from '../img/portrait-top.webp';
       // late — a blink — when the tiles fade off it)
       gsap.set(img, { opacity: 0.001 });
       gsap.set(tiles.canvas, { opacity: 1 });
-      tl.fromTo(proxy, { a: 0 }, { a: 1, duration: dur, ease: 'none', onUpdate: () => { tiles.setProgress(proxy.a); if (proxy.a >= 0.999) colour?.on(true); else if (proxy.a < 0.97) colour?.on(false); } }, start)
-        // The real image is put in place UNDER the finished (opaque) tiles at
-        // once, and only then are the tiles faded away: cross-fading the two
-        // against each other dips in brightness half-way — a visible blink.
-        .fromTo(img, { opacity: 0.001 }, { opacity: 1, duration: 0.001, ease: 'none', immediateRender: false }, start + dur)
-        .fromTo(tiles.canvas, { opacity: 1 }, { opacity: 0, duration: 0.18, ease: 'sine.inOut', immediateRender: false }, start + dur);
+      // When the tiles are all together the rest happens BY ITSELF, on the clock, whatever the scroll does next: the real image is
+      // put in place UNDER the finished (opaque) tiles at once, the tiles fade away (cross-fading the two against each other
+      // dips in brightness half-way, a visible blink), and the colour comes in (colour.on). It used to be a stretch of the
+      // scroll that faded the tiles, so the colour (which runs under them) showed only as far as the visitor scrolled on.
+      // Coming back apart (the scroll back below 0.97) puts the tiles and the grey back at once.
+      let joined = false;
+      const join = (yes: boolean) => {
+        if (yes === joined) return;
+        joined = yes;
+        gsap.killTweensOf(tiles.canvas);
+        if (yes) {
+          gsap.set(img, { opacity: 1 });
+          gsap.to(tiles.canvas, { opacity: 0, duration: 0.45, ease: 'sine.inOut' });
+          colour?.on(true);
+        } else {
+          gsap.set(tiles.canvas, { opacity: 1 });
+          gsap.set(img, { opacity: 0.001 });
+          colour?.on(false);
+        }
+      };
+      tl.fromTo(proxy, { a: 0 }, { a: 1, duration: dur, ease: 'none', onUpdate: () => { tiles.setProgress(proxy.a); if (proxy.a >= 0.999) join(true); else if (proxy.a < 0.97) join(false); } }, start)
+        // (a quiet stretch where the tiles used to fade with the scroll: the timeline, and so the scroll it spans, keeps its length)
+        .to({}, { duration: 0.18 }, start + dur);
     };
 
     // Phones and tablets: only the portrait is scrubbed — held at the top
