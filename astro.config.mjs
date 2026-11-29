@@ -44,6 +44,10 @@ export default defineConfig({
               if (id.includes('/shaders/') || id.includes('/typegpu/')) {
                 return;
               }
+              // three.js is used by one page only (the Projects slider, SliderEngine.js). In the shared vendor chunk every
+              // page, the home page included, downloaded and parsed it before the hero could be shown (the hero stays
+              // opacity 0 until its script has run, so that wait was the LCP). Own chunk: fetched by that page alone.
+              if (id.includes('/node_modules/three/')) return 'three';
               return 'vendor';
             }
           },
