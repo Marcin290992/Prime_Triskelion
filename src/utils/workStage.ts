@@ -45,6 +45,9 @@ const CFG = {
 	stepPerUnitMs: 650,
 	// the page's glides
 	leaveMs: 950,
+	leaveV0Min: 0.9,        // px / ms  the page's glide out of the zone starts at the speed of the flick that sent it (clamped to these) ...
+	leaveV0Max: 2.2,        //                 ... and brakes like inertia, not at one fixed hard speed
+	leaveSpeedDefault: 1.2, // px / ms  for a step with no flick (wheel, key)
 	leaveBelow: 0.7,        // screens past the zone the page glides to when it leaves downward ...
 	leaveAbove: 0.8,        // ... and before it when it leaves upward
 	assistMs: 900,
@@ -133,14 +136,23 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 	// ── the page's glides ──
 	const stopGlide = () => { cancelAnimationFrame(glideRaf); glideRaf = 0; };
 	// out-cubic: sets off at full speed like a flick, then brakes. Lenis is held for the glide and started again at its end.
-	const glideScroll = (target: number, ms: number, done?: () => void) => {
+	// v0 (px / ms): the glide starts at that speed and brakes exponentially (the page keeps going like a flicked page does); its
+	// length follows from the speed. Without it: out-cubic over `ms`.
+	const glideScroll = (target: number, ms: number, done?: () => void, v0?: number) => {
 		stopGlide();
 		const from = window.scrollY, t0 = performance.now();
 		holdLenis();
+		let ease = outCubic;
+		if (v0 && v0 > 0) {
+			const tau = Math.max(1, Math.abs(target - from) / v0);
+			ms = clamp(4 * tau, CFG.leaveMs, CFG.leaveMs * 1.8);
+			const k = ms / tau;
+			ease = (t) => (1 - Math.exp(-k * t)) / (1 - Math.exp(-k));
+		}
 		const tick = (now: number) => {
 			if (on) { glideRaf = 0; return; }   // the stage took the page meanwhile
 			const t = Math.min(1, (now - t0) / ms);
-			jumpTo(from + (target - from) * outCubic(t));
+			jumpTo(from + (target - from) * ease(t));
 			if (t < 1) { glideRaf = requestAnimationFrame(tick); return; }
 			glideRaf = 0; releaseLenis(); done?.();
 		};
@@ -167,7 +179,7 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 		show(k);
 	};
 	// 1 = on past the last picture to the panel, -1 = back up past the title
-	const leave = (dir: 1 | -1) => {
+	const leave = (dir: 1 | -1, speed = CFG.leaveSpeedDefault) => {
 		on = false; lock(false);            // the stage lets go; Lenis stays stopped, the glide owns it until it ends
 		gliding = true;
 		glideTimer = window.setTimeout(endGlide, CFG.glideFailsafeMs);
@@ -175,7 +187,7 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 		// the scroll to the edge of it at once (nothing on screen changes), so the glide starts moving the page immediately.
 		jumpTo(dir > 0 ? trigger.end - 1 : trigger.start + 1);
 		const target = dir > 0 ? trigger.end + CFG.leaveBelow * vh() : Math.max(0, trigger.start - CFG.leaveAbove * vh());
-		glideScroll(target, CFG.leaveMs, endGlide);
+		glideScroll(target, CFG.leaveMs, endGlide, clamp(speed, CFG.leaveV0Min, CFG.leaveV0Max));
 	};
 	// A wheel at an end of the section: the page is simply let go, and the wheel's own momentum goes on scrolling it. The glide
 	// that `leave` makes (right for a finger, whose inertia arrives after the touch) stops the page for a second with Lenis
@@ -198,11 +210,11 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 		});
 	};
 
-	const stepBy = (dir: number) => {
+	const stepBy = (dir: number, speed?: number) => {
 		if (dir > 0 && titleHeld()) return;
 		const k = idx + dir;
-		if (k > n) { if (idx === n) (smoothExit ? handOver : () => leave(1))(); return; }
-		if (k < 0) { if (idx === 0 && !anchoredTop) (smoothExit ? handOver : () => leave(-1))(); return; }
+		if (k > n) { if (idx === n) (smoothExit ? handOver : () => leave(1, speed))(); return; }
+		if (k < 0) { if (idx === 0 && !anchoredTop) (smoothExit ? handOver : () => leave(-1, speed))(); return; }
 		idx = k;
 		// a zone that starts at the top of the page: at its first step the scroll position is the top itself (the stage is
 		// pinned, so moving there changes nothing on screen)
@@ -264,7 +276,7 @@ export function createWorkStage(host: WorkStageHost): WorkStage {
 		try { root.releasePointerCapture(e.pointerId); } catch (_) {}
 		if (moved > CFG.clickBlock) { suppressClick = true; setTimeout(() => (suppressClick = false), CFG.clickBlockMs); }
 		if (moved <= CFG.tap) { if (!stepping && Math.abs(P - idx) > 0.001) tweenTo(idx); return; }   // a tap: carry on to where it was going
-		if (Math.abs(d) > vh() * CFG.commitDist || Math.abs(v) > CFG.commitSpeed) { stepBy(dir); return; }
+		if (Math.abs(d) > vh() * CFG.commitDist || Math.abs(v) > CFG.commitSpeed) { stepBy(dir, Math.abs(v)); return; }
 		if (stepping) return;               // a touch too light during a step: the step goes on
 		idx = clamp(Math.round(P), 0, n);   // a touch too light: settle back on the nearest picture
 		tweenTo(idx);
