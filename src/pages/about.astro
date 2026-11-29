@@ -17,7 +17,8 @@ import portrait from '../img/portrait-top.webp';
          appears. CSS sticky pin, scrubbed by ScrollTrigger. -->
     <div class="am-reveal">
       <div class="am-reveal__pin">
-        <div class="am-veil" aria-hidden="true" data-side-rays="0.5,0.55" data-side-rays-intensity="0.65"></div>
+        <!-- The home hero's light, from the top right corner, aimed at the title (utils/aboutLight.ts) -->
+        <div class="am-veil" aria-hidden="true"><canvas class="am-rays"></canvas></div>
         <div class="am-hero">
           <p class="am-who">
             <span class="am-who-l"><span class="am-who-w">Who's</span></span>
@@ -261,6 +262,14 @@ import portrait from '../img/portrait-top.webp';
       inset: -140px 0;
       z-index: 4;
       background: rgb(var(--c-bg));
+      pointer-events: none;
+    }
+    .am-rays {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
       pointer-events: none;
     }
     .am-hero {
@@ -559,6 +568,7 @@ import portrait from '../img/portrait-top.webp';
   import { afterPageTransition, revealAfterHero, titleIn } from '../utils/afterPageTransition';
   import { isSafari } from '../utils/isSafari';
   import { initAboutStage, isTouchAboutStage, type AboutStage } from '../utils/aboutStage';
+  import { mountAboutLight, type AboutLight } from '../utils/aboutLight';
   import { initFaceTiles, type FaceTiles } from '../utils/faceTiles';
 
   gsap.registerPlugin(ScrollTrigger);
@@ -619,7 +629,7 @@ import portrait from '../img/portrait-top.webp';
     // The light goes out (and comes back) on the clock, never on the scroll:
     // one slow fade of the same length however fast you scroll. Scrubbing it
     // made a fast scroll cut it off while a slow one dimmed it gently.
-    // .rays-off (stops sideRays.js rendering) is only set once it is dark.
+    // .rays-off (stops utils/aboutLight.ts drawing) is only set once it is dark.
     let raysOff = false;
     const setRays = (off: boolean) => {
       if (off === raysOff) return;
@@ -656,7 +666,7 @@ import portrait from '../img/portrait-top.webp';
       end: () => `+=${reveal.offsetHeight - pin.offsetHeight}`,
       // A little smoothing so the wheel's steps don't show in the light.
       scrub: 0.8,
-      // .rays-off stops sideRays.js rendering once the light has faded; on
+      // .rays-off stops utils/aboutLight.ts drawing once the light has faded; on
       // the way back it stays out until the title has rejoined.
       onUpdate: (self) => setRays(self.progress >= 0.03),
     });
@@ -870,8 +880,20 @@ import portrait from '../img/portrait-top.webp';
     }, { once: true });
   }
 
+  // The hero's light on the veil, from the top right (utils/aboutLight.ts)
+  let _aboutLight: AboutLight | null = null;
+  function initAboutLight() {
+    _aboutLight?.destroy();
+    _aboutLight = null;
+    const veil = document.querySelector<HTMLElement>('.am-veil');
+    if (!veil) return;
+    _aboutLight = mountAboutLight(veil);
+    document.addEventListener('astro:before-swap', () => { _aboutLight?.destroy(); _aboutLight = null; }, { once: true });
+  }
+
   function initAbout() {
     initAboutTitle();
+    initAboutLight();
     initAboutMobileReveal();
     initAboutContent();
   }
