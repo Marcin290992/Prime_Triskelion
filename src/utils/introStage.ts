@@ -98,6 +98,7 @@ export function initIntroStage(): (() => void) | null {
 	let dead = false;
 	const shown = [true, false];
 	let lightDark: boolean | null = null, lastFill = -1;
+	let returning = false;              // the stage came back from the page: the hero is there whole (no focus pull), it only comes out of the dark
 	let boost = 1;                      // > 1 while the stage hurries to the hero after a fast scroll up
 	let scrollT = 0, scrollSeen = window.scrollY;   // for the speed of the page's own scroll
 	let motionRaf = 0, motionT = 0, arrive: (() => void) | undefined, stopAt: number | undefined;
@@ -127,6 +128,10 @@ export function initIntroStage(): (() => void) | null {
 		lock(true);
 		if (lenis && !lenis.isStopped) { lenis.stop(); weStopped = true; }
 	};
+	// The hero's own opening (the logo on the first visit) starts Lenis again when it ends, whatever the stage did: the stage
+	// holds the page, so it stops Lenis again whenever it finds it running (a touch, a scroll). Lenis moves the page with
+	// window.scrollTo, which `overflow: hidden` does not stop.
+	const keepHeld = () => { if (on && lenis && !lenis.isStopped) { lenis.stop(); weStopped = true; } };
 	const letGo = () => {
 		on = false;
 		lock(false);
@@ -182,6 +187,7 @@ export function initIntroStage(): (() => void) | null {
 			const u = 1 - ad, dir = d > 0 ? 1 : -1;
 			items[i].forEach((el, k) => {
 				const st = el.style;
+				if (i === 0 && returning) { st.opacity = '1'; st.filter = 'none'; st.transform = ''; return; }   // back from the page: whole, like the manifesto
 				if (i === 0) {
 					// the hero does not travel with the page: it goes soft and out into the dark where it stands, gone by the middle
 					// of the step (a fast flick used to leave it barely blurred and drifting up like a scrolled page)
@@ -266,6 +272,7 @@ export function initIntroStage(): (() => void) | null {
 	}
 	function goTo(n: number) {
 		n = clamp(Math.round(n), 0, LAST);
+		returning = false;
 		if (n === idx && Math.abs(S.pos - n) < 0.001) return;
 		settle(n);
 	}
@@ -299,6 +306,7 @@ export function initIntroStage(): (() => void) | null {
 	function engage(to: number, hurry = false) {
 		if (on) return;
 		boost = hurry ? CFG.hurry : 1;
+		returning = true;
 		grab();
 		jump(0);
 		S.pos = LAST - CFG.reentry; goal = to; idx = LAST; heroTouched = true;
@@ -312,6 +320,7 @@ export function initIntroStage(): (() => void) | null {
 		S.pos = LAST; idx = LAST; render(); hideAll(); letGo();
 	}
 	const onScroll = () => {
+		keepHeld();
 		const y = window.scrollY;
 		const now = performance.now();
 		const up = (scrollSeen - y) / Math.max(1, now - scrollT);   // px / ms, positive going up
@@ -340,6 +349,7 @@ export function initIntroStage(): (() => void) | null {
 	const onDown = (e: PointerEvent) => {
 		if (!free() || e.pointerType === 'mouse') return;
 		boost = 1;   // a finger down is a new gesture: the normal pace
+		returning = false;
 		drag = { y: e.clientY, ly: e.clientY, t: performance.now(), id: e.pointerId, moved: 0, p0: S.pos, cap: false };
 		if (!(e.target as HTMLElement).closest('button,a')) capture(e);   // taps on buttons and links must still click
 	};
@@ -399,6 +409,8 @@ export function initIntroStage(): (() => void) | null {
 	layoutTimer = window.setTimeout(() => { measure(); if (on && window.scrollY >= handoffY - 12 && window.scrollY > 0) releaseNow(); }, 400);
 
 	addEventListener('keydown', onKey);
+	document.addEventListener('touchstart', keepHeld, { capture: true, passive: true });
+	document.addEventListener('pointerdown', keepHeld, { capture: true, passive: true });
 	addEventListener('wheel', onWheel, { passive: false });
 	document.addEventListener('pointerdown', onDown);
 	document.addEventListener('pointermove', onMove);
@@ -414,6 +426,8 @@ export function initIntroStage(): (() => void) | null {
 		cancelAnimationFrame(fillRaf); cancelAnimationFrame(lenisRaf);
 		clearTimeout(fillTimer); clearTimeout(gateTimer); clearTimeout(layoutTimer);
 		removeEventListener('keydown', onKey);
+		document.removeEventListener('touchstart', keepHeld, true);
+		document.removeEventListener('pointerdown', keepHeld, true);
 		removeEventListener('wheel', onWheel);
 		document.removeEventListener('pointerdown', onDown);
 		document.removeEventListener('pointermove', onMove);
