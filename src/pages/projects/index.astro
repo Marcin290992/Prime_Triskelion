@@ -81,6 +81,12 @@ const slides = await Promise.all(
 	/* the name and line come in out of blur each time the project changes (script adds .is-swap) */
 	.pz-title, .pz-meta { transition: opacity 0.5s ease, filter 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 	.pz-left.is-swap .pz-title, .pz-left.is-swap .pz-meta { opacity: 0; filter: blur(10px); transform: translateY(10px); transition: none; }
+	/* A phone / tablet: the name and the line change by opacity and a small move only. A blur over the slider's canvas (redrawn
+	   every frame) is what dropped frames on Chrome Android. */
+	@media (pointer: coarse) {
+		.pz-title, .pz-meta { transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+		.pz-left.is-swap .pz-title, .pz-left.is-swap .pz-meta { filter: none; }
+	}
 	.pz-count {
 		display: none;
 		margin: 0; justify-self: end; font-variant-numeric: tabular-nums; letter-spacing: 0.12em; font-size: 0.95rem; color: rgb(var(--c-cream) / 0.85);
@@ -140,11 +146,15 @@ const slides = await Promise.all(
 	let pauseNow: (() => void) | null = null;
 
 	// the Zen Obasi defaults (Slider.jsx), unchanged except the grain a touch calmer
+	// A touch device that is likely to struggle with the shader and the blur over it: few cores, little memory, or the browser asked
+	// to save data. It gets the plain version of the entrance (a fade), and lighter textures.
+	const weakDevice = matchMedia('(pointer: coarse)').matches
+		&& ((navigator.hardwareConcurrency || 8) <= 4 || ((navigator as any).deviceMemory || 8) <= 3 || !!(navigator as any).connection?.saveData);
 	const CONFIG = {
 		breakpoints: { mobile: 600, tablet: 1000 },
 		// touch screens (phones, tablets): a lower pixel ratio and smaller textures and fluid, so the page does not starve
 		// the compositor (the menu beam and the page transition stuttered on a phone)
-		fov: 45, distance: 5, maxPixelRatio: matchMedia('(pointer: coarse)').matches ? 1.5 : 2, textureSize: matchMedia('(pointer: coarse)').matches ? 1200 : 1600,
+		fov: 45, distance: 5, maxPixelRatio: weakDevice ? 1 : matchMedia('(pointer: coarse)').matches ? 1.5 : 2, textureSize: weakDevice ? 1024 : matchMedia('(pointer: coarse)').matches ? 1200 : 1600,
 		slide: { aspect: { mobile: 2 / 3, desktop: 1.5 }, cornerRadius: 0.015, height: { mobile: 0.55, tablet: 0.5, desktop: 0.65 }, maxWidth: 0.75, gap: 0.05, span: 1.6, segments: [48, 1] },
 		scroll: { spring: 8, dragSpring: 45, friction: 2, coast: 1, snapDuration: 0.8, glideDuration: 2.4, minDuration: 0.2, wheel: 1.8, wheelMax: 160, drag: 1.3, snapThreshold: 0.05, snapDelay: 150, keySpring: 6.5, keyQueue: 4, keyKick: 0.7, tapDistance: 6, tapSpeed: 0.5 },
 		motion: { velocityMax: 10, velocityEase: 5, zoomOut: 0.5 },
@@ -158,7 +168,10 @@ const slides = await Promise.all(
 		// project page; no light beam there (it was filler on a small screen). Desktop skips the growing card: our beam opens it.
 		expand: { duration: 1.2, ease: 'power4.inOut', zoom: matchMedia('(pointer: coarse)').matches ? 1 : 1.4, skip: !matchMedia('(pointer: coarse)').matches },
 		intro: {
-			delay: 0.5, duration: 4, ease: 'power3.out',
+			// desktop: the shader intro, 4 s. A phone / tablet: the same, but 2.6 s (it is per-pixel noise over the whole screen for as
+			// long as it runs). A weak device: no shader intro, the slider just fades in.
+			delay: 0.5, duration: matchMedia('(pointer: coarse)').matches ? 2.6 : 4, ease: 'power3.out',
+			fade: weakDevice, fadeDuration: 0.9,
 			noise: { scale: 1.1, speed: 0.4, spread: 0.45, warp: 3.5, twist: 1.5 },
 			edge: { coreWidth: 0.002, coreIntensity: 3, midWidth: 0.03, midIntensity: 0.55, outerWidth: 0.35, outerIntensity: 0.26, haloWidth: 0.04, fringe: 0.0005, aberration: 0.004, streaks: 0.8, grain: 0.75 },
 		},
@@ -185,11 +198,14 @@ const slides = await Promise.all(
 			const all = [left, nav, countEl];
 			if (matchMedia('(prefers-reduced-motion: reduce)').matches) { page.classList.remove('is-intro'); return; }
 			// (no blur on the ticks: their row is centred by a transform of its own)
+			// Desktop: out of a blur and rising. A phone / tablet: no blur (a blur over the slider's canvas, which is redrawn every
+			// frame, is what dropped frames on Chrome Android): opacity and a small rise. A weak device: a plain fade.
+			const touchScreen = matchMedia('(pointer: coarse)').matches;
 			gsap.set(all, { opacity: 0 });
-			gsap.set(left, { y: 16, filter: 'blur(10px)' });
+			gsap.set(left, weakDevice ? {} : touchScreen ? { y: 12 } : { y: 16, filter: 'blur(10px)' });
 			page.classList.remove('is-intro');
 			gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => gsap.set(all, { clearProps: 'opacity,filter,transform,visibility' }) })
-				.to(left, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1 }, 0)
+				.to(left, weakDevice ? { opacity: 1, duration: 0.7 } : touchScreen ? { opacity: 1, y: 0, duration: 0.9 } : { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1 }, 0)
 				.to(nav, { opacity: 1, duration: 1 }, 0.45)
 				.to(countEl, { opacity: 1, duration: 0.9 }, 0.5);
 		};

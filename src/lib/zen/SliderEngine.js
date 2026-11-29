@@ -792,14 +792,31 @@ function mount(container, config, { slides, titleElement, counterElement, onExpa
   // second or two): the page brings in its text and buttons then, after the pictures, not with them
   let introSignalled = false;
   const signalIntro = () => { if (!introSignalled) { introSignalled = true; onIntro?.(); } };
-  gsap.to(uniforms.uIntro, {
-    value: 1,
-    delay: delay + (untilHandoff() ?? 0),
-    duration,
-    ease,
-    onUpdate: () => { if (uniforms.uIntro.value >= 0.75) signalIntro(); },
-    onComplete: signalIntro,
-  });
+  let introFade = null;
+  if (config.intro.fade) {
+    // A weak device: no shader intro (per-pixel noise over the whole screen for seconds). The cards are simply there, drawn once
+    // as they are, and the whole slider fades in: one opacity on the container, cheap to composite.
+    uniforms.uIntro.value = 1;
+    container.style.opacity = "0";
+    const fadeIn = { v: 0 };
+    introFade = gsap.to(fadeIn, {
+      v: 1,
+      delay: delay + (untilHandoff() ?? 0),
+      duration: config.intro.fadeDuration ?? 0.9,
+      ease: "power1.out",
+      onUpdate: () => { container.style.opacity = String(fadeIn.v); if (fadeIn.v >= 0.75) signalIntro(); },
+      onComplete: () => { container.style.opacity = ""; signalIntro(); },
+    });
+  } else {
+    gsap.to(uniforms.uIntro, {
+      value: 1,
+      delay: delay + (untilHandoff() ?? 0),
+      duration,
+      ease,
+      onUpdate: () => { if (uniforms.uIntro.value >= 0.75) signalIntro(); },
+      onComplete: signalIntro,
+    });
+  }
 
   return {
     // Only the drawing stops (listeners stay): for while something covers the whole screen, like the menu.
@@ -816,6 +833,7 @@ function mount(container, config, { slides, titleElement, counterElement, onExpa
       clearTimeout(snapTimeout);
       gsap.killTweensOf(expansion);
       gsap.killTweensOf(uniforms.uIntro);
+      introFade?.kill();
       timer.dispose();
       for (const mesh of meshes) {
         mesh.material.uniforms.uMap.value?.dispose();
