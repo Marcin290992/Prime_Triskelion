@@ -181,7 +181,11 @@ function preparePageExit(event: PreparationEvent): void {
 	const exit = content.length
 		? gsap.to(content, { opacity: 0, duration: heavy ? 0.6 : 0.75, ease: heavy ? 'sine.inOut' : 'power2.inOut' }).then(() => {})
 		: Promise.resolve();
-	if (content.length && !heavy) gsap.to(content, { filter: matchMedia('(max-width: 1024px), (pointer: coarse)').matches ? 'blur(6px)' : 'blur(14px)', duration: 0.6, delay: 0.15, ease: 'power2.in' });
+	// The home page's opening on a phone / tablet is a stage of fixed screens (utils/introStage.ts: the manifesto's screen, the hero).
+	// A filter on an ancestor becomes the containing block of its position:fixed descendants, so blurring the page here let the
+	// screen go: it dropped to its place in the flow (the bottom of the page) for the length of the exit. Opacity only there.
+	const stagedHome = matchMedia('(hover: none) and (pointer: coarse)').matches && !!document.getElementById('hero-pin');
+	if (content.length && !heavy && !stagedHome) gsap.to(content, { filter: matchMedia('(max-width: 1024px), (pointer: coarse)').matches ? 'blur(6px)' : 'blur(14px)', duration: 0.6, delay: 0.15, ease: 'power2.in' });
 
 	const load = event.loader;
 	event.loader = async () => { await Promise.all([load(), exit]); };
