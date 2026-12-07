@@ -99,9 +99,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
 	}
 	@media (hover: hover) { .sw__frame:hover .sw__img { transform: scale(1.03); } }
-	/* While the light has not yet run over a card (the script sets data-wait) its picture is held back: the light of the Projects ribbon
-	   (a torn front, from the top down) draws it in, as on the Services page. The frame is dark meanwhile. */
-	.sw__card[data-wait] .sw__img { visibility: hidden; }
+	/* While the light has not yet run over a card (the script sets data-wait) its picture is there but grey, colourless and dark, never an
+	   empty frame; the light of the Projects ribbon (a torn front, from the top down) then brings it to life in colour. */
+	.sw__card[data-wait] .sw__img { filter: grayscale(1) brightness(0.3); }
 	/* No hover zoom while the light has not finished: the canvas does not zoom, so the picture would jump when it goes. */
 	@media (hover: hover) { .sw__card[data-wait] .sw__frame:hover .sw__img { transform: none; } }
 
@@ -201,7 +201,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			const c = cards[i];
 			const frame = c.querySelector<HTMLElement>('.sw__frame')!;
 			const img = c.querySelector<HTMLImageElement>('.sw__img')!;
-			const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 0.8 });
+			const beam = initBeamReveal(frame, img, { style: 'ink', overlay: true, seed: i * 7.31, maxDpr: 0.8 });
 			beams[i] = beam;
 			beam?.setProgress(0);
 		};
@@ -255,8 +255,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				window.setTimeout(kill, 450);
 			};
 			if (weak) {
-				c.removeAttribute('data-wait');
-				gsap.fromTo(img, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: 'power1.out', clearProps: 'opacity' });
+				gsap.fromTo(img, { filter: 'grayscale(1) brightness(0.3)' }, { filter: 'grayscale(0) brightness(1)', duration: 0.9, ease: 'power1.out', clearProps: 'filter', onStart: () => c.removeAttribute('data-wait') });
 				gsap.to(w, { ...into, duration: 0.7, stagger: 0.07, delay: 0.2 });
 				return;
 			}
@@ -265,7 +264,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				if (beam && !beam.isReady() && tries < 40) { requestAnimationFrame(() => run(tries + 1)); return; }
 				if (!beam || !beam.isReady()) {
 					finish();
-					gsap.fromTo(img, { opacity: 0 }, { opacity: 1, duration: 0.7, clearProps: 'opacity' });
+					gsap.fromTo(img, { filter: 'grayscale(1) brightness(0.3)' }, { filter: 'grayscale(0) brightness(1)', duration: 0.7, clearProps: 'filter' });
 					gsap.to(w, { ...into, duration: 0.6, stagger: 0.07 });
 					return;
 				}
@@ -278,7 +277,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			// a card the preparing step has not reached (a jump straight to it): make the light now
 			if (!beams[i]) {
 				const frame = c.querySelector<HTMLElement>('.sw__frame')!;
-				beams[i] = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 0.8 });
+				beams[i] = initBeamReveal(frame, img, { style: 'ink', overlay: true, seed: i * 7.31, maxDpr: 0.8 });
 				prepared[i] = true;
 				beams[i]?.setProgress(0);
 			}
