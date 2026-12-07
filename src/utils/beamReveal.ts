@@ -114,26 +114,10 @@ float hash(vec3 p) {
   p += dot(p, p.zyx + 31.32);
   return fract((p.x + p.y) * p.z);
 }
-// Value noise read from a small repeating random texture (uNoise, 128x128, bilinear): the same smooth lattice noise as
-// before, but one texture read instead of four hashes and three mixes. It ran ~12 times for every pixel of every frame.
-uniform sampler2D uNoise;
-float valueNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return texture2D(uNoise, (i + f + 0.5) / 128.0).r;
-}
-float introFbm(vec2 p) {
-  // three octaves, not the ribbon's four: the finest one is lost on a moving edge, and this runs for every pixel
-  return (valueNoise(p) * 0.5 + valueNoise(p * 2.0) * 0.25 + valueNoise(p * 4.0) * 0.125) * 1.1428571;
-}
-float inkNoise(vec2 p, float t) {
-  vec2 warp = vec2(introFbm(p + t), introFbm(p + vec2(5.2, 1.3) - t));
-  return introFbm(p + (warp - 0.5) * WARP);
-}
-mat2 introRotate(float a) {
-  return mat2(cos(a), sin(a), -sin(a), cos(a));
-}
+// The torn edge's noise is BAKED: instead of ~12 reads of a noise texture for every pixel of every frame, the edge's offset and the streaks are
+// worked out once on the CPU (bakeInk below) into a small texture, two moments of the noise (the start and the end of the run) in one RGBA
+// texel: R, G = offset and streak early in the run, B, A = late. The shader reads it once and blends the two by how far the run is.
+uniform sampler2D uMap;
 float introGlow(float width, float x) {
   float t = clamp(1.0 - x / width, 0.0, 1.0);
   return t * t * t;
@@ -169,13 +153,14 @@ void main() {
   if (dist < -0.3) { gl_FragColor = vec4(0.0); return; }
 
   float r = max(q.y, 0.0);
-  float t = uTime * SPEED;
-  vec2 n = introRotate(TWIST * front / (1.0 + 2.0 * r)) * q + uSeed;
-  float offset = (inkNoise(n * SCALE, t) - 0.5) * SPREAD;
+  vec4 m = texture2D(uMap, vUv);
+  float k = smoothstep(0.0, 1.0, clamp(uP, 0.0, 1.0));
+  float offset = (mix(m.r, m.b, k) - 0.5) * SPREAD;
   float trail = front - q.y - offset;
-  // the streaks only shape the glow trailing behind the edge (OUTER_W): the noise for them is read only where that glow is
-  float streak = 1.0;
-  if (trail > -0.06 && trail < 0.4) streak = mix(1.0, 2.0 * introFbm(vec2(q.x * 6.0, r * 1.5 - t)), STREAKS);
+  // with the real edge known: no light further than the glow reaches (OUTER_W behind it, HALO_W ahead)
+  if (trail > 0.4) { gl_FragColor = vec4(texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y)).rgb, 1.0); return; }
+  if (trail < -0.06) { gl_FragColor = vec4(0.0); return; }
+  float streak = mix(1.0, 2.0 * mix(m.g, m.a, k), STREAKS);
 
   vec3 trails = trail + vec3(1.0, 0.0, -1.0) * introSplit(r);
   vec3 light = vec3(edgeLight(trails.r, streak, aa), edgeLight(trails.g, streak, aa), edgeLight(trails.b, streak, aa));
@@ -192,6 +177,49 @@ void main() {
   vec3 rgb = (pic * shown + light) / max(alpha, 1e-4);
   gl_FragColor = vec4(rgb * alpha, 1.0);
 }`;
+
+// ── The baked noise (a CPU port of the shader's value noise: the same lattice, smoothing, octaves and warp) ──
+let _lattice: Uint8Array | null = null;
+function lattice(): Uint8Array {
+	if (_lattice) return _lattice;
+	const L = new Uint8Array(128 * 128);
+	let seed = 1337;
+	for (let k = 0; k < L.length; k++) { seed = (seed * 1664525 + 1013904223) >>> 0; L[k] = seed >>> 24; }
+	return (_lattice = L);
+}
+function vnoise(L: Uint8Array, px: number, py: number): number {
+	const ix = Math.floor(px), iy = Math.floor(py);
+	let fx = px - ix, fy = py - iy;
+	fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+	const x0 = ((ix % 128) + 128) % 128, y0 = ((iy % 128) + 128) % 128, x1 = (x0 + 1) & 127, y1 = (y0 + 1) & 127;
+	const a = L[y0 * 128 + x0] + (L[y0 * 128 + x1] - L[y0 * 128 + x0]) * fx;
+	const b = L[y1 * 128 + x0] + (L[y1 * 128 + x1] - L[y1 * 128 + x0]) * fx;
+	return (a + (b - a) * fy) / 255;
+}
+function fbm3(L: Uint8Array, px: number, py: number): number {
+	return (vnoise(L, px, py) * 0.5 + vnoise(L, px * 2, py * 2) * 0.25 + vnoise(L, px * 4, py * 4) * 0.125) * 1.1428571;
+}
+/** One moment of the noise into `out` (RGBA texels; channels `c` and `c + 1`): the edge's offset and the streak, for a front at `frontRef`. */
+function bakeInk(out: Uint8Array, mw: number, mh: number, aspect: number, seed: number, flip: boolean, frontRef: number, t: number, c: number) {
+	const L = lattice();
+	const SCALE = 1.1, WARP = 3.5, TWIST = 1.5, height = 0.65, width = height * aspect;
+	for (let j = 0; j < mh; j++) {
+		const v = (j + 0.5) / mh;
+		const qy = (flip ? v : 1 - v) * height;
+		const r = Math.max(qy, 0);
+		const ang = TWIST * frontRef / (1 + 2 * r), cs = Math.cos(ang), sn = Math.sin(ang);
+		for (let i = 0; i < mw; i++) {
+			const qx = ((i + 0.5) / mw - 0.5) * width;
+			const px = (cs * qx - sn * qy + seed) * SCALE, py = (sn * qx + cs * qy + seed) * SCALE;
+			const wx = fbm3(L, px + t, py + t), wy = fbm3(L, px + 5.2 - t, py + 1.3 - t);
+			const val = fbm3(L, px + (wx - 0.5) * WARP, py + (wy - 0.5) * WARP);
+			const g = fbm3(L, qx * 6, r * 1.5 - t);
+			const o = (j * mw + i) * 4 + c;
+			out[o] = Math.max(0, Math.min(255, Math.round(val * 255)));
+			out[o + 1] = Math.max(0, Math.min(255, Math.round(g * 255)));
+		}
+	}
+}
 
 const NO_IMAGE_WEBGL_TEST = false;
 
@@ -264,82 +292,124 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 	gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
 	gl.uniform1f(gl.getUniformLocation(prog, 'uAxis'), options.axis === 'y' ? 1 : 0);
 
-	if (options.style === 'ink') {
-		// the random lattice, made once per context from a fixed seed (the same noise every time)
-		const N = 128;
-		const data = new Uint8Array(N * N * 4);
-		let seed = 1337;
-		for (let k = 0; k < data.length; k += 4) {
-			seed = (seed * 1664525 + 1013904223) >>> 0;
-			const v = seed >>> 24;
-			data[k] = data[k + 1] = data[k + 2] = v;
-			data[k + 3] = 255;
-		}
+	const isInk = options.style === 'ink';
+	let mapTex: WebGLTexture | null = null;
+	if (isInk) {
+		// the baked noise lives in texture unit 1 (filled by bake() below, a moment after the context)
 		gl.activeTexture(gl.TEXTURE1);
-		const noiseTex = gl.createTexture();
-		gl.bindTexture(gl.TEXTURE_2D, noiseTex);
-		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+		mapTex = gl.createTexture();
+		gl.bindTexture(gl.TEXTURE_2D, mapTex);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-		gl.uniform1i(gl.getUniformLocation(prog, 'uNoise'), 1);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		gl.uniform1i(gl.getUniformLocation(prog, 'uMap'), 1);
 		gl.activeTexture(gl.TEXTURE0);
 	}
 
 	let progress = 0;
 	let raf = 0;
-	let ready = false;
+	let ready = false, texOk = false, mapOk = false;
+	const refresh = () => { ready = texOk && (!isInk || mapOk); if (ready) requestDraw(); };
 	let sized = false;
+	// Adaptive resolution: the full size of the canvas (baseW x baseH) is what the texture is made at; if the frames come slowly while
+	// the light runs (a slower GPU, two lights at once) the canvas itself is drawn smaller (down to 45%) and the browser stretches it.
+	// A fast machine never leaves 100%, so nothing changes there.
+	let baseW = 0, baseH = 0, scale = 1, slow = 0, prevTick = 0, gone = false, upW = 0, upH = 0;
+	const applySize = () => {
+		canvas.width = Math.max(2, Math.round(baseW * scale));
+		canvas.height = Math.max(2, Math.round(baseH * scale));
+		gl!.viewport(0, 0, canvas.width, canvas.height);
+		gl!.uniform1f(uPx, canvas.height);
+	};
 	const tex = gl.createTexture();
 
 	// The texture is the photo already cropped (cover, centred) and scaled to
 	// the canvas's own pixel size by the browser's resampler, so it is as sharp
 	// as the <img> it stands in for.
 	const upload = () => {
-		if (!sized || !img.naturalWidth || !canvas.width) return;
-		const cw = canvas.width, ch = canvas.height;
-		const c2 = document.createElement('canvas');
-		c2.width = cw; c2.height = ch;
-		const x = c2.getContext('2d');
-		if (!x) return;
-		const sc = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-		const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
-		x.imageSmoothingEnabled = true;
-		x.imageSmoothingQuality = 'high';
+		if (gone || !sized || !img.naturalWidth || !baseW) return;
+		const cw = Math.round(baseW), ch = Math.round(baseH);
+		if (texOk && cw === upW && ch === upH) return;   // already made at this size
 		// the crop follows the <img>'s own object-position (not always the centre), or the picture jumps when the canvas goes
 		const op = getComputedStyle(img).objectPosition.split(' ');
 		const fx = op[0]?.endsWith('%') ? parseFloat(op[0]) / 100 : 0.5;
 		const fy = op[1]?.endsWith('%') ? parseFloat(op[1]) / 100 : 0.5;
-		x.drawImage(img, (cw - dw) * fx, (ch - dh) * fy, dw, dh);
-		gl.bindTexture(gl.TEXTURE_2D, tex);
-		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-		ready = true;
-		requestDraw();
+		const nw = img.naturalWidth, nh = img.naturalHeight;
+		const sc = Math.max(cw / nw, ch / nh);
+		const give = (src: TexImageSource) => {
+			gl.bindTexture(gl.TEXTURE_2D, tex);
+			gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			texOk = true;
+			upW = cw; upH = ch;
+			refresh();
+		};
+		// Cropped and scaled on a 2D canvas (~15 ms). (createImageBitmap with a resize was tried: measured 6x worse, ~100 ms on the main thread.)
+		const viaCanvas = () => {
+			const c2 = document.createElement('canvas');
+			c2.width = cw; c2.height = ch;
+			const x = c2.getContext('2d');
+			if (!x) return;
+			const dw = nw * sc, dh = nh * sc;
+			x.imageSmoothingEnabled = true;
+			x.imageSmoothingQuality = 'high';
+			x.drawImage(img, (cw - dw) * fx, (ch - dh) * fy, dw, dh);
+			give(c2);
+		};
+		viaCanvas();
 	};
 
 	// (desktop Safari can fire `load` before we listen: decode() and a couple of
 	// retries make sure the texture is made whichever comes first)
-	img.decode?.().then(upload).catch(() => {});
-	img.addEventListener('load', upload);
+	// The first picture upload is made a moment AFTER the context (not in the same task): context + shader and the 15 ms resample were one
+	// 40 ms frame. Later ones (a resize) go straight through.
+	const later = () => { if (texOk) upload(); else setTimeout(upload, 60); };
+	img.decode?.().then(later).catch(() => {});
+	img.addEventListener('load', later);
 	const t1 = setTimeout(() => { if (!ready) upload(); }, 400);
 	const t2 = setTimeout(() => { if (!ready) upload(); }, 1500);
+
+	// The baked noise for this box's proportions: two moments of the run, each in its own task (a few ms apiece), a moment after the context.
+	let mapAspect = 0, bakeTimer = 0;
+	const bake = () => {
+		if (!isInk || !sized) return;
+		const aspect = host.clientWidth / Math.max(1, host.clientHeight);
+		if (mapOk && Math.abs(aspect - mapAspect) < 0.02) return;
+		clearTimeout(bakeTimer);
+		const mw = 128, mh = Math.max(48, Math.min(192, Math.round(mw / aspect)));
+		const data = new Uint8Array(mw * mh * 4);
+		const flip = options.from === 'bottom';
+		const seed = options.seed ?? 0;
+		bakeTimer = window.setTimeout(() => {
+			bakeInk(data, mw, mh, aspect, seed, flip, 0.2, 0, 0);
+			bakeTimer = window.setTimeout(() => {
+				bakeInk(data, mw, mh, aspect, seed, flip, 0.8, 1.6, 2);
+				if (gone) return;
+				gl!.activeTexture(gl!.TEXTURE1);
+				gl!.bindTexture(gl!.TEXTURE_2D, mapTex);
+				gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, mw, mh, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, data);
+				gl!.activeTexture(gl!.TEXTURE0);
+				mapAspect = aspect;
+				mapOk = true;
+				refresh();
+			}, 20);
+		}, 20);
+	};
 
 	function layout() {
 		const W = host.clientWidth || 1, H = host.clientHeight || 1;
 		const dpr = Math.min(window.devicePixelRatio || 1, options.maxDpr ?? 2, 4096 / Math.max(W, H));
-		canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-		gl!.viewport(0, 0, canvas.width, canvas.height);
+		baseW = Math.round(W * dpr); baseH = Math.round(H * dpr);
+		applySize();
 		gl!.uniform1f(uAspect, W / H);
-		gl!.uniform1f(uPx, canvas.height);
 		sized = true;
-		upload();
+		later();
+		bake();
 		draw();   // resizing clears the canvas: draw again in this very frame
 	}
 
@@ -350,6 +420,12 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 	// an edge nobody can tell from 60. (A draw called directly, with no timestamp, always goes through.)
 	function draw(ts?: number) {
 		raf = 0;
+		if (typeof ts === 'number' && options.style === 'ink' && progress > 0 && progress < 1) {
+			// measured on every animation frame (not only the ones that draw): 34 ms or more between frames (under ~30 fps) three times running -> draw smaller
+			if (prevTick && ts - prevTick > 34) slow++; else if (slow > 0) slow--;
+			prevTick = ts;
+			if (slow >= 3 && scale > 0.46) { scale = Math.max(0.45, scale * 0.8); slow = 0; applySize(); lastDraw = -1e9; }   // (resizing clears the canvas: draw in this very frame)
+		} else prevTick = 0;
 		if (typeof ts === 'number' && ts - lastDraw < (options.style === 'ink' ? 22 : 15)) { raf = requestAnimationFrame(draw); return; }
 		lastDraw = typeof ts === 'number' ? ts : performance.now();
 		const g = gl!;
@@ -378,6 +454,8 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 			requestDraw();
 		},
 		destroy() {
+			gone = true;
+			clearTimeout(bakeTimer);
 			ro.disconnect();
 			if (raf) cancelAnimationFrame(raf);
 			clearTimeout(t1);
