@@ -197,6 +197,7 @@ const SERVICES = [
 <script>
   import gsap from 'gsap';
   import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
+  import { createFrameFluid } from '../../utils/frameFluid';
 
   let _cleanup: (() => void) | null = null;
   // the fluid that follows the pointer: a screen with one (desktop, laptop)
@@ -224,6 +225,8 @@ const SERVICES = [
     }
 
     const beams: Array<BeamReveal | null> = [];
+    // The Projects page's liquid under the pointer, on a picture once its light has passed (desktop with a mouse only)
+    const fluid = createFrameFluid(cards.map((c) => c.querySelector<HTMLElement>('[data-sg-frame]')!));
     // The light is made AHEAD, one card at a time and only while the page is at rest (a WebGL context, the shader and the picture
     // resampled into a texture cost 50-60 ms of the main thread: made as the card arrived, it was a visible hitch in the scroll).
     // "At rest" = no scroll event for 600 ms. (Lenis' own isScrolling goes false between the ticks of a slow wheel, so the work
@@ -238,13 +241,14 @@ const SERVICES = [
     const queue: number[] = [];
     let pumping = false;
     let pumpTimer = 0;
+    const played = new Set<number>();   // cards whose light has run: no new light is made for them
     const make = (i: number) => {
-      if (beams[i] || weak) return;
+      if (beams[i] || weak || played.has(i)) return;
       const c = cards[i];
       const frame = c.querySelector<HTMLElement>('[data-sg-frame]');
       const im = frame?.querySelector<HTMLImageElement>('img');
       if (!frame || !im) return;
-      const b = initBeamReveal(frame, im, { style: 'ink', overlay: true, seed: i * 7.31, maxDpr: 0.8 });
+      const b = initBeamReveal(frame, im, { style: 'inkbaked', overlay: true, seed: i * 7.31, maxDpr: 0.8 });
       beams[i] = b;
       b?.setProgress(0);
     };
@@ -270,6 +274,7 @@ const SERVICES = [
       const img = frame.querySelector<HTMLImageElement>('img')!;
       const i = cards.indexOf(card);
       const w = words(card);
+      if (played.has(i)) return;
       const title = w.filter((e) => e.classList.contains('sg-title'));
       const lead = w.filter((e) => e.classList.contains('sg-lead'));
       const points = w.filter((e) => e.tagName === 'LI' || e.classList.contains('sg-cta'));
@@ -278,6 +283,7 @@ const SERVICES = [
         const b = beams[i];
         beams[i] = null;
         img.classList.add('is-lit');
+        fluid.lit(frame);
         if (!b) return;
         // the canvas shows the plain picture now: it fades out over the real one, and is taken away once the page is at rest
         // (losing a WebGL context while the page glides is a dropped frame)
@@ -298,6 +304,7 @@ const SERVICES = [
         return;
       }
       if (!beams[i]) make(i);   // not made ahead (a jump straight to the card): now
+      played.add(i);
       const beam = beams[i];
       if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
       beam.setProgress(0);
@@ -314,6 +321,7 @@ const SERVICES = [
     if (!still) cards.forEach((c) => { seen.observe(c); prep.observe(c); });
     offs.push(() => {
       seen.disconnect();
+      fluid.destroy();
       prep.disconnect();
       clearTimeout(pumpTimer);
       clearTimeout(decodeTimer);

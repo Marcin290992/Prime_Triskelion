@@ -81,7 +81,110 @@ const FRAG_OVERLAY = FRAG
 // is torn into an ink-like edge by noise, with a hard bright core, a halo, the red / green / blue pulled apart behind it, and
 // grain on the edge. The numbers are the ribbon's own (its `intro` config). The Projects front climbs from the bottom; this
 // one comes DOWN from the top.
+// (the original light, its noise worked out live: the Projects page, whose opening is made at the click and must be ready at once)
 const FRAG_INK = `
+precision highp float;
+uniform sampler2D uTex;
+uniform float uP;
+uniform float uTime;
+uniform float uAspect;
+uniform float uPx;
+uniform float uSeed;
+uniform float uFlip;   // 0: the front comes down from the top, 1: it climbs from the bottom (as on the Projects ribbon)
+varying vec2 vUv;
+
+const float SCALE = 1.1;
+const float SPEED = 0.4;
+const float SPREAD = 0.45;
+const float WARP = 3.5;
+const float TWIST = 1.5;
+const float STREAKS = 0.8;
+const float CORE_W = 0.002;
+const float CORE_I = 3.0;
+const float MID_W = 0.03;
+const float MID_I = 0.55;
+const float OUTER_W = 0.35;
+const float OUTER_I = 0.26;
+const float HALO_W = 0.04;
+const float FRINGE = 0.0005;
+const float ABERR = 0.004;
+const float GRAIN = 0.75;
+
+float hash(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.zyx + 31.32);
+  return fract((p.x + p.y) * p.z);
+}
+// Value noise read from a small repeating random texture (uNoise, 128x128, bilinear): the same smooth lattice noise as
+// before, but one texture read instead of four hashes and three mixes. It ran ~12 times for every pixel of every frame.
+uniform sampler2D uNoise;
+float valueNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return texture2D(uNoise, (i + f + 0.5) / 128.0).r;
+}
+float introFbm(vec2 p) {
+  // three octaves, not the ribbon's four: the finest one is lost on a moving edge, and this runs for every pixel
+  return (valueNoise(p) * 0.5 + valueNoise(p * 2.0) * 0.25 + valueNoise(p * 4.0) * 0.125) * 1.1428571;
+}
+float inkNoise(vec2 p, float t) {
+  vec2 warp = vec2(introFbm(p + t), introFbm(p + vec2(5.2, 1.3) - t));
+  return introFbm(p + (warp - 0.5) * WARP);
+}
+mat2 introRotate(float a) {
+  return mat2(cos(a), sin(a), -sin(a), cos(a));
+}
+float introGlow(float width, float x) {
+  float t = clamp(1.0 - x / width, 0.0, 1.0);
+  return t * t * t;
+}
+float introSplit(float d) {
+  return FRINGE + ABERR * max(d, 0.0);
+}
+float edgeLight(float trail, float streak, float aa) {
+  float behind = max(trail, 0.0);
+  float ahead = max(-trail, 0.0);
+  float core = (1.0 - smoothstep(0.0, max(CORE_W, aa), abs(trail))) * CORE_W / max(CORE_W, aa);
+  float spill = trail > 0.0
+    ? introGlow(MID_W, behind) * MID_I + introGlow(OUTER_W, behind) * OUTER_I * streak
+    : introGlow(HALO_W, ahead) * MID_I;
+  return core * CORE_I + spill;
+}
+
+void main() {
+  // the card in the ribbon's own units (a share of the screen's height; the card is 0.65 of it tall)
+  float height = 0.65;
+  float width = height * uAspect;
+  vec2 q = vec2((vUv.x - 0.5) * width, mix(1.0 - vUv.y, vUv.y, uFlip) * height);   // y grows away from the edge the front starts at
+  float aa = 1.5 * height / max(uPx, 1.0);
+
+  float start = -(0.5 * SPREAD + HALO_W + introSplit(SPREAD));
+  float end = height + 0.5 * SPREAD + max(MID_W, OUTER_W) + introSplit(height + SPREAD);
+  float front = mix(start, end, clamp(uP, 0.0, 1.0));
+
+  float r = max(q.y, 0.0);
+  float t = uTime * SPEED;
+  vec2 n = introRotate(TWIST * front / (1.0 + 2.0 * r)) * q + uSeed;
+  float offset = (inkNoise(n * SCALE, t) - 0.5) * SPREAD;
+  float streak = mix(1.0, 2.0 * introFbm(vec2(q.x * 6.0, r * 1.5 - t)), STREAKS);
+  float trail = front - q.y - offset;
+
+  vec3 trails = trail + vec3(1.0, 0.0, -1.0) * introSplit(r);
+  vec3 light = vec3(edgeLight(trails.r, streak, aa), edgeLight(trails.g, streak, aa), edgeLight(trails.b, streak, aa));
+  float stored = 0.5 + (hash(vec3(gl_FragCoord.xy, uTime)) - 0.5) * 0.264;
+  light *= max(1.0 + GRAIN * (stored * 2.0 - 1.0) / 0.132, 0.0);
+  light = 1.0 - exp(-light);
+
+  vec3 pic = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y)).rgb;
+  float shown = smoothstep(-aa, aa, trail);
+  float alpha = max(shown, max(light.r, max(light.g, light.b)));
+  vec3 rgb = (pic * shown + light) / max(alpha, 1e-4);
+  gl_FragColor = vec4(rgb * alpha, 1.0);
+}`;
+
+// The same light with its edge's noise BAKED into a small texture (style 'inkbaked': Services, Selected work): about 2.5x lighter on the GPU.
+const FRAG_INK_BAKED = `
 precision highp float;
 uniform sampler2D uTex;
 uniform float uP;
@@ -249,7 +352,7 @@ void main() {
   gl_FragColor = vec4(min(col, vec3(a)), a);
 }`;
 
-export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options: { axis?: 'x' | 'y'; style?: 'beam' | 'ink' | 'scan'; seed?: number; maxDpr?: number; from?: 'top' | 'bottom'; overlay?: boolean } = {}): BeamReveal | null {
+export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options: { axis?: 'x' | 'y'; style?: 'beam' | 'ink' | 'inkbaked' | 'scan'; seed?: number; maxDpr?: number; from?: 'top' | 'bottom'; overlay?: boolean } = {}): BeamReveal | null {
 	// TEMPORARY TEST: true = no WebGL light on pictures (callers fall back to their plain fade). Set to false to bring it back.
 	if (NO_IMAGE_WEBGL_TEST) return null;
 	const canvas = document.createElement('canvas');
@@ -266,8 +369,8 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 	};
 	const vs = compile(gl.VERTEX_SHADER, VERT);
 	// overlay (ink style only): ahead of the light the canvas is TRANSPARENT, so what is under it (the old picture) stays in view
-	const fs = compile(gl.FRAGMENT_SHADER, options.style === 'scan' ? FRAG_SCAN : options.style === 'ink'
-		? (options.overlay ? FRAG_INK.replace('gl_FragColor = vec4(rgb * alpha, 1.0);', 'gl_FragColor = vec4(rgb * alpha, alpha);') : FRAG_INK)
+	const fs = compile(gl.FRAGMENT_SHADER, options.style === 'scan' ? FRAG_SCAN : (options.style === 'ink' || options.style === 'inkbaked')
+		? ((options.style === 'inkbaked' ? FRAG_INK_BAKED : FRAG_INK).replace('gl_FragColor = vec4(rgb * alpha, 1.0);', options.overlay ? 'gl_FragColor = vec4(rgb * alpha, alpha);' : 'gl_FragColor = vec4(rgb * alpha, 1.0);'))
 		: (options.overlay ? FRAG_OVERLAY : FRAG));
 	if (!vs || !fs) return null;
 	const prog = gl.createProgram()!;
@@ -292,8 +395,31 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 	gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
 	gl.uniform1f(gl.getUniformLocation(prog, 'uAxis'), options.axis === 'y' ? 1 : 0);
 
-	const isInk = options.style === 'ink';
+	const isInk = options.style === 'inkbaked';   // (the baked light only: everything below that waits for the map, defers or adapts is for it)
 	let mapTex: WebGLTexture | null = null;
+	if (options.style === 'ink') {
+		// the random lattice, made once per context from a fixed seed (the same noise every time)
+		const N = 128;
+		const data = new Uint8Array(N * N * 4);
+		let seed = 1337;
+		for (let k = 0; k < data.length; k += 4) {
+			seed = (seed * 1664525 + 1013904223) >>> 0;
+			const v = seed >>> 24;
+			data[k] = data[k + 1] = data[k + 2] = v;
+			data[k + 3] = 255;
+		}
+		gl.activeTexture(gl.TEXTURE1);
+		const noiseTex = gl.createTexture();
+		gl.bindTexture(gl.TEXTURE_2D, noiseTex);
+		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+		gl.uniform1i(gl.getUniformLocation(prog, 'uNoise'), 1);
+		gl.activeTexture(gl.TEXTURE0);
+	}
 	if (isInk) {
 		// the baked noise lives in texture unit 1 (filled by bake() below, a moment after the context)
 		gl.activeTexture(gl.TEXTURE1);
@@ -368,7 +494,7 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 	// retries make sure the texture is made whichever comes first)
 	// The first picture upload is made a moment AFTER the context (not in the same task): context + shader and the 15 ms resample were one
 	// 40 ms frame. Later ones (a resize) go straight through.
-	const later = () => { if (texOk) upload(); else setTimeout(upload, 60); };
+	const later = () => { if (texOk || !isInk) upload(); else setTimeout(upload, 60); };
 	img.decode?.().then(later).catch(() => {});
 	img.addEventListener('load', later);
 	const t1 = setTimeout(() => { if (!ready) upload(); }, 400);
@@ -420,13 +546,13 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 	// an edge nobody can tell from 60. (A draw called directly, with no timestamp, always goes through.)
 	function draw(ts?: number) {
 		raf = 0;
-		if (typeof ts === 'number' && options.style === 'ink' && progress > 0 && progress < 1) {
+		if (typeof ts === 'number' && isInk && progress > 0 && progress < 1) {
 			// measured on every animation frame (not only the ones that draw): 34 ms or more between frames (under ~30 fps) three times running -> draw smaller
 			if (prevTick && ts - prevTick > 34) slow++; else if (slow > 0) slow--;
 			prevTick = ts;
 			if (slow >= 3 && scale > 0.46) { scale = Math.max(0.45, scale * 0.8); slow = 0; applySize(); lastDraw = -1e9; }   // (resizing clears the canvas: draw in this very frame)
 		} else prevTick = 0;
-		if (typeof ts === 'number' && ts - lastDraw < (options.style === 'ink' ? 22 : 15)) { raf = requestAnimationFrame(draw); return; }
+		if (typeof ts === 'number' && ts - lastDraw < (isInk ? 22 : 15)) { raf = requestAnimationFrame(draw); return; }
 		lastDraw = typeof ts === 'number' ? ts : performance.now();
 		const g = gl!;
 		g.clearColor(0, 0, 0, options.overlay ? 0 : 1);
