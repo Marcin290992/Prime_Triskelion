@@ -538,6 +538,11 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
   }
   .wos-pd__img.is-in { opacity: 1; transform: none; }
   .wos-pd__img.is-in :global(img) { transform: none; }
+  /* Phone / tablet: just a fade in, nothing rises, zooms or sweeps */
+  @media (max-width: 1024px), (hover: none) {
+    .wos-pd__img { transform: none; transition: opacity 0.9s ease; }
+    .wos-pd__img :global(img) { transform: none; transition: none; }
+  }
   /* The picture comes in under a grey, colourless, dark copy of itself (made by the script) that slides off it from the top down,
      with a thin edge of light on its front: no WebGL, only two transforms (the veil down, its picture up by the same amount, so the
      grey picture stands still while the colour is uncovered) on the compositor. */
@@ -966,7 +971,7 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     // ── Each picture waits under a grey, dark copy of itself that slides off it as the picture comes in (CSS, see .wos-pd__veil): the
     // light of the other pages without any WebGL. The veil is made here from the picture itself and taken away once it has gone.
     // Reduced motion: no veil, the picture is simply there.
-    if (!reducedMotion()) {
+    if (!reducedMotion() && window.matchMedia('(min-width: 1025px) and (hover: hover)').matches) {
       imgs.forEach((el) => {
         const im = el.querySelector<HTMLImageElement>('img');
         if (!im) return;
