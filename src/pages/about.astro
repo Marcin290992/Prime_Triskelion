@@ -792,7 +792,7 @@ import portrait from '../img/portrait-top.webp';
     const tiles = img ? initFaceTiles(photo, img, { focusX: 0.5, focusY: 0.72 }) : null;
     _tiles = tiles;
     const proxy = { a: 0 };
-    const addTiles = (tl: gsap.core.Timeline, start: number, dur: number) => {
+    const addTiles = (tl: gsap.core.Timeline, start: number, dur: number, onProg?: (a: number) => void) => {
       if (!tiles || !img) return;
       // (not 0: a layer at exactly 0 may never be painted, and would then pop in
       // late — a blink — when the tiles fade off it)
@@ -818,7 +818,7 @@ import portrait from '../img/portrait-top.webp';
           colour?.on(false);
         }
       };
-      tl.fromTo(proxy, { a: 0 }, { a: 1, duration: dur, ease: 'none', onUpdate: () => { tiles.setProgress(proxy.a); if (proxy.a >= 0.999) join(true); else if (proxy.a < 0.97) join(false); } }, start)
+      tl.fromTo(proxy, { a: 0 }, { a: 1, duration: dur, ease: 'none', onUpdate: () => { tiles.setProgress(proxy.a); onProg?.(proxy.a); if (proxy.a >= 0.999) join(true); else if (proxy.a < 0.97) join(false); } }, start)
         // (a quiet stretch where the tiles used to fade with the scroll: the timeline, and so the scroll it spans, keeps its length)
         .to({}, { duration: 0.18 }, start + dur);
     };
@@ -843,10 +843,10 @@ import portrait from '../img/portrait-top.webp';
         animation: mtl,
         trigger: photo,
         start: 'top top',
-        // With the tiles the portrait is held for longer (a finger flick used
-        // to run through the whole assembly in an instant), and a little
-        // smoothing keeps a fast swipe from jumping the tiles.
-        end: () => `+=${stableVh() * (tiles ? 1.7 : 0.7)}`,
+        // With the tiles the portrait is held a little longer than without (a finger flick used to run through the whole assembly in an
+        // instant; 1.7 screens was too long to be held on a phone, 1.1 is enough with the smoothing), and the smoothing keeps a fast swipe
+        // from jumping the tiles.
+        end: () => `+=${stableVh() * (tiles ? 1.1 : 0.7)}`,
         pin: true,
         scrub: tiles ? 0.8 : true,
         invalidateOnRefresh: true,
@@ -891,15 +891,20 @@ import portrait from '../img/portrait-top.webp';
     // The copy's lines: with the tiles (the portrait has its own trigger) they come in quicker, so the text is there before the
     // portrait has landed, not at the same moment (0.1 + 0.12 of the timeline instead of 0.14 + 0.22).
     const copyDur = tiles ? 0.1 : 0.14, copyStagger = tiles ? 0.12 : 0.22;
-    gsap.set(inner.querySelectorAll('.ac-body, .am-item'), { opacity: 0, filter: 'blur(14px)' });
-    tl.fromTo(inner.querySelectorAll('.ac-body, .am-item'),
+    const copyEls = inner.querySelectorAll('.ac-body, .am-item');
+    gsap.set(copyEls, { opacity: 0, filter: 'blur(14px)' });
+    if (!tiles) tl.fromTo(copyEls,
       { opacity: 0, filter: 'blur(14px)' },
       { opacity: 1, filter: 'blur(0px)', duration: copyDur, ease: 'sine.out', stagger: { amount: copyStagger } },
       lead);
+    // With the tiles the copy is NOT scrubbed (a paragraph that follows the wheel flickers on a fast scroll and waits on a slow one): it
+    // plays on the clock, 0.9 s, once the portrait is a third built, and goes back the same way if the visitor scrolls back.
+    const copyTl = tiles ? gsap.timeline({ paused: true }).to(copyEls, { opacity: 1, filter: 'blur(0px)', duration: 0.8, ease: 'sine.out', stagger: { amount: 0.9 } }) : null;
+    const copyFollows = (a: number) => { if (!copyTl) return; if (a >= 0.3) copyTl.play(); else if (a < 0.12) copyTl.reverse(); };
     if (!tiles) addTiles(tl, lead, 0.36);
     // …and it stays there, at rest: the pin lets go and the page scrolls
     // on normally to the closing line.
-    tl.to({}, { duration: 0.12 }, lead + copyDur + copyStagger);
+    if (!tiles) tl.to({}, { duration: 0.12 }, lead + copyDur + copyStagger);
 
     const pinDist = () => (baseDist() + holdDist()) * 0.62;
     // With the stage the opening has already played on the clock, so the section sits at the top of the page and the tiles
@@ -907,18 +912,14 @@ import portrait from '../img/portrait-top.webp';
     const staged = document.documentElement.classList.contains('about-stage');
     if (tiles) {
       const EARLY = 0.55; // the tiles start when the section is 55% on screen: after the light has passed the portrait (0.4 was while it was still lit), before the dark sets in (0.75)
+      // the pin holds only for the tiles (the copy is on the clock now): it lets go just after they are together
+      const tilesLen = () => pinDist() * 0.75 + (staged ? window.innerHeight * 0.1 : 0);
       _acPin = ScrollTrigger.create({
-        trigger: section, start: 'top top', end: () => `+=${pinDist()}`, pin: true, invalidateOnRefresh: true,
+        trigger: section, start: 'top top', end: () => `+=${tilesLen() + window.innerHeight * 0.15}`, pin: true, invalidateOnRefresh: true,
       });
-      // the copy (copyDur + copyStagger of the timeline) — from the pin on
-      // (staged: the section is at the top of the page, so the range is given as plain scroll positions: a 'top top' start that
-      // sits exactly on 0 was measured after the pin's spacer, i.e. a whole pin later, and nothing came in while the page was held)
-      _acST = ScrollTrigger.create({
-        animation: tl, trigger: section, start: staged ? 0 : 'top top', end: staged ? () => pinDist() : () => `+=${pinDist()}`, scrub: 1, invalidateOnRefresh: true,
-      });
-      // the tiles: early, and they land exactly when the last line of copy does
+      // the tiles: early; they drive the copy (copyFollows) and the colour (join)
       const tilesTl = gsap.timeline();
-      addTiles(tilesTl, 0, 1);
+      addTiles(tilesTl, 0, 1, copyFollows);
       _acTiles = ScrollTrigger.create({
         animation: tilesTl, trigger: section, start: staged ? 0 : `top ${(1 - EARLY) * 100}%`,
         end: staged ? () => pinDist() * 0.75 + window.innerHeight * 0.1 : () => `+=${pinDist() * 0.75 + window.innerHeight * EARLY}`, scrub: 1, invalidateOnRefresh: true,
@@ -937,6 +938,7 @@ import portrait from '../img/portrait-top.webp';
       });
     }
     document.addEventListener('astro:before-swap', () => {
+      copyTl?.kill();
       _acST?.kill();
       _acST = null;
       _acPin?.kill();
