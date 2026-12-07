@@ -146,10 +146,11 @@ const slides = await Promise.all(
 	let pauseNow: (() => void) | null = null;
 
 	// the Zen Obasi defaults (Slider.jsx), unchanged except the grain a touch calmer
+	// (<= 2 cores / <= 2 GB: iPhones in Safari report 4-6 cores and no deviceMemory, and were wrongly given only the fade, so the ribbon never formed)
 	// A touch device that is likely to struggle with the shader and the blur over it: few cores, little memory, or the browser asked
 	// to save data. It gets the plain version of the entrance (a fade), and lighter textures.
 	const weakDevice = matchMedia('(pointer: coarse)').matches
-		&& ((navigator.hardwareConcurrency || 8) <= 4 || ((navigator as any).deviceMemory || 8) <= 3 || !!(navigator as any).connection?.saveData);
+		&& ((navigator.hardwareConcurrency || 8) <= 2 || ((navigator as any).deviceMemory || 8) <= 2 || !!(navigator as any).connection?.saveData);
 	const CONFIG = {
 		breakpoints: { mobile: 600, tablet: 1000 },
 		// touch screens (phones, tablets): a lower pixel ratio and smaller textures and fluid, so the page does not starve
