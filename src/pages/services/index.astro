@@ -319,7 +319,7 @@ const SERVICES = [
         .to(title, { ...into, duration: 0.85 }, 1.48 * k)
         .to(lead, { ...into, duration: 0.75 }, 1.91 * k)
         .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 2.28 * k);
-    }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+    }), { threshold: 0, rootMargin: touch ? '0px 0px 0px 0px' : '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
     if (!still) cards.forEach((c) => { seen.observe(c); prep.observe(c); });
     offs.push(() => {

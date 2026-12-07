@@ -291,7 +291,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				beams[i]?.setProgress(0);
 			}
 			run();
-		}), { rootMargin: '0px 0px -12% 0px', threshold: 0 });   // the light starts early: when the card's top is 12% up from the bottom edge
+		}), { rootMargin: touch ? '0px 0px 0px 0px' : '0px 0px -12% 0px', threshold: 0 });   // the light starts early: desktop when the card's top is 12% up from the bottom edge; phone / tablet the moment it enters, so it is well on its way by the time it is in the middle
 		cards.forEach((c) => { play.observe(c); });
 
 		offs.push(() => { window.removeEventListener('scroll', onScr); clearTimeout(warmTimer); clearTimeout(pumpTimer); play.disconnect(); beams.forEach((b) => b?.destroy()); gsap.killTweensOf(heads); });
