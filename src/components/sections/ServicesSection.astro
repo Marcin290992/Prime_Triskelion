@@ -76,10 +76,10 @@ const services = [
 		max-width: 100%;
 		pointer-events: none;
 		text-align: center;
-		padding: clamp(1.25rem, 2.4vw, 2rem) 0;
+		padding: clamp(0.7rem, 1.4vw, 1.2rem) 0;
 		font-family: var(--f-display);
 		font-weight: 700;
-		font-size: clamp(3.25rem, 13vw, 12rem);
+		font-size: clamp(2.6rem, 9.5vw, 8.5rem);
 		line-height: 1.04;
 		letter-spacing: 0.005em;
 		text-transform: uppercase;
@@ -159,8 +159,8 @@ const services = [
 			const triggers: ScrollTrigger[] = [];
 			items.forEach((item) => {
 				gsap.set(item, { ...dim, y: 48 });
-				const show = () => gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } });
-				const leave = (dir: 1 | -1) => gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true });
+				const show = () => gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.675, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } });
+				const leave = (dir: 1 | -1) => gsap.to(item, { ...dim, y: -48 * dir, duration: 0.6, ease: 'power3.out', overwrite: true });
 				triggers.push(ScrollTrigger.create({
 					trigger: item, start: 'top 68%', end: 'bottom 32%',
 					onEnter: show, onEnterBack: show, onLeave: () => leave(1), onLeaveBack: () => leave(-1),

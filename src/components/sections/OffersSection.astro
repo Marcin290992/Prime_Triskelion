@@ -193,7 +193,7 @@ const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`;
 			const heads = root.querySelectorAll<HTMLElement>('[data-off-head]');
 			gsap.set(heads, { opacity: 0, y: 24 });
 			gsap.to(heads, {
-				opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12,
+				opacity: 1, y: 0, duration: 0.675, ease: 'power3.out', stagger: 0.09,
 				scrollTrigger: { trigger: root, start: 'top 70%', once: true },
 			});
 			// Each card is lit by ITS OWN position (a tall card in a single column used to be finished long before it was reached):
@@ -206,15 +206,15 @@ const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`;
 				const target = Number(amount?.dataset.price ?? 0);
 				const counter = { v: target * 0.6 };
 				gsap.set(rule, { scaleX: 0, transformOrigin: 'left center' });
-				gsap.set(parts, { y: 26, autoAlpha: 0, filter: 'blur(6px)' });
+				gsap.set(parts, { y: 26, autoAlpha: 0, filter: 'blur(4px)' });
 				gsap.timeline({
 					delay: wide ? i * 0.14 : 0,
 					scrollTrigger: { trigger: card, start: 'top 82%', once: true },
 				})
-					.to(rule, { scaleX: 1, duration: 1.1, ease: 'expo.out' }, 0)
-					.to(parts, { y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.8, ease: 'power3.out', stagger: 0.07, clearProps: 'filter,transform' }, 0.15)
+					.to(rule, { scaleX: 1, duration: 0.825, ease: 'expo.out' }, 0)
+					.to(parts, { y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.6, ease: 'power3.out', stagger: 0.053, clearProps: 'filter,transform' }, 0.15)
 					// the price counts up to its figure as the card lights
-					.to(counter, { v: target, duration: 1.2, ease: 'power3.out', onUpdate: () => { if (amount) amount.textContent = '£' + (Math.round(counter.v / 50) * 50).toLocaleString('en-GB'); } }, 0.35);
+					.to(counter, { v: target, duration: 0.9, ease: 'power3.out', onUpdate: () => { if (amount) amount.textContent = '£' + (Math.round(counter.v / 50) * 50).toLocaleString('en-GB'); } }, 0.35);
 			});
 		}, root);
 	}

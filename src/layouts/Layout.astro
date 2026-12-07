@@ -447,7 +447,7 @@ const { title, description = "Prime Triskelion — one-person design studio craf
       const touchOptions = feel === 'native' ? { ...TOUCH_LENIS_OPTIONS, syncTouch: false }
         : feel === 'light' ? { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.16 }
         : feel === 'heavy' ? { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.04 }
-        : { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.04 };   // the longer drag felt best on a real phone
+        : { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.07 };   // 0.04 (the long drag) was too heavy, 0.1 too light; ?scroll=heavy still gives it
       _layoutLenis = new Lenis(isTouch ? { ...touchOptions, prevent: hScrollPrevent } : {
         prevent: hScrollPrevent,
         // Narrow windows (phone/tablet widths) get a much lighter drag.
@@ -457,11 +457,11 @@ const { title, description = "Prime Triskelion — one-person design studio craf
         // the light lerp.
         ...(window.matchMedia('(max-width: 1024px)').matches
           ? { lerp: 0.16 }
-          : { duration: 2.2, easing: (t: number) => 1 - Math.pow(1 - t, 4) }),
+          : { duration: 1.65, easing: (t: number) => 1 - Math.pow(1 - t, 4) }),   // 2.2 was too heavy
         smoothWheel: true,
         // One wheel notch moves 0.5 of its normal distance on a wide screen (it was 0.3: far too little; the 12
         // Studio reference uses the default, 1).
-        wheelMultiplier: window.matchMedia('(max-width: 1024px)').matches ? 0.8 : 0.5,
+        wheelMultiplier: window.matchMedia('(max-width: 1024px)').matches ? 0.85 : 0.7,   // between the first (0.5) and the lighter (0.85) setting
       });
 
       (window as any).__lenis = _layoutLenis;

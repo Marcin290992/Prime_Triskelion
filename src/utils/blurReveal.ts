@@ -18,7 +18,7 @@ export function initBlurReveal(emEl: HTMLElement, triggerEl?: HTMLElement, start
 		return s;
 	});
 
-	gsap.set(spans, { opacity: 0, filter: 'blur(18px)', y: () => gsap.utils.random(-14, 14) });
+	gsap.set(spans, { opacity: 0, filter: 'blur(11px)', y: () => gsap.utils.random(-14, 14) });
 
 	ScrollTrigger.create({
 		trigger: triggerEl ?? emEl,
@@ -29,9 +29,9 @@ export function initBlurReveal(emEl: HTMLElement, triggerEl?: HTMLElement, start
 				opacity: 1,
 				filter: 'blur(0px)',
 				y: 0,
-				duration: 1.4,
+				duration: 1.05,
 				ease: 'power4.out',
-				stagger: { each: 0.09, from: 'random' },
+				stagger: { each: 0.068, from: 'random' },
 			});
 		},
 	});
