@@ -279,9 +279,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				}
 				const proxy = { p: 0 };
 				gsap.timeline()
-					.to(proxy, { p: 1, duration: 2.2 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+					.to(proxy, { p: 1, duration: 3.4 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
 					// the words come down with the light, once the front has passed the middle of the picture
-					.to(w, { ...into, duration: 0.8, stagger: 0.12 }, 1.1 * k);
+					.to(w, { ...into, duration: 0.8, stagger: 0.12 }, 1.7 * k);
 			};
 			// a card the preparing step has not reached (a jump straight to it): make the light now
 			if (!beams[i]) {
