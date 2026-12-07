@@ -105,6 +105,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	/* No hover zoom while the light has not finished: the canvas does not zoom, so the picture would jump when it goes. */
 	@media (hover: hover) { .sw__card[data-wait] .sw__frame:hover .sw__img { transform: none; } }
 
+	/* Parallax on every device: the picture (and the light's canvas, so they line up) is a little larger than its frame and drifts
+	   inside it as the page scrolls (--py, set by utils/imageParallax.ts). `scale`/`translate` are their own properties, so the
+	   hover zoom (transform) is untouched. */
+	@media (prefers-reduced-motion: no-preference) {
+		.sw__frame > :global(img), .sw__frame > :global(canvas) { scale: 1.12; translate: 0 calc(var(--py, 0) * 1%); will-change: translate; }
+	}
+
 	.sw__meta {
 		display: grid; grid-template-columns: 1fr; gap: 0.7rem;
 		margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid rgb(var(--c-cream) / 0.14);
@@ -147,6 +154,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { initBeamReveal, warmBeamShader, type BeamReveal } from '../../utils/beamReveal';
 	import { onReady } from '../../utils/onReady';
+	import { initImageParallax } from '../../utils/imageParallax';
 	gsap.registerPlugin(ScrollTrigger);
 
 	let _off: (() => void) | null = null;
@@ -158,6 +166,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		const section = document.getElementById('selected-work');
 		if (!section) return;
 		const offs: Array<() => void> = [];
+		offs.push(initImageParallax(Array.from(section.querySelectorAll<HTMLElement>('.sw__frame'))));
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 		const nav = navigator as any;
