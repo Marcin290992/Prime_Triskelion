@@ -529,42 +529,13 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
   .wos-pd__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
   .wos-pd__img {
     position: relative; overflow: hidden; border-radius: 0; background: #111114;
-    opacity: 0; transform: translateY(2.5rem);
-    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.2s ease;
+    opacity: 0;
+    transition: opacity 0.9s ease;   /* the pictures just fade in */
   }
   .wos-pd__img :global(img) {
     width: 100%; height: 100%; object-fit: cover; display: block;
-    transform: scale(1.12); transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .wos-pd__img.is-in { opacity: 1; transform: none; }
-  .wos-pd__img.is-in :global(img) { transform: none; }
-  /* Phone / tablet: just a fade in, nothing rises, zooms or sweeps */
-  @media (max-width: 1024px), (hover: none) {
-    .wos-pd__img { transform: none; transition: opacity 0.9s ease; }
-    .wos-pd__img :global(img) { transform: none; transition: none; }
-  }
-  /* The picture comes in under a grey, colourless, dark copy of itself (made by the script) that slides off it from the top down,
-     with a thin edge of light on its front: no WebGL, only two transforms (the veil down, its picture up by the same amount, so the
-     grey picture stands still while the colour is uncovered) on the compositor. */
-  :global(.wos-pd__veil) {
-    position: absolute; inset: 0; z-index: 3; pointer-events: none;
-    transition: transform 2s cubic-bezier(0.65, 0, 0.35, 1);
-  }
-  :global(.wos-pd__veil-clip) { position: absolute; inset: 0; overflow: hidden; }
-  :global(.wos-pd__veil-clip) :global(img) { filter: grayscale(1) brightness(0.3); transform: none !important; transition: none !important; }
-  /* the edge of light, on the veil's top edge */
-  :global(.wos-pd__veil)::before {
-    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9) 18%, rgb(255 255 255 / 0.9) 82%, transparent);
-    box-shadow: 0 0 16px 3px rgb(255 255 255 / 0.28);
-  }
-  :global(.wos-pd__veil)::after {
-    content: ''; position: absolute; left: 0; right: 0; top: -70px; height: 70px;
-    background: linear-gradient(to top, rgb(220 228 242 / 0.16), transparent);
-  }
-  :global(.wos-pd__veil-clip) { transition: transform 2s cubic-bezier(0.65, 0, 0.35, 1); }
-  .wos-pd__img.is-in > :global(.wos-pd__veil) { transform: translateY(100%); }
-  .wos-pd__img.is-in > :global(.wos-pd__veil) > :global(.wos-pd__veil-clip) { transform: translateY(-100%); }
+  .wos-pd__img.is-in { opacity: 1; }
   /* Desktop: parallax. The picture is 20% taller than its frame and drifts inside it as the page scrolls past (slower than
      the page); --py is set by initGalleryParallax. `translate` is its own property, so the reveal above (transform) is
      untouched. */
@@ -967,30 +938,6 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     initGalleryParallax();
 
     const imgs = Array.from(document.querySelectorAll<HTMLElement>('.wos-pd__img'));
-
-    // ── Each picture waits under a grey, dark copy of itself that slides off it as the picture comes in (CSS, see .wos-pd__veil): the
-    // light of the other pages without any WebGL. The veil is made here from the picture itself and taken away once it has gone.
-    // Reduced motion: no veil, the picture is simply there.
-    if (!reducedMotion() && window.matchMedia('(min-width: 1025px) and (hover: hover)').matches) {
-      imgs.forEach((el) => {
-        const im = el.querySelector<HTMLImageElement>('img');
-        if (!im) return;
-        const veil = document.createElement('span');
-        veil.className = 'wos-pd__veil';
-        veil.setAttribute('aria-hidden', 'true');
-        const clip = document.createElement('span');
-        clip.className = 'wos-pd__veil-clip';
-        const copy = im.cloneNode(false) as HTMLImageElement;
-        copy.removeAttribute('id');
-        copy.alt = '';
-        copy.setAttribute('aria-hidden', 'true');
-        copy.loading = 'eager';
-        clip.appendChild(copy);
-        veil.appendChild(clip);
-        el.appendChild(veil);
-        veil.addEventListener('transitionend', (e) => { if (e.target === veil && e.propertyName === 'transform') veil.remove(); });
-      });
-    }
 
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
