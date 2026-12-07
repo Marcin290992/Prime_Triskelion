@@ -151,11 +151,6 @@ void main() {
     uv = PIVOT + (uv - PIVOT) / zoom + wander;
   }
   vec3 col = scene(uv);
-  if (uLive > 0.5) {
-    // film grain, redrawn about 24 times a second, a touch stronger in the shadows
-    float g = hash(gl_FragCoord.xy + floor(uTime * 24.0) * vec2(17.0, 31.0)) - 0.5;
-    col += g * 0.05 * (1.0 - 0.5 * dot(col, vec3(0.333)));
-  }
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
@@ -171,7 +166,7 @@ export function createBeamSlides(
 	range: [number, number] = [0.15, 0.85],
 	// variant: [lean multiplier, side] of the beam, the same for every step. The multiplier's sign is the way it leans, 1 is the
 	// default look; the side is +1 (the light comes from the start of its axis) or -1 (from the other end).
-	// living: a slow drift of the picture and a little film grain at rest (desktop only; draws every frame while on screen)
+	// living: a slow drift of the picture at rest (desktop only; draws every frame while on screen)
 	options: { variant?: [number, number]; living?: boolean } = {},
 ): BeamSlides | null {
 	const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, premultipliedAlpha: false });

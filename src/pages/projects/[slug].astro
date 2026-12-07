@@ -536,10 +536,10 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     width: 100%; height: 100%; object-fit: cover; display: block;
   }
   .wos-pd__img.is-in { opacity: 1; }
-  /* Desktop: parallax. The picture is 20% taller than its frame and drifts inside it as the page scrolls past (slower than
+  /* Parallax on every device. The picture is 20% taller than its frame and drifts inside it as the page scrolls past (slower than
      the page); --py is set by initGalleryParallax. `translate` is its own property, so the reveal above (transform) is
      untouched. */
-  @media (min-width: 1025px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) {
     .wos-pd__img :global(img) {
       position: absolute; left: 0; top: -10%; width: 100%; height: 120%;
       translate: 0 calc(var(--py, 0) * 1%);
@@ -843,11 +843,11 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     });
   }
 
-  // ── Desktop: the gallery pictures drift inside their frames (parallax). Each frame's progress through the screen
+  // ── The gallery pictures drift inside their frames (parallax). Each frame's progress through the screen
   // (-1 just coming in at the bottom .. 1 leaving at the top) becomes --py, the picture's offset in % of its own height
   // (the picture is 20% taller than the frame, so +-8 stays inside the 10% overscan). Only frames on screen are updated. ──
   function initGalleryParallax() {
-    if (!window.matchMedia('(min-width: 1025px) and (hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
     const frames = Array.from(document.querySelectorAll<HTMLElement>('.wos-pd__img'));
     if (!frames.length) return;
     const visible = new Set<HTMLElement>();
@@ -873,12 +873,14 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     window.addEventListener('resize', onScroll, { passive: true });
     update();
 
-    // The pictures are drawn on a canvas (WebGL) with a fluid the pointer pulls through them, and a little film grain; a
+    // The pictures are drawn on a canvas (WebGL) with a fluid the pointer pulls through them (no grain); a
     // frame draws only while it is on screen. One context per frame (a handful on this page).
-    const engines = frames.map((f) => new ImageFluidEngine(f, {
+    // Desktop with a pointer only (the fluid needs one).
+    const withFluid = window.matchMedia('(min-width: 1025px) and (hover: hover)').matches;
+    const engines = !withFluid ? [] : frames.map((f) => new ImageFluidEngine(f, {
       maxPixelRatio: 1.5,
       fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: 0.5 },
-      grain: { amount: 0.1, blend: 0.1 },
+      grain: { amount: 0, blend: 0 },   // no film grain
     }));
     document.addEventListener('astro:before-swap', () => {
       engines.forEach((en) => en.dispose());
