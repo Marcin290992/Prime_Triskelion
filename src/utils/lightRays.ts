@@ -21,6 +21,7 @@ const ORIGINS: Record<string, Origin> = {
   'top-left': { anchor: [0, -0.2], dir: [0, 1] },
   'top-center': { anchor: [0.5, -0.2], dir: [0, 1] },
   'top-right': { anchor: [1, -0.2], dir: [0, 1] },
+  'top-right-third': { anchor: [0.82, -0.2], dir: [0, 1] },   // between the middle and the corner: the hero's slanted light
   left: { anchor: [-0.2, 0.5], dir: [1, 0] },
   right: { anchor: [1.2, 0.5], dir: [-1, 0] },
   'bottom-left': { anchor: [0, 1.2], dir: [0, -1] },

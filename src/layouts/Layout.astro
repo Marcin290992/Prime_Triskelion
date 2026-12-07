@@ -435,6 +435,9 @@ const { title, description = "Prime Triskelion — one-person design studio craf
       if ((window as any).__lenis) return;
 
       const isTouch = window.matchMedia('(pointer: coarse)').matches;
+      // TEMPORARY TEST: true = no Lenis on desktop (the browser's own scroll). Set to false to bring the smooth scroll back.
+      const NO_LENIS_TEST = false;
+      if (NO_LENIS_TEST && !isTouch) return;
       // Touch (phones, tablets, Safari too): the same Lenis on every page —
       // see utils/touchLenis.ts.
       // Phone scroll feel, to compare on a real device (the default is unchanged): add ?scroll=native (the browser's own
@@ -448,8 +451,13 @@ const { title, description = "Prime Triskelion — one-person design studio craf
       _layoutLenis = new Lenis(isTouch ? { ...touchOptions, prevent: hScrollPrevent } : {
         prevent: hScrollPrevent,
         // Narrow windows (phone/tablet widths) get a much lighter drag.
-        // Cinematic on a wide screen: a longer glide (0.06 -> 0.035) and a heavier wheel (0.5 -> 0.36).
-        lerp: window.matchMedia('(max-width: 1024px)').matches ? 0.16 : 0.035,
+        // Wide screens: a timed glide (duration + ease-out), not lerp. A lerp glide decays by a fraction of the distance left, so its
+        // tail drops below one device pixel and the page then stalls and jumps a pixel at a time (measured: 35 frames with no
+        // movement mid-scroll, steps of 0.8 px): that was the stutter. A timed glide lands exactly on time. Narrow windows keep
+        // the light lerp.
+        ...(window.matchMedia('(max-width: 1024px)').matches
+          ? { lerp: 0.16 }
+          : { duration: 2.2, easing: (t: number) => 1 - Math.pow(1 - t, 4) }),
         smoothWheel: true,
         // One wheel notch moves 0.5 of its normal distance on a wide screen (it was 0.3: far too little; the 12
         // Studio reference uses the default, 1).

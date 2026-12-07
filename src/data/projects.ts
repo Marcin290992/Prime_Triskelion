@@ -4,7 +4,7 @@
 // A project WITHOUT `detail` is a placeholder: it shows on the list but has no
 // page yet (its card links nowhere). Add `detail` and it gets /projects/<slug>/.
 import type { ImageMetadata } from 'astro';
-import deeer2 from '../img/deeer2.webp';
+import desert from '../img/unsplash/desert.jpg';
 import placeholderTwo from '../img/services/websites.jpg';
 import placeholderThree from '../img/process/development.jpg';
 import scr1 from '../img/wos/screen-1.jpg';
@@ -60,14 +60,14 @@ export const projects: Project[] = [
     title: 'Winds of Sinai',
     categories: ['Brand Identity', 'Web Design', 'Development'],
     year: '2025',
-    card: deeer2,
+    card: desert,
     focus: 0.15,
     detail: {
       short: 'Branding & Web',
       summary:
         'Full brand identity and website for a premium desert travel & experiences brand rooted in the Sinai Peninsula.',
       url: 'https://windsofsinai.com',
-      heroImage: deeer2,
+      heroImage: desert,
       heroWords: ['WINDS OF', 'SINAI'],
       titleLines: ['Winds', 'Of Sinai'],
       tabs: [

@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { BOOKING_URL, CONTACT_EMAIL } from '../utils/contactLinks';
 
-const SERVICES = ['Branding', 'Website', 'Development', '3D', 'Motion', 'Strategy'];
+const SERVICES = ['Website', 'SEO', 'Automation', 'Identity', 'Motion', 'Direction'];
 const BUDGETS = ['< £5k', '£5–15k', '£15–30k', '£30k+', 'Not sure yet'];
 const EMAIL = CONTACT_EMAIL;
 ---
@@ -133,7 +133,7 @@ const EMAIL = CONTACT_EMAIL;
 
         <!-- Sent -->
         <div class="cp-step" data-id="done">
-          <p class="cp-meta"><span class="cp-dot"></span>Message received</p>
+          <p class="cp-meta">Message received</p>
           <h2 class="cp-q">Thank you,<br /><span class="cta-red" id="cp-done-name">friend.</span></h2>
           <div class="cp-ans">
             <p class="cp-done-text" id="cp-done-text">I'll read it properly and get back to you within 24 hours.</p>
@@ -806,4 +806,18 @@ const EMAIL = CONTACT_EMAIL;
     _abort?.abort();
     _abort = null;
   });
+</script>
+
+<script>
+  // Links from the Services page (?service=seo) tick that service in the form; the plan on the Offers (?plan=signature) is
+  // not read yet (see TODO-PLACEHOLDERS.md).
+  function preselectService() {
+    const want = new URLSearchParams(location.search).get('service')?.toLowerCase();
+    if (!want) return;
+    const map: Record<string, string> = { websites: 'website', identity: 'identity', direction: 'direction' };
+    const key = map[want] || want;
+    document.querySelectorAll<HTMLInputElement>('input[name="service"]').forEach((i) => { if (i.value.toLowerCase() === key) i.checked = true; });
+  }
+  preselectService();
+  document.addEventListener('astro:page-load', preselectService);
 </script>

@@ -1,0 +1,102 @@
+---
+// Process, kept simple but premium: three big rows (a huge number, the step, a short line), each ruled by a hairline that
+// draws itself in as the row arrives. Nothing pinned, nothing scroll-driven: each row comes in once, on the clock.
+// The earlier wheel version is still in ShowcaseSection.astro + ProcessWheel.astro (not used on the home page now).
+const steps = [
+	{ title: 'We uncover your story', desc: 'We start with your business, not your website: who you want to reach, what they doubt and what makes them call. You get a written plan before any design.', out: 'A written plan' },
+	{ title: 'We shape your presence', desc: 'Words first, then layout, type and motion. You see real pages early, not mood boards. I build it by hand: fast, findable and easy to edit.', out: 'A site you can see' },
+	{ title: 'We send it into the world', desc: 'Tested on real phones and browsers, launched without drama, with tracking in place. Then I stay close and keep improving what brings enquiries.', out: 'Live, tracked, improving' },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section id="process" aria-labelledby="process-title">
+	<div class="prc__inner">
+		<p class="label prc__label" data-prc-in>How it works</p>
+		<h2 id="process-title" class="prc__title" data-prc-in>Three steps, <span class="accent">one</span> person</h2>
+		<ol class="prc__list">
+			{steps.map((s, i) => (
+				<li class="prc__step" data-prc-step>
+					<span class="prc__rule" aria-hidden="true"></span>
+					<span class="prc__no" aria-hidden="true">{pad(i + 1)}</span>
+					<div class="prc__body">
+						<h3 class="prc__name">{s.title}</h3>
+						<p class="prc__desc">{s.desc}</p>
+					</div>
+					<p class="label prc__out"><span class="prc__arrow" aria-hidden="true">→</span>{s.out}</p>
+				</li>
+			))}
+		</ol>
+	</div>
+</section>
+
+<style>
+	#process { position: relative; z-index: 46; background: #000; color: rgb(var(--c-cream)); padding: clamp(4rem, 8vw, 8rem) 0; }
+	.prc__inner { width: min(100%, var(--site-max-width)); margin-inline: auto; padding-inline: var(--site-gutter); box-sizing: border-box; }
+	.prc__label { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: rgb(var(--c-cream) / 0.7); }
+	.prc__dot { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c-red)); box-shadow: 0 0 12px rgb(var(--c-red) / 0.7); }
+	.prc__title { margin: 1.3rem 0 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(2.2rem, 5vw, 5rem); line-height: 0.95; text-transform: uppercase; text-wrap: balance; }
+	.prc__title .accent { color: rgb(var(--c-red)); }
+
+	.prc__list { list-style: none; margin: clamp(2.5rem, 5vw, 4.5rem) 0 0; padding: 0; }
+	.prc__step {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.6rem;
+		padding: clamp(1.8rem, 3.4vw, 3rem) 0;
+	}
+	/* the hairline above each row: it draws itself in from the left (scaleX 0 -> 1, see the script) */
+	.prc__rule { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: rgb(var(--c-cream) / 0.22); transform-origin: left center; }
+	.prc__step:last-child::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: rgb(var(--c-cream) / 0.22); }
+
+	/* the number is the picture: huge, outlined, and it fills with red when the row is touched */
+	.prc__no {
+		font-family: var(--f-display); font-weight: 700; line-height: 0.8;
+		font-size: clamp(4.5rem, 12vw, 11rem);
+		color: transparent; -webkit-text-stroke: 1px rgb(var(--c-cream) / 0.4);
+		font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+		transition: color 0.5s ease, -webkit-text-stroke-color 0.5s ease;
+	}
+	.prc__name { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.7rem, 3.2vw, 3.2rem); line-height: 1; text-transform: uppercase; text-wrap: balance; }
+	.prc__desc { margin: 1rem 0 0; max-width: 46ch; font-size: 1.05rem; line-height: 1.6; color: rgb(var(--c-cream) / 0.72); }
+	.prc__out { margin: 0.8rem 0 0; display: flex; align-items: center; gap: 0.6rem; color: rgb(var(--c-cream) / 0.85); }
+	.prc__arrow { color: rgb(var(--c-red)); transition: transform 0.4s ease; }
+
+	@media (min-width: 900px) {
+		.prc__step { grid-template-columns: clamp(9rem, 17vw, 16rem) minmax(0, 1fr) minmax(0, 15rem); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); }
+		.prc__out { margin: 0; justify-self: end; text-align: right; }
+	}
+	@media (hover: hover) {
+		.prc__step:hover .prc__no { color: rgb(var(--c-red)); -webkit-text-stroke-color: rgb(var(--c-red)); }
+		.prc__step:hover .prc__arrow { transform: translateX(6px); }
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { onReady } from '../../utils/onReady';
+	gsap.registerPlugin(ScrollTrigger);
+
+	let _ctx: gsap.Context | null = null;
+	document.addEventListener('astro:before-swap', () => { _ctx?.revert(); _ctx = null; });
+
+	onReady(() => {
+		_ctx?.revert();
+		const section = document.getElementById('process');
+		if (!section) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		_ctx = gsap.context(() => {
+			section.querySelectorAll<HTMLElement>('[data-prc-in]').forEach((el) => {
+				gsap.fromTo(el, { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+			});
+			section.querySelectorAll<HTMLElement>('[data-prc-step]').forEach((row) => {
+				const rule = row.querySelector('.prc__rule');
+				const parts = row.querySelectorAll('.prc__no, .prc__body, .prc__out');
+				const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 85%', once: true } });
+				tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'power3.inOut' }, 0)
+					.fromTo(parts, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12 }, 0.25);
+			});
+		}, section);
+	});
+</script>

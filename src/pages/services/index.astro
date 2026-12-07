@@ -2,56 +2,81 @@
 import Layout from '../../layouts/Layout.astro';
 import CtaSection from '../../components/sections/CtaSection.astro';
 import { getImage } from 'astro:assets';
-import deeer2 from '../../img/deeer2.webp';
+import imgWebsites from '../../img/unsplash/websites.jpg';
+import imgSeo from '../../img/unsplash/seo.jpg';
+import imgAutomation from '../../img/unsplash/automation.jpg';
+import imgIdentity from '../../img/unsplash/identity.jpg';
+import imgMotion from '../../img/unsplash/motion.jpg';
+import imgDirection from '../../img/unsplash/direction.jpg';
 
-// One entry per service. `visual` is the card's picture: the deer (src/img/deeer2.webp) on every card for now, until each
-// service has its own.
-const deer = (await getImage({ src: deeer2, width: 1600 })).src;
+// One entry per service. `visual` is the card's picture (Unsplash, src/img/unsplash/).
+const pic = async (img: ImageMetadata) => (await getImage({ src: img, width: 1600 })).src;
 const SERVICES = [
   {
     id: 'websites',
+    result: 'More of your visitors become enquiries.',
     name: 'Websites',
     title: 'High-performance websites built to convert and scale.',
-    items: ['Landing pages', 'Custom multi-page sites', 'CMS integration', 'SEO & performance optimization', 'Responsive across all devices', 'API & third-party integrations'],
-    visual: deer,
+    items: ['Landing pages', 'Custom multi-page sites', 'Content you can edit yourself', 'SEO & performance optimization', 'Responsive across all devices', 'Connected to the tools you already use'],
+    visual: await pic(imgWebsites),
   },
   {
-    id: 'branding',
-    name: 'Branding',
+    id: 'seo',
+    result: 'More of the right people find you, without paying per click.',
+    name: 'SEO',
+    title: 'Found by the people already looking for you.',
+    items: ['Technical SEO audit & fixes', 'Search-intent and keyword research', 'Page structure & on-page copy', 'Speed & Core Web Vitals', 'Local SEO & Google Business Profile', 'Monthly ranking & enquiry reports'],
+    visual: await pic(imgSeo),
+  },
+  {
+    id: 'automation',
+    result: 'Fewer missed enquiries and hours of admin saved every week.',
+    name: 'Automation',
+    title: 'Enquiries, bookings and follow-ups that run themselves.',
+    items: ['Enquiry forms that route and reply instantly', 'Online booking & calendar sync', 'Automated follow-ups & reminders', 'CRM & email-tool integration', 'Lead tracking, first click to client', 'Custom workflows & integrations'],
+    visual: await pic(imgAutomation),
+  },
+  {
+    id: 'identity',
+    result: 'A look that makes people trust you before they call.',
+    name: 'Identity',
     title: 'Brand strategy, identity, and guidelines. The fundamentals of your image.',
     items: ['Naming & positioning', 'Logo & visual identity', 'Brand guidelines', 'Typography system', 'Print & digital collateral', 'Art direction'],
-    visual: deer,
+    visual: await pic(imgIdentity),
   },
   {
     id: 'motion',
+    result: 'A site that feels premium and holds attention.',
     name: 'Motion',
     title: 'Animations and motion systems that bring interfaces to life.',
-    items: ['Web animations & microinteractions', 'GSAP & Lottie integration', 'Scroll-based storytelling', 'Video editing & compositing', 'Transition systems', 'Interactive 3D elements'],
-    visual: deer,
+    items: ['Web animations & microinteractions', 'Scroll-based storytelling', 'Video editing & compositing', 'Page transitions', 'Interactive 3D elements'],
+    visual: await pic(imgMotion),
   },
   {
-    id: 'strategy',
-    name: 'Strategy',
-    title: 'Creative direction and strategy built around your goals.',
-    items: ['Brand strategy workshops', 'Competitor & market analysis', 'Content & UX strategy', 'Creative brief development', 'Go-to-market planning', 'KPI frameworks'],
-    visual: deer,
+    id: 'direction',
+    result: 'A clear message, so visitors know why to choose you.',
+    name: 'Direction',
+    title: 'Clear thinking on what to say, and to whom.',
+    items: ['Strategy workshops', 'Competitor & market analysis', 'Content & UX strategy', 'Creative brief development', 'Launch & growth planning', 'Goals & how we measure them'],
+    visual: await pic(imgDirection),
   },
 ];
 ---
 
 <Layout
   title="Services — Prime Triskelion"
-  description="Websites, branding, motion, and digital strategy — Prime Triskelion services for ambitious brands."
+  description="Websites, SEO, automation, identity, motion and direction — Prime Triskelion services that turn visitors into enquiries."
 >
   <main id="services-page">
-    <noscript><style>.sg-img { visibility: visible !important; } .sg-title, .sg-lead, .sg-list li { opacity: 1 !important; }</style></noscript>
+    <noscript><style>.sg-img { visibility: visible !important; } .sg-title, .sg-lead, .sg-list li, .sg-cta { opacity: 1 !important; }</style></noscript>
 
     <!-- A grid of large cards, as on a studio's project index: the picture, a line of tags, the name big under it. On
          desktop each picture forms out of a band of light and then follows the pointer (a fluid, with a little film grain);
          on phones and tablets it is a plain picture. -->
     <header class="sg-head">
       <h1 class="sg-h1">My <em>Services.</em></h1>
-      <p class="sg-lead0">Websites, branding, motion and strategy — designed and built end to end.</p>
+      <p class="sg-lead0">Websites, SEO and automation that bring in clients, with identity, motion and direction to back them — designed and built end to end.</p>
+      <p class="sg-ways"><a href="/#offers">See how these are packaged: ways to work <span aria-hidden="true">→</span></a></p>
     </header>
 
     <section class="sg-grid" aria-label="Services">
@@ -63,9 +88,11 @@ const SERVICES = [
           </div>
           <h2 class="sg-title">{s.name}</h2>
           <p class="sg-lead">{s.title}</p>
+          <p class="sg-lead sg-result"><span aria-hidden="true">→</span> {s.result}</p>
           <ul class="sg-list">
             {s.items.map((item) => <li>{item}</li>)}
           </ul>
+          <a class="sg-cta" href={`/contact?service=${s.id}`}>Ask about {s.name} <span aria-hidden="true">→</span></a>
         </article>
       ))}
     </section>
@@ -123,7 +150,7 @@ const SERVICES = [
      a frame before the light came, a flash. The script shows them as the light passes; with reduced motion they are simply there. */
   @media (prefers-reduced-motion: no-preference) {
     .sg-img { visibility: hidden; }
-    .sg-title, .sg-lead, .sg-list li { opacity: 0; }
+    .sg-title, .sg-lead, .sg-list li, .sg-cta { opacity: 0; }
   }
   /* over the picture: a slightly darker foot (above the beam's canvas, z-index 1) */
   .sg-scrim {
@@ -152,16 +179,26 @@ const SERVICES = [
   }
   .sg-list li::before { content: ''; display: block; width: 18px; height: 1px; background: rgb(var(--c-red)); flex-shrink: 0; }
 
+  .sg-result { margin-top: 0.7rem !important; color: rgb(var(--c-cream)) !important; font-weight: 500; }
+  .sg-result span { color: rgb(var(--c-red)); margin-right: 0.3em; }
+  .sg-cta {
+    display: inline-block; margin-top: 1.4rem; padding: 0.4rem 0;
+    font-family: var(--f-body); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgb(var(--c-cream)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-cream) / 0.3);
+    transition: border-color 0.3s ease;
+  }
+  .sg-cta:hover { border-color: rgb(var(--c-red)); }
+  .sg-ways { margin: 1.2rem 0 0; font-size: 0.95rem; }
+  .sg-ways a { color: rgb(var(--c-cream) / 0.82); text-decoration: none; border-bottom: 1px solid rgb(var(--c-cream) / 0.3); padding-bottom: 0.2rem; transition: border-color 0.3s ease; }
+  .sg-ways a:hover { border-color: rgb(var(--c-red)); }
 </style>
 
 <script>
   import gsap from 'gsap';
   import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
-  import { ImageFluidEngine } from '../../lib/zen/ImageFluidEngine.js';
 
   let _cleanup: (() => void) | null = null;
   // the fluid that follows the pointer: a screen with one (desktop, laptop)
-  const FLUID = '(min-width: 1025px) and (hover: hover)';
 
   function initServicesPage() {
     const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-sg-card]'));
@@ -177,7 +214,7 @@ const SERVICES = [
     // A weak touch device (few cores, little memory, save-data): no light at all, no WebGL here: the picture and the words fade in.
     const touch = window.matchMedia('(pointer: coarse)').matches;
     const weak = touch && ((navigator.hardwareConcurrency || 8) <= 4 || ((navigator as any).deviceMemory || 8) <= 3 || !!(navigator as any).connection?.saveData);
-    const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li'));
+    const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li, .sg-cta'));
     if (!still) {
       cards.forEach((c) => {
         gsap.set(words(c), touch ? { opacity: 0, y: 14 } : { opacity: 0, filter: 'blur(8px)', y: 14 });
@@ -187,7 +224,6 @@ const SERVICES = [
     }
 
     const beams: Array<BeamReveal | null> = [];
-    const fluids: Array<ImageFluidEngine | null> = [];
     const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
       if (!en.isIntersecting) return;
       seen.unobserve(en.target);
@@ -198,19 +234,12 @@ const SERVICES = [
       const w = words(card);
       const title = w.filter((e) => e.classList.contains('sg-title'));
       const lead = w.filter((e) => e.classList.contains('sg-lead'));
-      const points = w.filter((e) => e.tagName === 'LI');
+      const points = w.filter((e) => e.tagName === 'LI' || e.classList.contains('sg-cta'));
       const into = touch ? { opacity: 1, y: 0, ease: 'power3.out' } : { opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' };
       const finish = () => {
         beams[i]?.destroy();
         beams[i] = null;
         img.style.visibility = 'visible';
-        if (window.matchMedia(FLUID).matches) {
-          fluids[i] = new ImageFluidEngine(frame, {
-            maxPixelRatio: 2,
-            fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: 0.5 },
-            grain: { amount: 0.1, blend: 0.1 },
-          });
-        }
       };
       // The Projects ribbon's front of light (torn by noise, a hard core, a halo, the colours pulled apart), from the top down,
       // made light to run: three octaves of noise and the canvas drawn at about one pixel per CSS pixel (it is a moving edge, and
@@ -224,7 +253,7 @@ const SERVICES = [
         gsap.to(w, { ...into, duration: 0.7, stagger: 0.06, delay: 0.25 });
         return;
       }
-      const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 1.25 });
+      const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 0.8 });
       beams[i] = beam;
       if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
       beam.setProgress(0);
@@ -242,7 +271,6 @@ const SERVICES = [
     offs.push(() => {
       seen.disconnect();
       beams.forEach((b) => b?.destroy());
-      fluids.forEach((f) => f?.dispose());
     });
 
     _cleanup = () => offs.forEach((o) => o());

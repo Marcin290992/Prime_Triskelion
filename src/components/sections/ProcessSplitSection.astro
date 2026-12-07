@@ -1,0 +1,154 @@
+---
+// Process: five steps, alternating left and right, with ONE sticky picture in the middle that changes with the step in view
+// (the layout of the v0 mock-up, "Prime Triskelion V0 ver2"). Nothing is pinned or scrubbed: the page scrolls normally,
+// the picture cross-fades when a step has been in the middle of the screen for a moment. DESKTOP ONLY (same test as the wheel):
+// phones and tablets get the stacking cards of ShowcaseSection (.pstack), so this section is hidden there.
+import { Image } from 'astro:assets';
+import imgDiscovery from '../../img/process-v0/discovery.png';
+import imgDesign from '../../img/process-v0/design.png';
+import imgDevelopment from '../../img/process-v0/development.png';
+import imgLaunch from '../../img/process-v0/launch.png';
+import imgSupport from '../../img/process-v0/support.png';
+
+const steps = [
+	{ title: 'Discovery & Strategy', img: imgDiscovery, alt: 'Notebook, index cards and a pencil on a dark desk', desc: 'We start with your business, not your website. Who you want to reach, what they doubt, and what makes them call.', gets: ['Positioning notes', 'Site map', 'Written plan'] },
+	{ title: 'Design & Motion', img: imgDesign, alt: 'Page layouts and type studies on a dark screen', desc: 'Words first, then layout, type and movement. You see real pages early, not mood boards.', gets: ['Copy drafts', 'Page designs', 'Motion studies'] },
+	{ title: 'Development', img: imgDevelopment, alt: 'Code on a dark screen', desc: 'I build it myself, by hand. Fast, findable and easy for you to edit once it is live.', gets: ['Hand-built site', 'SEO foundations', 'Staging link'] },
+	{ title: 'QA & Launch', img: imgLaunch, alt: 'A site being tested on a phone and a laptop', desc: 'Tested on real phones and real browsers, then launched without drama. Nothing goes live unchecked.', gets: ['Device testing', 'Tracking set up', 'Launch day'] },
+	{ title: 'Support & Growth', img: imgSupport, alt: 'Analytics on a dark screen', desc: 'After launch I stay close. We look at what visitors do, and keep improving what brings enquiries.', gets: ['Aftercare', 'Analytics review', 'Next steps'] },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section id="process" aria-labelledby="process-title">
+	<div class="prc__inner">
+		<header class="prc__head">
+			<p class="label prc__label" data-prc-in>The process</p>
+			<h2 id="process-title" class="prc__title" data-prc-in>How we get <span class="accent">there</span></h2>
+			<p class="prc__lead" data-prc-in>Five steps, in order, with me at every one of them. You always know what is happening and what comes next.</p>
+		</header>
+
+		<div class="prc__grid">
+			<div class="prc__sticky" aria-hidden="true">
+				<div class="prc__pin">
+					<div class="prc__frame">
+						{steps.map((s, i) => (
+							<Image class:list={['prc__img', i === 0 && 'is-on']} data-prc-img src={s.img} alt="" widths={[600, 900]} sizes="24rem" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+						))}
+					</div>
+					<div class="prc__meter">
+						<p class="label prc__count"><span id="prc-now">01</span><span class="prc__of">&nbsp;/ {pad(steps.length)}</span></p>
+						<ol class="prc__dots">{steps.map((_, i) => <li class:list={['prc__tick', i === 0 && 'is-on']} data-prc-tick></li>)}</ol>
+					</div>
+				</div>
+			</div>
+
+			{steps.map((s, i) => (
+				<div class:list={['prc__row', i % 2 === 0 ? 'prc__row--l' : 'prc__row--r']} style={`--r:${i + 1}`} data-prc-row>
+					<article class="prc__card" data-prc-card>
+						<p class="label prc__no">Step {pad(i + 1)}</p>
+						<h3 class="prc__name">{s.title}</h3>
+						<p class="prc__desc">{s.desc}</p>
+						<ul class="prc__gets" aria-label="What you get">{s.gets.map((g) => <li class="label">{g}</li>)}</ul>
+					</article>
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	#process { display: none; position: relative; z-index: 46; background: #000; color: rgb(var(--c-cream)); padding: clamp(4rem, 8vw, 8rem) 0; }
+	.prc__inner { width: min(100%, var(--site-max-width)); margin-inline: auto; padding-inline: var(--site-gutter); box-sizing: border-box; }
+	.prc__head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+	.prc__label { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: rgb(var(--c-cream) / 0.7); }
+	.prc__dot { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c-red)); box-shadow: 0 0 12px rgb(var(--c-red) / 0.7); }
+	.prc__title { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(2.4rem, 6vw, 5.5rem); line-height: 0.95; text-transform: uppercase; text-wrap: balance; }
+	.prc__title .accent { color: rgb(var(--c-red)); }
+	.prc__lead { margin: 0; max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: rgb(var(--c-cream) / 0.72); }
+
+	@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) { #process { display: block; } }
+	.prc__grid { margin-top: clamp(3rem, 6vw, 6rem); display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+	.prc__sticky { display: none; }
+	.prc__card { display: flex; flex-direction: column; gap: 1.1rem; padding: clamp(1.4rem, 3vw, 2rem); background: #161514; border: 1px solid rgb(var(--c-cream) / 0.14); transition: border-color 0.5s ease; }
+	.prc__no { margin: 0; color: rgb(var(--c-red)); }
+	.prc__name { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1; text-transform: uppercase; }
+	.prc__desc { margin: 0; font-size: 1.02rem; line-height: 1.6; color: rgb(var(--c-cream) / 0.74); }
+	.prc__gets { list-style: none; margin: 0.4rem 0 0; padding: 1.1rem 0 0; border-top: 1px solid rgb(var(--c-cream) / 0.14); display: flex; flex-wrap: wrap; gap: 0.5rem; }
+	.prc__gets li { padding: 0.3rem 0.6rem; border: 1px solid rgb(var(--c-cream) / 0.22); color: rgb(var(--c-cream) / 0.85); }
+
+	/* Desktop: card | sticky picture | card, the cards alternating sides, the picture held in the middle column. */
+	@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) {
+		.prc__grid { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(15rem, 26vw, 24rem)) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); row-gap: 0; }
+		.prc__sticky { display: block; grid-column: 2; grid-row: 1 / span 5; }
+		.prc__pin { position: sticky; top: max(6rem, calc(50svh - 17rem)); display: flex; flex-direction: column; gap: 1.2rem; }
+		.prc__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid rgb(var(--c-cream) / 0.14); background: #0b0b0b; }
+		.prc__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 0.9s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }
+		.prc__img.is-on { opacity: 1; transform: scale(1); }
+		.prc__meter { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+		.prc__count { margin: 0; display: flex; color: rgb(var(--c-cream)); font-variant-numeric: tabular-nums; }
+		.prc__of { color: rgb(var(--c-cream) / 0.6); }
+		.prc__dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.5rem; }
+		.prc__tick { width: 1.5rem; height: 1px; background: rgb(var(--c-cream) / 0.25); transition: background 0.5s ease, height 0.5s ease; }
+		.prc__tick.is-on { background: rgb(var(--c-red)); height: 2px; }
+
+		.prc__row { display: flex; align-items: center; min-height: 72svh; grid-row: var(--r); }
+		.prc__row--l { grid-column: 1; }
+		.prc__row--r { grid-column: 3; }
+			.prc__card { width: 100%; }
+		.prc__row.is-on .prc__card { border-color: rgb(var(--c-cream) / 0.34); }
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { onReady } from '../../utils/onReady';
+	gsap.registerPlugin(ScrollTrigger);
+
+	let _ctx: gsap.Context | null = null;
+	let _timer: number | undefined;
+	function cleanup() { clearTimeout(_timer); _ctx?.revert(); _ctx = null; }
+	document.addEventListener('astro:before-swap', cleanup);
+
+	onReady(() => {
+		cleanup();
+		const section = document.getElementById('process');
+		if (!section) return;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const rows = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-row]'));
+		const imgs = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-img]'));
+		const ticks = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-tick]'));
+		const now = document.getElementById('prc-now');
+		let active = 0;
+
+		// A step is committed only once it has been in the middle of the screen for a moment, so a fast flick never shows a half-way picture.
+		const set = (i: number) => {
+			if (i === active) return;
+			active = i;
+			imgs.forEach((el, k) => el.classList.toggle('is-on', k === i));
+			ticks.forEach((el, k) => el.classList.toggle('is-on', k === i));
+			rows.forEach((el, k) => el.classList.toggle('is-on', k === i));
+			if (now) now.textContent = String(i + 1).padStart(2, '0');
+		};
+		rows[0]?.classList.add('is-on');
+
+		_ctx = gsap.context(() => {
+			rows.forEach((row, i) => {
+				ScrollTrigger.create({
+					trigger: row, start: 'top 55%', end: 'bottom 55%',
+					onToggle: (self) => { if (!self.isActive) return; clearTimeout(_timer); _timer = window.setTimeout(() => set(i), 160); },
+				});
+			});
+			if (reduce) return;
+			section.querySelectorAll<HTMLElement>('[data-prc-in]').forEach((el) => {
+				gsap.fromTo(el, { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+			});
+			const wide = window.matchMedia('(min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine)').matches;
+			rows.forEach((row, i) => {
+				const card = row.querySelector('[data-prc-card]');
+				gsap.fromTo(card, { x: wide ? (i % 2 === 0 ? -80 : 80) : 0, y: wide ? 0 : 30, autoAlpha: 0 },
+					{ x: 0, y: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 80%', once: true } });
+			});
+		}, section);
+	});
+</script>

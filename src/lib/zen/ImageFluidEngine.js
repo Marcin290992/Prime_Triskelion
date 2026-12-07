@@ -349,9 +349,17 @@ function create(element, config) {
 
   function simulate(now) {
     const active = pointer.seen && now - pointer.lastMove < 100;
-    const live = canvas.getBoundingClientRect();
-    const x = (pointer.x - live.left) * fluidScale;
-    const y = (cssHeight - (pointer.y - live.top)) * fluidScale;
+    // The trail has decayed to nothing a few seconds after the pointer stops: no point simulating (and no reads) until it moves
+    if (!active && now - pointer.lastMove > 4000) { previous = null; return; }
+    // The bounds are read only while the pointer is drawing: a layout read on every frame, for every picture on screen,
+    // made scrolling stutter, and with no pointer the position is not used anyway.
+    let x = 0;
+    let y = 0;
+    if (active) {
+      const live = canvas.getBoundingClientRect();
+      x = (pointer.x - live.left) * fluidScale;
+      y = (cssHeight - (pointer.y - live.top)) * fluidScale;
+    }
     if (!active || !previous) previous = [x, y];
 
     const [read, write] = fluidTargets;
@@ -384,7 +392,7 @@ function create(element, config) {
 
   function present() {
     // the picture drifts by --py percent of its own height (see initGalleryParallax in the case-study page)
-    const shift = ((parseFloat(element.style.getPropertyValue("--py")) || 0) / 100) * image.offsetHeight;
+    const shift = ((parseFloat(element.style.getPropertyValue("--py")) || 0) / 100) * rect.boxHeight;
     gl.useProgram(display);
     gl.uniform4f(
       displayUniforms.uRect,
@@ -443,10 +451,14 @@ function create(element, config) {
   );
   observers.at(-1).observe(element);
 
+  // The picture is already loaded in the <img>: decode from it directly, no second download (it was a visible wait before the
+  // effect started working); fetch only when it is not loaded yet.
   const ready = () =>
-    fetch(image.currentSrc || image.src)
-      .then((response) => response.blob())
-      .then((blob) => createImageBitmap(blob))
+    (image.complete && image.naturalWidth
+      ? createImageBitmap(image)
+      : fetch(image.currentSrc || image.src)
+          .then((response) => response.blob())
+          .then((blob) => createImageBitmap(blob)))
       .then((bitmap) => {
         if (!signal.aborted) {
           upload(bitmap);
@@ -480,10 +492,14 @@ function create(element, config) {
   };
 }
 
+const NO_IMAGE_WEBGL_TEST = false;
+
 export class ImageFluidEngine {
   #instance;
 
   constructor(element, config) {
+    // TEMPORARY TEST: true = no fluid / grain WebGL on pictures. Set to false to bring it back.
+    if (NO_IMAGE_WEBGL_TEST) return;
     this.#instance = create(element, config);
   }
 

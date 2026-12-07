@@ -1,0 +1,252 @@
+---
+// "What silence costs": a small calculator, dark like the rest of the page (the result sits on a graphite panel). The cream version
+// is kept in components/backup/CalculatorSection.cream.astro.
+// The visitor types their own numbers; the figure is an ILLUSTRATION built from them and from ONE assumption they choose
+// themselves (how many more clients a better site brings in), never a promise. Nothing here is a claim about any real client.
+---
+<!-- ═══════ CALCULATOR: what the silence costs ═══════ -->
+<section id="calculator" aria-labelledby="cal-title">
+	<div class="cal__inner">
+		<p class="label cal__label" data-cal-in>What the silence costs</p>
+		<h2 id="cal-title" class="cal__title" data-cal-in>How much is your website <span class="accent">quietly</span> costing you?</h2>
+
+		<div class="cal__grid">
+			<form class="cal__form" data-cal-in onsubmit="return false">
+				<div class="cal__field">
+					<div class="cal__row"><label for="cal-clients-num" class="label">New clients you win a month today</label><span class="cal__val"><input id="cal-clients-num" class="cal__num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" value="5" size="1" /></span></div>
+					<input id="cal-clients" class="cal__range" data-h-scroll type="range" min="1" max="40" step="1" value="5" aria-label="New clients you win a month today (slider)" />
+				</div>
+				<div class="cal__field">
+					<div class="cal__row"><label for="cal-value-num" class="label">Average value of one client</label><span class="cal__val"><span class="cal__cur" aria-hidden="true">£</span><input id="cal-value-num" class="cal__num cal__num--wide" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="9" value="1,500" size="1" /></span></div>
+					<input id="cal-value" class="cal__range" data-h-scroll type="range" min="100" max="20000" step="100" value="1500" aria-label="Average value of one client (slider)" />
+				</div>
+				<fieldset class="cal__scenario">
+					<legend class="label">If your website brought in more clients</legend>
+					<div class="cal__chips" role="radiogroup">
+						<button type="button" role="radio" aria-checked="false" data-up="10" class="h-hero-cta nav-cta h-hero-cta--fixed h-hero-cta--primary cal__chip"><span class="hud-spin-border"></span><span class="h-hero-cta__text">+10%</span></button>
+						<button type="button" role="radio" aria-checked="true" data-up="25" class="h-hero-cta nav-cta h-hero-cta--fixed h-hero-cta--primary cal__chip is-on"><span class="hud-spin-border"></span><span class="h-hero-cta__text">+25%</span></button>
+						<button type="button" role="radio" aria-checked="false" data-up="50" class="h-hero-cta nav-cta h-hero-cta--fixed h-hero-cta--primary cal__chip"><span class="hud-spin-border"></span><span class="h-hero-cta__text">+50%</span></button>
+					</div>
+				</fieldset>
+			</form>
+
+			<div class="cal__result" data-cal-in>
+				<div class="cal__card" aria-live="polite">
+					<p class="label cal__card-label">Possible extra revenue</p>
+					<p class="cal__big"><span id="cal-big">£0</span><span class="cal__per"> / month</span></p>
+					<p class="cal__sub" id="cal-sub"></p>
+					<p class="label cal__year" id="cal-year"></p>
+				</div>
+				<p class="cal__note">A simple illustration from your own two numbers and the scenario you choose. It is not a forecast or a promise: real results depend on your market, your offer and your traffic.</p>
+				<div class="h-hero-cta-wrap cal__cta">
+					<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+					<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+					<a href="/contact" class="h-hero-cta h-hero-cta--fixed h-hero-cta--primary" data-frame-fx>
+						<span class="hud-spin-border"></span>
+						<span class="h-hero-cta__text">Let's look at your real numbers →</span>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	#calculator {
+		position: relative;
+		z-index: 46;
+		background: #000;
+		color: rgb(var(--c-cream));
+		padding: clamp(3.5rem, 7vw, 6.5rem) 0 clamp(3.5rem, 7vw, 6.5rem);
+	}
+	.cal__inner { width: min(100%, var(--site-max-width)); margin-inline: auto; padding-inline: var(--site-gutter); box-sizing: border-box; }
+	.cal__label { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: rgb(var(--c-cream) / 0.7); }
+	.cal__dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c-red)); box-shadow: 0 0 12px rgb(var(--c-red) / 0.7); }
+	.cal__title {
+		margin: 1.3rem 0 0;
+		max-width: 18ch;
+		font-family: var(--f-display);
+		font-weight: 600;
+		font-size: clamp(2.2rem, 5vw, 5rem);
+		line-height: 0.95;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+	.cal__title .accent { color: rgb(var(--c-red)); font-size: 1.05em; }
+
+	.cal__grid { display: grid; grid-template-columns: 1fr; gap: clamp(2.5rem, 6vw, 5rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+	@media (min-width: 900px) { .cal__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+
+	.cal__form { display: flex; flex-direction: column; gap: 1.4rem; min-width: 0; }
+	.cal__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+	.cal__row .label { color: rgb(var(--c-cream) / 0.8); }
+	.cal__val { display: inline-flex; align-items: baseline; gap: 0.15em; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.4rem, 2.4vw, 2rem); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+	.cal__cur { color: rgb(var(--c-cream) / 0.8); }
+	/* A number you can type: it looks like the figure it replaced, with a hairline under it. 16px+ so a phone does not zoom in. */
+	.cal__num { width: 3.4ch; padding: 0.05em 0.1em; margin: 0; background: transparent; border: 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.35); border-radius: 0; color: rgb(var(--c-cream)); font: inherit; text-align: right; -moz-appearance: textfield; appearance: textfield; caret-color: rgb(var(--c-cream)); }
+	.cal__num--wide { width: 6.2ch; }
+	.cal__num:hover { border-bottom-color: rgb(var(--c-cream) / 0.6); }
+	.cal__num:focus { outline: none; border-bottom-color: rgb(var(--c-cream)); background: rgb(var(--c-cream) / 0.06); }
+
+	.cal__range { --p: 0%; width: 100%; height: 44px; margin: 0.2rem 0 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+	.cal__range::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, rgb(var(--c-red)) var(--p), rgb(var(--c-cream) / 0.2) var(--p)); }
+	.cal__range::-moz-range-track { height: 4px; background: linear-gradient(to right, rgb(var(--c-red)) var(--p), rgb(var(--c-cream) / 0.2) var(--p)); }
+	.cal__range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -14px; border-radius: 50%; border: 2px solid rgb(var(--c-red)); background: #000; box-shadow: 0 0 12px rgb(var(--c-red) / 0.5); }
+	.cal__range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgb(var(--c-red)); background: #000; box-shadow: 0 0 12px rgb(var(--c-red) / 0.5); }
+	.cal__range:focus-visible { outline: 2px solid rgb(var(--c-red)); outline-offset: 4px; }
+
+	.cal__scenario { border: 0; padding: 0; margin: 0.4rem 0 0; min-width: 0; }
+	.cal__scenario legend { padding: 0; margin-bottom: 0.8rem; color: rgb(var(--c-cream) / 0.8); }
+	.cal__chips { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+	/* The chips are the testimonial arrows' button (h-hero-cta nav-cta --fixed --primary): the same frame, the same light on the border.
+	   Only a width, and the chosen one: a clearer edge and a light fill (no red). */
+	.cal__chip { min-width: 108px; cursor: pointer; touch-action: manipulation; }
+	.cal__chip::after { z-index: 3; }
+	.cal__chip.is-on { border-color: rgb(var(--c-cream) / 0.6) !important; background: rgb(var(--c-cream) / 0.08); }
+	.cal__chip:focus-visible { outline: 2px solid rgb(var(--c-red)); outline-offset: 3px; }
+
+	.cal__result { min-width: 0; }
+	/* The panel stands out by being a step lighter than the black (graphite) with a hairline, not by changing the page's colour. */
+	.cal__card { background: #161514; border: 1px solid rgb(var(--c-cream) / 0.14); color: rgb(var(--c-cream)); padding: clamp(1.4rem, 3vw, 2.6rem); }
+	.cal__card-label { margin: 0; color: rgb(var(--c-cream) / 0.78); }
+	.cal__big { margin: 1rem 0 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+	.cal__big--long { font-size: clamp(1.9rem, 4.2vw, 3.6rem); }
+	.cal__per { font-family: var(--f-mono); font-weight: 400; font-size: 0.16em; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--c-cream) / 0.78); }
+	.cal__sub { margin: 1rem 0 0; font-size: 1.05rem; line-height: 1.5; color: rgb(var(--c-cream) / 0.82); max-width: 44ch; }
+	.cal__year { margin: 1.4rem 0 0; padding-top: 1.1rem; border-top: 1px solid rgb(var(--c-cream) / 0.16); color: rgb(var(--c-cream) / 0.78); }
+	.cal__note { margin: 1.1rem 0 0; font-size: 0.9rem; line-height: 1.55; color: rgb(var(--c-cream) / 0.75); max-width: 52ch; }
+
+	.cal__cta { margin-top: 1.8rem; width: fit-content; max-width: 100%; }
+	.cal__cta :global(.h-hero-cta) { padding-inline: clamp(1.4rem, 3vw, 2.4rem); }
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { onReady } from '../../utils/onReady';
+	gsap.registerPlugin(ScrollTrigger);
+
+	let _off: (() => void) | null = null;
+	function cleanup() {
+		_off?.();
+		_off = null;
+	}
+	document.addEventListener('astro:before-swap', cleanup);
+
+	const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+	const num = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+	const one = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+
+	function initCalculator() {
+		cleanup();
+		const section = document.getElementById('calculator');
+		if (!section) return;
+		const offs: Array<() => void> = [];
+		const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+		const clients = $<HTMLInputElement>('cal-clients');
+		const value = $<HTMLInputElement>('cal-value');
+		const clientsNum = $<HTMLInputElement>('cal-clients-num');
+		const valueNum = $<HTMLInputElement>('cal-value-num');
+		const big = $('cal-big');
+		const sub = $('cal-sub');
+		const year = $('cal-year');
+		const chips = Array.from(section.querySelectorAll<HTMLButtonElement>('.cal__chip'));
+		if (!clients || !value || !big || !clientsNum || !valueNum) return;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let uplift = 25; // percent more clients
+		const shown = { v: 0 };
+
+		// The numbers can be set two ways: the slider, or by typing (any device). The typed value may go past the slider's ends (more
+		// clients, a bigger client), within a sane limit; the slider then just rests at its end.
+		const CAP = { clients: { min: 1, max: 1000 }, value: { min: 1, max: 1_000_000 } };
+		const st = { clients: Number(clients.value), value: Number(value.value) };
+		const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+		const digits = (s: string) => Number(s.replace(/[^0-9]/g, '')) || 0;
+		const paintSlider = (el: HTMLInputElement, v: number) => {
+			const min = Number(el.min), max = Number(el.max);
+			const c = clamp(v, min, max);
+			if (Number(el.value) !== c) el.value = String(c);
+			el.style.setProperty('--p', `${((c - min) / (max - min)) * 100}%`);
+			el.setAttribute('aria-valuetext', el === value ? gbp.format(v) : num.format(v));
+		};
+		// the box is as wide as what is in it (a long figure is never cut off)
+		const fit = (el: HTMLInputElement) => { el.style.width = `${Math.max(el === valueNum ? 4 : 2, el.value.length + 0.7)}ch`; };
+		const showNum = (el: HTMLInputElement, v: number) => { if (document.activeElement !== el) el.value = num.format(v); fit(el); };
+		const render = (instant = false) => {
+			paintSlider(clients, st.clients); paintSlider(value, st.value);
+			showNum(clientsNum, st.clients); showNum(valueNum, st.value);
+			const now = st.clients;
+			const extraClients = (now * uplift) / 100;
+			const monthly = extraClients * st.value;
+			sub.textContent = `That is about ${one.format(extraClients)} more clients a month on top of the ${num.format(now)} you win today.`;
+			year.textContent = `≈ ${gbp.format(Math.round((monthly * 12) / 100) * 100)} over a year`;
+			const to = Math.round(monthly / 10) * 10;
+			gsap.killTweensOf(shown);
+			const longFig = gbp.format(to).length > 9;   // a very big figure gets a smaller type so it stays on one line
+			big.parentElement?.classList.toggle('cal__big--long', longFig);
+			if (reduce || instant) { shown.v = to; big.textContent = gbp.format(to); return; }
+			gsap.to(shown, { v: to, duration: 0.35, ease: 'power3.out', onUpdate: () => { big.textContent = gbp.format(Math.round(shown.v / 10) * 10); } });
+		};
+
+		let _raf = 0;
+		// while a slider is dragged or a number typed the figure follows at once (no tween), painted at most once per frame
+		const later = () => { if (_raf) return; _raf = requestAnimationFrame(() => { _raf = 0; render(true); }); };
+		const onClients = () => { st.clients = Number(clients.value); later(); };
+		const onValue = () => { st.value = Number(value.value); later(); };
+		clients.addEventListener('input', onClients);
+		value.addEventListener('input', onValue);
+		// typing: digits only; the number is used as it is typed (an empty box counts as the minimum until it is left)
+		const typed = (el: HTMLInputElement, key: 'clients' | 'value') => () => {
+			const raw = digits(el.value);
+			el.value = raw ? String(clamp(raw, 0, CAP[key].max)) : '';
+			fit(el);
+			st[key] = clamp(raw, CAP[key].min, CAP[key].max);
+			later();
+		};
+		const left = (el: HTMLInputElement, key: 'clients' | 'value') => () => {
+			st[key] = clamp(digits(el.value), CAP[key].min, CAP[key].max);
+			el.value = num.format(st[key]);
+			fit(el);
+			render(true);
+		};
+		const focused = (el: HTMLInputElement) => () => { el.value = el.value.replace(/[^0-9]/g, ''); fit(el); window.setTimeout(() => el.select(), 0); };
+		const onTypedClients = typed(clientsNum, 'clients'), onTypedValue = typed(valueNum, 'value');
+		const onLeftClients = left(clientsNum, 'clients'), onLeftValue = left(valueNum, 'value');
+		const onFocusClients = focused(clientsNum), onFocusValue = focused(valueNum);
+		clientsNum.addEventListener('input', onTypedClients); valueNum.addEventListener('input', onTypedValue);
+		clientsNum.addEventListener('blur', onLeftClients); valueNum.addEventListener('blur', onLeftValue);
+		clientsNum.addEventListener('focus', onFocusClients); valueNum.addEventListener('focus', onFocusValue);
+		const onEnter = (e: KeyboardEvent) => { if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur(); };
+		clientsNum.addEventListener('keydown', onEnter); valueNum.addEventListener('keydown', onEnter);
+		chips.forEach((c) => c.addEventListener('click', () => {
+			uplift = Number(c.dataset.up);
+			chips.forEach((o) => { const on = o === c; o.classList.toggle('is-on', on); o.setAttribute('aria-checked', String(on)); });
+			render();
+		}));
+		render(true);
+		offs.push(() => {
+			cancelAnimationFrame(_raf);
+			clients.removeEventListener('input', onClients); value.removeEventListener('input', onValue);
+			clientsNum.removeEventListener('input', onTypedClients); valueNum.removeEventListener('input', onTypedValue);
+			clientsNum.removeEventListener('blur', onLeftClients); valueNum.removeEventListener('blur', onLeftValue);
+			clientsNum.removeEventListener('focus', onFocusClients); valueNum.removeEventListener('focus', onFocusValue);
+			clientsNum.removeEventListener('keydown', onEnter); valueNum.removeEventListener('keydown', onEnter);
+			gsap.killTweensOf(shown);
+		});
+
+		const ctx = gsap.context(() => {
+			if (reduce) return;
+			// then each piece comes in on its own, on the clock
+			section.querySelectorAll<HTMLElement>('[data-cal-in]').forEach((el) => {
+				gsap.fromTo(el, { y: 28, autoAlpha: 0 },
+					{ y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+			});
+		}, section);
+		offs.push(() => ctx.revert());
+		_off = () => offs.forEach((o) => o());
+	}
+
+	onReady(initCalculator);
+</script>

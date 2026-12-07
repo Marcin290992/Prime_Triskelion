@@ -5,7 +5,7 @@
 // and a pulse runs from the bottom; the light then drifts along the edge for as long as the cursor stays, and goes
 // out with it. A finger tapping it sets off the same start, which fades again.
 //
-// In the white of the hero's rays. Two kinds of button carry the attribute:
+// In the white of the hero's rays (or the site's red with data-frame-color="red"). Two kinds of button carry the attribute:
 //   data-frame-fx          the light is the hover (the hero's "Start a project");
 //   data-frame-fx="state"   the light is a STATE, up for as long as the button has the class `active` (the MENU button,
 //                          while the menu is open); hovering it does nothing extra.
@@ -33,8 +33,9 @@ function initAll() {
 		const asState = btn.getAttribute('data-frame-fx') === 'state';
 		if (small && !asState) return;
 		const fb = createFrameBorder(btn, {
-			colors: ['#FFFFFF', '#B9BEC8'],   // the light of the hero's rays (#ffffff, falling off into a cool grey)
+			colors: btn.getAttribute('data-frame-color') === 'red' ? ['#FF3E1E', '#FF9A7A'] : btn.getAttribute('data-frame-color') === 'dark' ? ['#000000', '#1c0502'] : ['#FFFFFF', '#B9BEC8'],   // data-frame-color="dark": a BLACK light for a red-filled button (white on the red read as a pale glare)
 			radius: 0,
+			backgroundColor: btn.getAttribute('data-frame-color') === 'dark' ? '#ffffff' : undefined,   // dark light = the "ink" mode of the frame (drawn for a light surface)
 			lineWidth: 1.2,
 			bleed: asState ? STATE_BUTTON_BLEED : 0,
 			glow: 0.55,

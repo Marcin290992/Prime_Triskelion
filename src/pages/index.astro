@@ -2,11 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import HeroSection from '../components/sections/HeroSection.astro';
 import ManifestoSection from '../components/sections/ManifestoSection.astro';
+import CalculatorSection from '../components/sections/CalculatorSection.astro';
 import SelectedWorkSection from '../components/sections/SelectedWorkSection.astro';
 import ServicesSection from '../components/sections/ServicesSection.astro';
+import OffersSection from '../components/sections/OffersSection.astro';
 import TestimonialsSection from '../components/sections/TestimonialsSection.astro';
 import ShowcaseSection from '../components/sections/ShowcaseSection.astro';
-import SplitCardsSection from '../components/sections/SplitCardsSection.astro';
+import ProcessSplitSection from '../components/sections/ProcessSplitSection.astro';
 import FaqSection from '../components/sections/FaqSection.astro';
 import CtaSection from '../components/sections/CtaSection.astro';
 ---
@@ -22,8 +24,10 @@ import CtaSection from '../components/sections/CtaSection.astro';
 		<ServicesSection />
 		<SelectedWorkSection />
 		<TestimonialsSection />
+		<CalculatorSection />
+		<OffersSection />
+		<ProcessSplitSection />
 		<ShowcaseSection />
-		<SplitCardsSection />
 		<FaqSection />
 		<CtaSection />
 	</div>
@@ -34,6 +38,8 @@ import CtaSection from '../components/sections/CtaSection.astro';
 		   project) under it cannot be clicked. The sections themselves take it back (the manifesto stays click-through). */
 		/* While the touch stage holds the page (utils/introStage.ts) the page cannot scroll at all, however hard the flick: the hero
 		   used to be carried up with it, sticky for half a screen and then away. */
+		/* Process: desktop gets the split layout (ProcessSplitSection), phones and tablets the stacking cards (ShowcaseSection). */
+		@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) { #showcase { display: none !important; } }
 		html.intro-hold { overflow: hidden !important; }
 		.home-flow { pointer-events: none; }
 		.home-flow > :not(#manifesto) { pointer-events: auto; }
@@ -107,6 +113,8 @@ import CtaSection from '../components/sections/CtaSection.astro';
 					rays.dispatchEvent(new CustomEvent('pt:rays-dark', { detail: dark }));
 				}
 				rays.style.filter = lightState.v < 0.999 ? `brightness(${lightState.v.toFixed(3)})` : '';
+				// Fully out: the canvas is only black, no reason for the browser to keep compositing it behind the veil.
+				rays.style.visibility = dark ? 'hidden' : '';
 			};
 			const setLight = (off: boolean) => {
 				if (off === lightOff) return;
@@ -136,7 +144,9 @@ import CtaSection from '../components/sections/CtaSection.astro';
 				const bk = smooth(clamp01((p - 0.02) / 0.30));
 				const a = smooth(clamp01((p - 0.22) / 0.34));
 				const live = y < pinStart + window.innerHeight;
-				blur.style.visibility = bk > 0 && live ? 'visible' : 'hidden';
+				// Once the veil is opaque black (a ~ 1) it hides the hero and the blur under it completely: a full-screen backdrop blur there
+				// only cost frames while the first service came up, so it is off from then on (back on as the veil thins out).
+				blur.style.visibility = bk > 0 && live && a < 0.995 ? 'visible' : 'hidden';
 				blur.style.backdropFilter = blur.style.webkitBackdropFilter = bk > 0 ? `blur(${(bk * 5.5).toFixed(1)}px)` : '';
 				veil.style.visibility = a > 0 && live ? 'visible' : 'hidden';
 				veil.style.opacity = a.toFixed(3);
@@ -160,12 +170,17 @@ import CtaSection from '../components/sections/CtaSection.astro';
 				const t = yy < pinStart ? `translate3d(0, ${(yy - pinStart).toFixed(1)}px, 0)` : '';
 				if (stage.style.transform !== t) stage.style.transform = t;
 			};
-			const onScroll = () => { hold(); if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+			// With Lenis the page moves in Lenis's own frame: everything is set from ITS scroll event, in that same frame (the native
+			// scroll event + a requestAnimationFrame arrive a frame or two later, so the veil / light / stage fell behind the words
+			// and the line, which the scrub moves at once: that was the judder).
+			let usingLenis = false;
+			const onScroll = () => { if (usingLenis) return; hold(); if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+			const onLenis = () => { hold(); update(); };
 			let lenisOff: (() => void) | null = null;
 			let lenisRaf = 0, lenisTries = 0;
 			const attachLenis = () => {
 				const l = (window as any).__lenis;
-				if (l) { l.on('scroll', hold); lenisOff = () => l.off?.('scroll', hold); return; }
+				if (l) { usingLenis = true; l.on('scroll', onLenis); lenisOff = () => { usingLenis = false; l.off?.('scroll', onLenis); }; return; }
 				if (++lenisTries < 120) lenisRaf = requestAnimationFrame(attachLenis);
 			};
 			attachLenis();
@@ -178,7 +193,7 @@ import CtaSection from '../components/sections/CtaSection.astro';
 			const late = window.setTimeout(onResize, 400); // after fonts / layout settle
 			_heroExitOff = () => {
 				gsap.killTweensOf(lightState);
-				if (rays) rays.style.filter = '';
+				if (rays) { rays.style.filter = ''; rays.style.visibility = ''; }
 				cancelAnimationFrame(lenisRaf);
 				lenisOff?.();
 				stage.style.transform = '';

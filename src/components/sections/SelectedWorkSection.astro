@@ -1,758 +1,285 @@
 ---
 import { Image } from 'astro:assets';
-import deeer2 from '../../img/deeer2.webp';
+import desert from '../../img/unsplash/desert.jpg';
 import imgUnfall from '../../img/services/websites.jpg';
 import imgMousa from '../../img/process/development.jpg';
 
-// Selected work as full-screen frames: one pinned screen on every device, the
-// scroll melts one project into the next along a band of light (WebGL, see
-// utils/beamSlides.ts). The old horizontal carousel / phone strip is kept in
-// components/backup/SelectedWorkSection.before-beam.astro.
+// Selected work as three big cards one under the other, on the ordinary scroll (nothing is pinned, so a fast wheel or a
+// flick cannot skip past them). Each picture comes in on its own, on the clock, when it reaches the screen: the band of
+// light (WebGL, utils/beamReveal.ts) runs across it, then the words follow. The earlier version — one pinned screen where
+// the scroll melted one project into the next — is kept in components/backup/SelectedWorkSection.pinned-beam.astro.
 //
-// Pictures are stored locally (the site's CSP blocks remote images). Swap each
-// for the project's own shot (wide, ~2400px). `fx` is where its subject sits
-// across the picture (0 left .. 1 right): on a portrait screen the picture is
-// cropped to a narrow window, and this keeps the subject (the deer) in it.
+// Pictures are stored locally (the site's CSP blocks remote images). Two of the three are still stand-ins.
+// `focus` is where the subject sits across the picture (0 left .. 1 right): a narrow card is cropped around it.
+// Winds of Sinai is real (data from projects.ts). UnfallFix24 and Mousa Export are STAND-IN descriptions until the real
+// projects are written up: the facts in `tags` there are invented placeholders.
 const projects = [
-	{ title: 'Winds of Sinai', desc: 'Luxury travel brand identity & digital presence', img: deeer2, fx: 0.15, href: '/projects/winds-of-sinai/' },
-	{ title: 'UnfallFix24', desc: 'Accident reporting & claims management platform', img: imgUnfall, fx: 0.5, href: '/work/unfallfix24' },
-	{ title: 'Mousa Export', desc: 'International export logistics platform', img: imgMousa, fx: 0.5, href: '/work/mousa-export' },
+	{ title: 'Winds of Sinai', sector: 'Travel brand · Sinai', tags: ['Identity', 'Website', 'SEO'], year: '2025', desc: 'A premium desert travel brand that had to compete globally without losing its soul. Identity, website and SEO, built from scratch.', img: desert, focus: 0.5, href: '/projects/winds-of-sinai/' },
+	{ title: 'UnfallFix24', sector: 'Claims platform · Germany', tags: ['Platform', 'Website', 'Automation'], year: '2025', desc: 'Reporting a car accident is stressful and slow. A clear, guided platform that takes a claim from first photo to filed case in minutes.', img: imgUnfall, focus: 0.5, href: '/projects' },
+	{ title: 'Mousa Export', sector: 'Export logistics · Egypt', tags: ['Platform', 'Website'], year: '2024', desc: 'An export business whose buyers could not tell what it shipped or how. A site that makes the range, the process and the contact obvious.', img: imgMousa, focus: 0.5, href: '/projects' },
 ];
-
-// Scroll length: see LEAD / PER in the script (one screen per step, the snap lands each picture exactly). The
-// value here is only the no-JS default.
-const HOLD = 0.4;
-
-// The project text and the Explore button under each picture. They were the cause of the stutter on
-// Chrome (Android): see BUGS.md. Now a light version (one layer, opacity and a short rise only, no
-// filter, no backdrop blur). Set to false to leave them out.
-const SHOW_TEXT = true;
-const SCREENS = projects.length + HOLD;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<section id="selected-work">
+<!-- ═══════ SELECTED WORK: three cards, each lit in when it arrives ═══════ -->
+<section id="selected-work" aria-labelledby="sw-title">
+	<div class="sw__inner">
+		<p class="label sw__label" data-sw-head>Selected work</p>
+		<h2 id="sw-title" class="sw__title" data-sw-head>Proof, <span class="accent">not</span> promises.</h2>
 
-	<!-- #sw-scroll-section keeps its id: HeroSection's menu button waits for it. -->
-	<div class="swb" id="sw-scroll-section" data-n={projects.length} data-hold={HOLD} style={`--screens:${SCREENS + 1}`}>
-		<div class="swb__stage">
-
-			<!-- The picture fills the screen; the edge blur bands stay on over it
-			     (lighter while this view is pinned, see global.css). -->
-			<div class="swb__frame">
-				<canvas class="swb__canvas" aria-hidden="true"></canvas>
-
-				<!-- The same pictures, as ordinary images: they are the textures of the
-				     canvas, and the cross-fade for browsers without WebGL. -->
-				{projects.map((p) => (
-					<Image class="swb__img" src={p.img} alt="" widths={[1200, 1800, 2400]} sizes="100vw" loading="eager" decoding="async" data-fx={p.fx} />
-				))}
-
-			</div>
-
-			<div class="swb__intro">
-				<h2 class="swb__title">Selected<br><em>work.</em></h2>
-			</div>
-
-			<!-- The picture itself opens the project too, with a mouse only (CSS below):
-			     on a touch screen it is the scrolling surface, and a tap to stop it
-			     must not open anything. Real links, so they prefetch and middle-click. -->
-			{projects.map((p) => (
-				<a class="swb__hit" href={p.href} tabindex="-1" aria-hidden="true"></a>
+		<div class="sw__list">
+			{projects.map((p, i) => (
+				<article class="sw__card" data-sw-card aria-label={`${p.title}, case ${pad(i + 1)}`}>
+					<a class="sw__frame" href={p.href} aria-label={`Open ${p.title}`} tabindex="-1" style={`--fx:${p.focus * 100}%`}>
+						<Image class="sw__img" src={p.img} alt="" widths={[900, 1400, 2000]} sizes="(min-width: 1500px) 1400px, 94vw" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+					</a>
+					<div class="sw__meta">
+						<p class="label sw__no" data-sw-w>{`Case ${pad(i + 1)} / ${pad(projects.length)}`}</p>
+						<h3 class="sw__name" data-sw-w><a href={p.href}>{p.title}</a></h3>
+						<p class="sw__desc" data-sw-w>{p.desc}</p>
+						<p class="label sw__tags" data-sw-w>{p.sector}</p>
+						<ul class="sw__chips" data-sw-w aria-label="Services">{p.tags.map((t) => <li class="label">{t}</li>)}<li class="label sw__year">{p.year}</li></ul>
+						<a class="sw__link" href={p.href} data-sw-w>View project <span aria-hidden="true">→</span></a>
+					</div>
+				</article>
 			))}
+		</div>
 
-			<!-- Top line: the section's name on the left, which project on the right (the
-			     layout of the test file). Arrives with the first picture. -->
-			<div class="swb__top">
-				<span>Selected work</span>
-				<span class="swb__count" aria-hidden="true">01 / {String(projects.length).padStart(2, '0')}</span>
+		<div class="sw__more">
+			<p class="sw__more-text">The complete collection of digital experiences, brands and platforms.</p>
+			<div class="h-hero-cta-wrap sw__cta">
+				<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+				<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+				<a href="/projects" class="h-hero-cta h-hero-cta--fixed" data-frame-fx>
+					<span class="hud-spin-border"></span>
+					<span class="h-hero-cta__text">Explore more projects</span>
+				</a>
 			</div>
-
-			{SHOW_TEXT && (
-			<div class="swb__bottom">
-				<div class="swb__info">
-					{projects.map((p) => (
-						<div class="swb__slide">
-							<a href={p.href} class="swb__name"><h3>{p.title}</h3></a>
-							<p>{p.desc}</p>
-							<div class="h-hero-cta-wrap swb__cta">
-								<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
-								<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
-								<a href={p.href} class="h-hero-cta h-hero-cta--fixed">
-									<span class="hud-spin-border"></span>
-									<span class="h-hero-cta__text">Explore</span>
-								</a>
-							</div>
-						</div>
-					))}
-				</div>
-			</div>
-			)}
 		</div>
 	</div>
-
-	<div class="swb-panel swb-cover">
-		<h2>Discover my complete collection of digital experiences, brands, and platforms.</h2>
-		<div class="h-hero-cta-wrap swb-cover__cta">
-			<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
-			<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
-			<a href="/projects" class="h-hero-cta h-hero-cta--fixed" data-frame-fx>
-				<span class="hud-spin-border"></span>
-				<span class="h-hero-cta__text">Explore more projects</span>
-			</a>
-		</div>
-	</div>
-
 </section>
 
 <style>
 	#selected-work {
 		position: relative;
 		z-index: 44;
+		background: #000;
 		color: rgb(var(--c-cream));
-		/* (no background of its own: pulled up a screen, it would paint over the
-		   manifesto's last screen; the stage and the closing panel have theirs) */
+		padding: clamp(5rem, 10vw, 10rem) 0 clamp(5rem, 9vw, 9rem);
 	}
-
-	/* The pinned view is sticky (not a script pin): the height is the scroll
-	   length, in the locked screen height so a phone's moving address bar
-	   cannot stretch it. */
-	.swb {
-		position: relative;
-		/* Pulled up 20 of a screen under the end of Services (it was 55: the title then came in while See more was still
-		   at half strength, with too little scroll between the two). By the time this view pins, the last option has
-		   blurred out and there is a short stretch of dark before the title. Pulled up under the end of Services, so the pinned view takes over just as the options blur out:
-		   the title comes out of blur where they were, with no long black stretch between (Services is above
-		   it, so it stays readable until it blurs out). */
-		margin-top: calc(var(--app-stable-vh, 1svh) * -35); /* was -20: less dark between the last option and the title */
-		height: calc(var(--app-stable-vh, 1svh) * 100 * var(--screens));
-	}
-	.swb__stage {
-		position: sticky;
-		top: 0;
-		height: calc(var(--app-stable-vh, 1svh) * 100);
-		overflow: hidden;
-		background: #000;
-	}
-	/* --band is the edge blur bands' height (utils/gradualBlur.js): the copy
-	   stands clear of it, so the bands never blur the text. */
-	.swb__stage { --band: clamp(5.5rem, 6vw, 7rem); }
-	.swb__frame {
-		position: absolute;
-		inset: 0;
-		/* its own stacking context: the vignette inside it can never paint over the text */
-		isolation: isolate;
-		overflow: hidden;
-		background: #000;
-	}
-	.swb__canvas {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		display: block;
-	}
-	/* Vignette: the pictures sit in the dark, their edges and corners fall away to
-	   black, so each one comes up out of the dark and centres on the middle (and the
-	   text at the bottom has a darker ground). Over the canvas and the fallback images,
-	   under the title and the text. */
-	.swb__frame::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		z-index: 1;
-		background:
-			radial-gradient(ellipse 75% 70% at 50% 46%, transparent 38%, rgb(0 0 0 / 0.55) 72%, rgb(0 0 0 / 0.9) 100%),
-			linear-gradient(180deg, rgb(0 0 0 / 0.55) 0%, transparent 24%, transparent 58%, rgb(0 0 0 / 0.78) 100%);
-	}
-	/* The picture ends in the page's black, not in an edge: the last stretch of the frame fades to the
-	   background colour, so there is no visible border of the picture above the closing panel. */
-	.swb__frame::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: -1px;
-		height: clamp(9rem, 32vh, 22rem);
-		pointer-events: none;
-		z-index: 1;
-		background: linear-gradient(180deg, rgb(var(--c-bg) / 0) 0%, rgb(var(--c-bg) / 0.55) 45%, rgb(var(--c-bg)) 100%);
-	}
-	/* Without WebGL the images themselves cross-fade (the script sets opacity). */
-	.swb__img {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: 50% 70%;
-		visibility: hidden;
-		opacity: 0;
-		pointer-events: none;
-	}
-	.swb--fallback .swb__img { visibility: visible; }
-	.swb--fallback .swb__canvas { display: none; }
-
-	/* Type and spacing are the original section's (title, card title, line,
-	   text link, closing panels) — only the layout around them is new. */
-
-	/* The opener: the title and its link alone in the dark, before the first picture. */
-	.swb__intro {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-		text-align: center;
-		pointer-events: none;
-		will-change: opacity, filter;
-	}
-	/* The title comes in and goes out as ONE motion, driven by the scroll (opacity, blur and a small rise on the whole
-	   opener, see render()). It used to blur in twice: the opener's own blur, and a second one from a class toggle on
-	   the title and the link inside. */
-	.swb__title {
-		margin: 0;
+	.sw__inner { width: min(100%, var(--site-max-width)); margin-inline: auto; padding-inline: var(--site-gutter); box-sizing: border-box; }
+	.sw__label { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: rgb(var(--c-cream) / 0.7); }
+	.sw__dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c-red)); box-shadow: 0 0 12px rgb(var(--c-red) / 0.7); }
+	.sw__title {
+		margin: 1.3rem 0 0;
+		max-width: 12ch;
 		font-family: var(--f-display);
 		font-weight: 600;
-		font-size: clamp(3.5rem, 8vw, 8.5rem);
+		font-size: clamp(2.8rem, 8vw, 8.5rem);
 		line-height: 0.9;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.01em;
 		text-transform: uppercase;
-		color: rgb(var(--c-cream));
+		text-wrap: balance;
 	}
-	.swb__title em { font-style: normal; color: rgb(var(--c-red)); }
+	.sw__title .accent { color: rgb(var(--c-red)); font-size: 1.05em; }
 
-	/* Every letter carries its own shadow (no box, no cloud): a tight dark edge
-	   plus wider layers, so each line reads on bright and busy pictures alike. */
-	.swb__slide {
-		position: absolute;
-		left: 0;
-		bottom: 0;
-		width: min(30rem, 100%);
-		box-sizing: border-box;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		/* Two layers (it was seven, up to 90px wide): painted over a canvas that changes every
-		   frame, wide shadows are what Chrome on Android could not keep up with. The picture's
-		   own dark vignette at the bottom does the rest. */
-		--ink-shadow:
-			0 1px 2px rgb(0 0 0 / 0.9),
-			0 0 16px rgb(0 0 0 / 0.75);
-		/* The site's blur-in (as the title and the other headings: opacity .8s, blur 1s, rise .8s on the
-		   same soft ease), as CSS transitions: Chrome runs opacity, transform and filter on the
-		   compositor, so the entrance does not repaint text over the live canvas on every frame (what
-		   stuttered on Android with the scripted blur, BUGS.md). It goes out quicker, like the title. */
-		opacity: 0;
-		visibility: hidden;
-		transform: translateY(14px);
-		filter: blur(5.5px);
-		transition: opacity 0.45s ease, filter 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s;
-	}
-	@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-		.swb__slide { filter: none; transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s; }
-		.swb__slide.in { transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s; }
-	}
-	.swb__slide.in {
-		opacity: 1;
-		visibility: visible;
-		transform: none;
-		filter: none;
-		transition: opacity 0.8s ease, filter 1s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
-	}
-	/* The picture as a link: one per project, only the one on screen answers,
-	   and only to a mouse. */
-	.swb__hit {
-		position: absolute;
-		inset: 0;
+	.sw__list { display: flex; flex-direction: column; gap: clamp(4rem, 9vw, 9rem); margin-top: clamp(3rem, 7vw, 6rem); }
+	.sw__frame {
+		position: relative;
 		display: block;
-		pointer-events: none;
+		width: 100%;
+		overflow: hidden;
+		aspect-ratio: 4 / 3;
+		background: #070707;
+		outline-offset: 4px;
 	}
-	@media (hover: hover) and (pointer: fine) {
-		.swb__hit.is-active { pointer-events: auto; cursor: pointer; }
+	@media (min-width: 768px) { .sw__frame { aspect-ratio: 16 / 9; max-height: 62vh; } }
+	.sw__img {
+		display: block; width: 100%; height: 100%; object-fit: cover;
+		object-position: var(--fx, 50%) 50%;
+		transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
 	}
-	.swb__name { display: block; text-decoration: none; }
-	.swb__slide h3 {
-		text-shadow: var(--ink-shadow);
-		margin: 0 0 0.5rem;
-		font-family: var(--f-display);
-		font-weight: 600;
-		font-size: clamp(1.4rem, 2.2vw, 2.2rem);
-		letter-spacing: -0.02em;
-		text-transform: uppercase;
-		color: rgb(var(--c-cream));
+	@media (hover: hover) { .sw__frame:hover .sw__img { transform: scale(1.03); } }
+	/* While the light has not yet run over a card (the script sets data-wait) its picture is there but dim and grey, never an empty
+	   frame: a fast flick that gets to a card before the light does still finds the picture, and the light then brings it up. */
+	.sw__card[data-wait] .sw__img { filter: brightness(0.26) saturate(0.35); }
+	/* No hover zoom while the light has not finished: the canvas does not zoom, so the picture would jump when it goes. */
+	@media (hover: hover) { .sw__card[data-wait] .sw__frame:hover .sw__img { transform: none; } }
+
+	.sw__meta {
+		display: grid; grid-template-columns: 1fr; gap: 0.7rem;
+		margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid rgb(var(--c-cream) / 0.14);
 	}
-	.swb__slide p {
-		text-shadow: var(--ink-shadow);
-		margin: 0 0 1.4rem;
-		max-width: 340px;
-		font-family: var(--f-body);
-		font-size: 1rem;
-		font-weight: 500;
-		line-height: 1.6;
-		color: rgb(var(--c-cream) / 0.9);
+	.sw__no { margin: 0; color: rgb(var(--c-cream) / 0.78); }
+	.sw__name { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(2.2rem, min(3.6vw, 7vh), 4.2rem); line-height: 0.95; text-transform: uppercase; overflow-wrap: anywhere; }
+	.sw__name a { color: inherit; text-decoration: none; }
+	.sw__desc { margin: 0; max-width: 40ch; font-size: 1.02rem; line-height: 1.55; color: rgb(var(--c-cream) / 0.75); }
+	.sw__tags { margin: 0; color: rgb(var(--c-cream) / 0.78); }
+	.sw__link {
+		justify-self: start; margin-top: 0.4rem;
+		font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
+		color: rgb(var(--c-cream)); text-decoration: none; padding: 0.4rem 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.3);
+		transition: border-color 0.3s ease;
 	}
-	/* Explore is the site's own button (.h-hero-cta, as START A PROJECT), small,
-	   under the text on the left. Only its size and backdrop are set here: dark
-	   glass with a blur, the way the top-bar button does it (.nav-cta in
-	   global.css), so it reads over any picture. A small element: the blur is
-	   cheap. */
-	.swb__cta { width: auto !important; max-width: none !important; margin: 0; }
-	.swb__cta .h-hero-cta {
-		/* dark, nearly solid ground instead of a backdrop blur: a blur over the live canvas
-		   is what stuttered on Chrome (Android) */
-		--cta-bg: rgb(0 0 0 / 0.72);
-		min-height: 46px;
-		min-width: 11rem;
-		padding: 0.7rem 1.8rem;
+	.sw__link:hover { border-color: rgb(var(--c-red)); }
+	@media (min-width: 900px) {
+		.sw__meta { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) auto; column-gap: clamp(1.5rem, 3vw, 3rem); align-items: start; }
+		.sw__no, .sw__name { grid-column: 1; }
+		.sw__desc, .sw__tags { grid-column: 2; grid-row: auto; }
+		.sw__no { grid-row: 1; } .sw__name { grid-row: 2 / span 3; }
+		.sw__desc { grid-row: 1 / span 2; } .sw__tags { grid-row: 3; }
+		.sw__link { grid-column: 3; grid-row: 1; margin-top: 0; }
 	}
 
-	/* Previous / next, bottom right, level with the text block. Dark glass like the
-	   Explore button, so they read over any picture. Hidden over the title screen
-	   (the script sets the opacity). */
-	.swb__top {
-		font-family: var(--f-body);
-		font-size: 0.7rem;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-		color: rgb(var(--c-cream) / 0.6);
-		text-shadow: 0 0 12px rgb(0 0 0 / 0.8);
+	.sw__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0.4rem 0 0; padding: 0; }
+	.sw__chips li { padding: 0.3rem 0.6rem; border: 1px solid rgb(var(--c-cream) / 0.2); color: rgb(var(--c-cream) / 0.75); }
+	.sw__chips .sw__year { border-color: transparent; padding-inline: 0.2rem; color: rgb(var(--c-cream) / 0.7); }
+	/* the cards sit a little off the centre line, one wide and one a touch narrower, so the column has a rhythm */
+	@media (min-width: 900px) {
+		.sw__card { width: 92%; }
+		.sw__card:nth-child(even) { width: 84%; margin-left: auto; }
 	}
-	.swb__count { font-variant-numeric: tabular-nums; }
-
-	/* The layout of the test file: a line across the bottom, the text on the left,
-	   the controls on the right, and the section's name with the count on top. Both
-	   arrive with the first picture (the script sets their opacity); the blur band at
-	   each edge is cleared by --band. */
-	.swb__top {
-		position: absolute;
-		top: calc(var(--band) + 0.75rem);
-		left: calc(var(--site-gutter, 2rem) + 1rem);
-		display: flex;
-		gap: 1.5rem;
-		opacity: 0;
-		visibility: hidden;
-		pointer-events: none;
-	}
-	.swb__bottom {
-		position: absolute;
-		left: calc(var(--site-gutter, 2rem) + 1rem);
-		right: calc(var(--site-gutter, 2rem) + 1rem);
-		bottom: calc(var(--band) + 2rem);
-		display: grid;
-		grid-template-columns: 1fr auto;
-		align-items: end;
-		gap: 2rem;
-		padding-top: 1.5rem;
-		opacity: 0;
-		visibility: hidden;
-		pointer-events: none;
-	}
-	/* The slides stack and cross-fade here, so the box keeps the tallest one's room. */
-	.swb__info { position: relative; min-height: 11.5rem; }
-
-	/* After the pinned view: the two closing screens, in the page's own
-	   background, centred, as before. */
-	.swb-panel {
-		box-sizing: border-box;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-		text-align: center;
-		padding-left: 12vw;
-		padding-right: 12vw;
-		background: rgb(var(--c-bg));
-		color: rgb(var(--c-cream));
-	}
-	.swb-panel h2 {
-		margin: 0;
-		font-family: var(--f-display);
-		font-weight: 600;
-		text-transform: uppercase;
-	}
-	/* (The old carousel's last slide, the A.I. / DESIGN / DEVELOPMENT / BRANDING
-	   line, is gone: the Services section already says it.) */
-	.swb-cover { gap: 2.5rem; padding-top: clamp(6rem, 16vh, 11rem); padding-bottom: clamp(5rem, 14vh, 10rem); }
-	.swb-cover h2 { font-size: clamp(2rem, 3.8vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; }
-	.swb-cover__cta { width: auto !important; margin: 0; }
-	/* Phones and tablets: far less black around the closing panel. After the last picture the page had a stretch of empty black
-	   (the panel's top padding on top of the black the picture fades into) before the first word came up, and the same
-	   again below the button: it looked as if the page had stopped loading. */
-	@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-		.swb-cover { padding-top: clamp(1.25rem, 3.5vh, 2.5rem); padding-bottom: clamp(2rem, 5vh, 3.5rem); }
-	}
-
-	@media (min-width: 1025px) and (max-width: 1600px) {
-		.swb__title { font-size: clamp(3rem, 6vw, 8rem); }
-	}
-	/* Phones and tablets: the original's smaller steps. */
-	@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-		.swb__intro { padding: 0 6vw; }
-		.swb__title { font-size: clamp(3rem, 15vw, 6rem); }
-		/* the text on top, the controls in a row under it (buttons right, bar left) */
-		.swb__top { left: var(--site-gutter, 2rem); }
-		/* The stage is as tall as --app-stable-vh was when it was measured once. If that moment was with the browser's
-		   bars hidden (back navigation, a restored scroll, a reload while scrolled), the stage is taller than the area
-		   that is visible once the bars are out, and the text and Explore sit under the bottom bar. 100svh is the
-		   shortest the viewport ever gets, so the block is lifted by whatever the stage has over it (0 when they agree),
-		   and always clears the home indicator. */
-		.swb__bottom { left: var(--site-gutter, 2rem); right: var(--site-gutter, 2rem); bottom: calc(var(--band) + 1.25rem + max(0px, var(--app-stable-vh, 1svh) * 100 - 100svh) + env(safe-area-inset-bottom, 0px)); grid-template-columns: 1fr; gap: 1.1rem; padding-top: 1.1rem; }
-		.swb__info { min-height: 12.5rem; }
-		.swb__slide { width: 100%; }
-		/* (the shadow is on the letters themselves, see --ink-shadow) */
-		.swb__slide h3 { font-size: clamp(1.25rem, 5.4vw, 1.9rem); }
-		.swb__slide p { font-size: 0.95rem; line-height: 1.55; max-width: none; margin-bottom: 1.2rem; }
-		.swb-panel { padding-left: 8vw; padding-right: 8vw; }
-		.swb-cover { gap: 1.75rem; }
-		.swb-cover h2 { font-size: clamp(1.5rem, 6.8vw, 3rem); }
-	}
-	/* Tablets: a card title one step under the page titles (as in the original). */
-	@media (min-width: 700px) and (max-width: 1024px), (min-width: 700px) and (hover: none) and (pointer: coarse) {
-		.swb__slide h3 { font-size: calc(var(--hero-size) * 0.55); }
-	}
+	.sw__more { margin-top: clamp(4rem, 8vw, 8rem); padding-top: 2rem; border-top: 1px solid rgb(var(--c-cream) / 0.14); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+	.sw__more-text { margin: 0; max-width: 34ch; font-size: 1.05rem; line-height: 1.5; color: rgb(var(--c-cream) / 0.75); }
 </style>
 
 <script>
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
-	import { createBeamSlides, type BeamSlides } from '../../utils/beamSlides';
-	import { createWorkStage, type WorkStage } from '../../utils/workStage';
-
+	import { initBeamReveal, warmBeamShader, type BeamReveal } from '../../utils/beamReveal';
+	import { onReady } from '../../utils/onReady';
 	gsap.registerPlugin(ScrollTrigger);
 
-	const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-	const smooth = (v: number) => { v = clamp(v); return v * v * (3 - 2 * v); };
-	const inOutSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
-	const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	let _off: (() => void) | null = null;
+	document.addEventListener('astro:before-swap', () => { _off?.(); _off = null; });
 
-	let cleanup: (() => void) | null = null;
+	function initSelectedWork() {
+		_off?.();
+		_off = null;
+		const section = document.getElementById('selected-work');
+		if (!section) return;
+		const offs: Array<() => void> = [];
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+		const nav = navigator as any;
+		// Only a really weak device (<= 2 cores, <= 2 GB) or data-saver gets the plain fade. iPhones in Safari report 4-6 cores and no deviceMemory,
+		// and a 4 GB Android is no weak phone: the light is made once, idle, at load (nothing heavy during the scroll), so it is cheap enough for them.
+		const weak = (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) || (nav.deviceMemory && nav.deviceMemory <= 2) || nav.connection?.saveData === true;
 
-	// The section is a tall page with a pinned (sticky) stage. One number, `pos` (0 .. n), is the light's position: 0 is the
-	// title, k is picture k. On desktop the scroll position drives it, with a dock that glides on to the nearest picture
-	// when the scroll rests. On touch the stage (utils/workStage.ts) drives it, one picture per gesture.
-	function initWork() {
-		cleanup?.();
-		cleanup = null;
+		// the heading comes in on its own
+		const heads = section.querySelectorAll<HTMLElement>('[data-sw-head]');
+		const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-sw-card]'));
+		const beams: Array<BeamReveal | null> = [];
 
-		const wrap = document.getElementById('sw-scroll-section');
-		const stage = wrap?.querySelector<HTMLElement>('.swb__stage');
-		const canvas = wrap?.querySelector<HTMLCanvasElement>('.swb__canvas');
-		const frame = wrap?.querySelector<HTMLElement>('.swb__frame');
-		if (!wrap || !stage || !canvas || !frame) return;
+		if (reduce) { _off = () => {}; return; }
 
-		const n = Number(wrap.dataset.n) || 1;
-		const hold = Number(wrap.dataset.hold) || 0;
-		const images = Array.from(wrap.querySelectorAll<HTMLImageElement>('.swb__img'));
-		const slides = Array.from(wrap.querySelectorAll<HTMLElement>('.swb__slide'));
-		const hits = Array.from(wrap.querySelectorAll<HTMLElement>('.swb__hit'));
-		const intro = wrap.querySelector<HTMLElement>('.swb__intro')!;
-		const chrome = Array.from(wrap.querySelectorAll<HTMLElement>('.swb__top, .swb__bottom'));   // arrive with the first picture
-		const count = wrap.querySelector<HTMLElement>('.swb__count')!;
-		const root = document.documentElement;
+		gsap.set(heads, { y: 24, autoAlpha: 0 });
+		gsap.to(heads, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: heads[0], start: 'top 85%', once: true } });
 
-		const narrow = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
-		const touchStage = window.matchMedia('(hover: none) and (pointer: coarse)').matches && !reduced();
+		const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('[data-sw-w]'));
+		cards.forEach((c) => { c.setAttribute('data-wait', ''); gsap.set(words(c), { y: 22, autoAlpha: 0 }); });
 
-		// ── the pictures: WebGL light, or a plain cross-fade ──
-		const fallback = () => stage.classList.add('swb--fallback');
-		const beam: BeamSlides | null = reduced() ? null : createBeamSlides(canvas, images, fallback, [0, 1], { living: true });
-		if (!beam) fallback();
-
-		// ── geometry, in screens of scroll ──
-		// The title stands for LEAD, then a short dark (DARK, in steps, its own stretch of scroll in front of the first
-		// picture so the light has to be pushed as far for the first picture as for the next), then PER for each picture.
-		// With the touch stage the title needs hardly any scroll of its own: the stage holds it until the next gesture.
-		const LEAD = touchStage ? 0.14 : narrow ? 0.5 : 0.55;   // desktop: the title stands a while (was 0.12, a notch or two of the wheel and it was gone)
-		// desktop: 0.42 of a screen per picture (was 0.32): a notch of the wheel moves the light less, so the way it goes can be seen
-		const PER = narrow ? 0.36 : 0.42;
-		const DARK = 0.06;
-		const TITLE_OUT = 0.4;   // the title is gone after this much of the light's travel; the first light starts while it blurs away
-		const length = LEAD + PER * (n + hold + DARK);
-		wrap.style.setProperty('--screens', String(length + 1));
-
-		let pos = 0;    // the light: 0 .. n
-		let uPos = 0;   // the travel since the title's rest, in steps (includes the dark)
-
-		// ── the opener (the title) ──
-		// It comes in as the options above go out: when "All services", the last thing of the options, has left at the top.
-		// On touch the scroll only decides WHEN: the blur-in then runs on the clock (a thumb resting on the way would
-		// leave it half blurred), 0.95 s in and 0.45 s out when the page goes back up. Desktop does the same now: a fast wheel
-		// used to scrub the title past before it could be read.
-		let titleLevel = 0, titleTarget = 0, titleFrom = 0, titleT0 = 0, titleMs = 1, titleRaf = 0;
-		// The page is going back up (the stage let go): the title must be gone by the time the options above come in, not when
-		// their button has come all the way down (that left it over the entering options). Cleared when the stage takes the page
-		// again, or when the scroll itself would have taken the title out.
-		let titleForcedOff = false;
-		const titleStep = (now: number) => {
-			const t = clamp((now - titleT0) / titleMs);
-			titleLevel = titleFrom + (titleTarget - titleFrom) * (titleTarget ? 1 - (1 - t) ** 3 : t * (2 - t));
-			updateTitle();
-			titleRaf = t < 1 ? requestAnimationFrame(titleStep) : 0;
+		const into = { y: 0, autoAlpha: 1, ease: 'power3.out' };
+		// Two steps, so a card is never found empty: the light is PREPARED (its picture made into a texture) while the card is still a
+		// good way below the screen, and it RUNS as the card's top nears the bottom edge. A card reached already (a fast flick) gets a
+		// shorter run. Ahead of the light the dim picture stays in view (overlay), so there is nothing to wait for.
+		const prepared: boolean[] = cards.map(() => false);
+		const played: boolean[] = cards.map(() => false);
+		// One card at a time: making the light (a WebGL context, its shaders, the picture resampled into a texture) costs
+		// 100 ms or more, and several cards reach the preparing margin together; done in one go the page froze for ~340 ms.
+		const queue: number[] = [];
+		let pumping = false;
+		const prepare = (i: number) => {
+			if (prepared[i] || beams[i]) return;
+			prepared[i] = true;
+			const c = cards[i];
+			const frame = c.querySelector<HTMLElement>('.sw__frame')!;
+			const img = c.querySelector<HTMLImageElement>('.sw__img')!;
+			const beam = initBeamReveal(frame, img, { style: 'scan', overlay: true, seed: i * 7.31, maxDpr: touch ? 1.25 : 0.8 });
+			beams[i] = beam;
+			beam?.setProgress(0);
 		};
-		const updateTitle = () => {
-			const vh = window.innerHeight, y = window.scrollY;
-			const pinStart = wrap.getBoundingClientRect().top + y;
-			const btn = document.querySelector<HTMLElement>('#services .svc__btn');
-			let tin: number;
-			if (btn) {
-				const r = btn.getBoundingClientRect();
-				tin = smooth((0.20 - (r.top + r.height / 2) / vh) / 0.25);
-			} else tin = smooth((y - pinStart + 0.4 * vh) / (0.5 * vh));
-			{
-				let want = tin > 0.12 ? 1 : tin < 0.02 ? 0 : titleTarget;   // in above 0.12, out below 0.02
-				if (titleForcedOff) { if (tin < 0.02) titleForcedOff = false; else want = 0; }
-				if (want !== titleTarget) {
-					titleTarget = want; titleFrom = titleLevel; titleT0 = performance.now(); titleMs = want ? (touchStage ? 950 : 1100) : titleForcedOff ? 200 : 450;
-					if (!titleRaf) titleRaf = requestAnimationFrame(titleStep);
-				}
-				tin = titleLevel;
-			}
-			const t = Math.min(tin, 1 - smooth(uPos / TITLE_OUT));
-			intro.style.opacity = t.toFixed(3);
-			intro.style.filter = t >= 0.999 ? '' : `blur(${((1 - t) * 5.5).toFixed(1)}px)`;
-			// before the pin the stage is still rising: the title is held on the spot against it, so it only comes out of the dark
-			const held = y < pinStart ? y - pinStart : 0;
-			const rise = tin >= 0.999 ? 0 : (1 - tin) * 14;
-			intro.style.transform = held || rise ? `translateY(${(held + rise).toFixed(1)}px)` : '';
-			intro.style.pointerEvents = t > 0.7 ? 'auto' : 'none';
+		let pumpTimer = 0;
+		const pump = () => {
+			pumpTimer = 0;
+			// not while the page is gliding (a light is ~10 ms+ on the main thread), and one card per idle slice
+			if ((window as any).__lenis?.isScrolling) { pumpTimer = window.setTimeout(pump, 200); return; }
+			const i = queue.shift();
+			if (i === undefined) { pumping = false; return; }
+			prepare(i);
+			pumpTimer = window.setTimeout(pump, 400);
 		};
-
-		// ── render: everything follows `pos` ──
-		// The project's name comes in by itself (CSS transitions on .in) the moment the beam starts towards it, and the one it
-		// leaves goes out: at rest it is the picture on screen, on the move the next one in the direction of travel.
-		const TEXT_REST = 0.05;   // within this of a whole number a picture stands still
-		let lastPos = 0, forward = true, activeText = -1, lastShown = 0;
-		const render = () => {
-			beam?.setPos(pos);
-			updateTitle();
-			if (pos !== lastPos) { forward = pos > lastPos; lastPos = pos; }
-			const nearest = Math.round(pos);
-			const dest = Math.abs(pos - nearest) < TEXT_REST ? nearest : forward ? Math.ceil(pos) : Math.floor(pos);
-			const text = dest >= 1 && dest <= n ? dest - 1 : -1;
-			if (text !== activeText) {
-				activeText = text;
-				slides.forEach((el, i) => {
-					el.classList.toggle('in', i === text);
-					el.style.pointerEvents = i === text ? 'auto' : 'none';
-				});
-			}
-			hits.forEach((h, i) => h.classList.toggle('is-active', i === text));
-			const chromeIn = smooth((pos - 0.35) / 0.3);
-			chrome.forEach((el) => {
-				el.style.opacity = chromeIn.toFixed(3);
-				el.style.visibility = chromeIn < 0.02 ? 'hidden' : 'visible';
-			});
-			const shown = clamp(Math.round(pos), 1, n);
-			if (shown !== lastShown) {
-				lastShown = shown;
-				count.textContent = `${String(shown).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
-			}
-			if (stage.classList.contains('swb--fallback')) {
-				images.forEach((im, k) => { im.style.opacity = (1 - smooth((Math.abs(pos - (k + 1)) - 0.1) / 0.5)).toFixed(3); });
-			}
-		};
-		// the scroll gives the travel `u` (the dark comes first); the touch stage gives the light's position directly
-		const apply = (u: number) => place(u - DARK, u);
-		const place = (light: number, travel = light) => { uPos = Math.max(0, travel); pos = clamp(light, 0, n); render(); };
-
-		// ── the scroll drives the light (desktop; on touch only outside the stage's hands) ──
-		// Narrow windows with a mouse: the light has a top speed (about one picture in 0.8 s), so a hard fling cannot skip
-		// pictures; the scroll may run ahead and the light catches up. A slow drag is followed exactly.
-		const limited = narrow && !touchStage && !reduced();
-		const SPEED = 1.2;   // steps a second
-		let curU = 0, targetU = 0, limitRaf = 0, limitT = 0;
-		const limitTick = (now: number) => {
-			limitRaf = 0;
-			const dt = Math.min(0.1, (now - limitT) / 1000);
-			limitT = now;
-			const d = targetU - curU, m = SPEED * dt;
-			curU = Math.abs(d) <= m ? targetU : curU + Math.sign(d) * m;
-			apply(curU);
-			if (curU !== targetU) limitRaf = requestAnimationFrame(limitTick);
-		};
-		let workStage: WorkStage | null = null;
-		const setFrom = (progress: number, instant = false) => {
-			if (workStage?.holding()) return;   // the touch stage owns the light
-			const u = Math.max(0, (progress * length - LEAD) / PER);
-			if (!limited || instant) { targetU = curU = u; apply(u); return; }
-			targetU = u;
-			if (!limitRaf && curU !== targetU) { limitT = performance.now(); limitRaf = requestAnimationFrame(limitTick); }
-		};
-
-		// the edge blur bands stay on over the pictures; while the view is pinned they run light (global.css html.sw-hscroll)
-		const sync = (st: ScrollTrigger) => root.classList.toggle('sw-hscroll', st.isActive);
-		const trigger = ScrollTrigger.create({
-			trigger: wrap, start: 'top top', end: 'bottom bottom', invalidateOnRefresh: true,
-			onUpdate: (s) => { setFrom(s.progress); sync(s); },
-			onRefresh: (s) => { setFrom(s.progress, true); sync(s); },
-			onToggle: sync,
-		});
-		const unit = () => (trigger.end - trigger.start) / length;   // one screen of scroll
-		const stop = (k: number) => trigger.start + (k === 0 ? LEAD : LEAD + PER * (k + DARK)) * unit();   // where picture k rests (0 = the title)
-
-		// the title is hidden while the stage is still far below, and follows the scroll until the pin
-		const titleTick = () => {
-			const y = window.scrollY, vh = window.innerHeight;
-			intro.style.visibility = y < trigger.start - 0.45 * vh ? 'hidden' : '';
-			if (y < trigger.start + vh) updateTitle();   // before the pin, the trigger's onUpdate is not running
-		};
-		let titleTickRaf = 0;
-		const onTitleScroll = () => { if (!titleTickRaf) titleTickRaf = requestAnimationFrame(() => { titleTickRaf = 0; titleTick(); }); };
-		window.addEventListener('scroll', onTitleScroll, { passive: true });
-		ScrollTrigger.addEventListener('refresh', titleTick);
-		titleTick();
-		render();
-
-		// ── Lenis: the site's is created a frame after astro:page-load, so it is picked up when it appears ──
-		let lenis: any = null;
-		// where a key / button sends the page; the dock or the touch stage replace it once Lenis is there
-		let go: (k: number, seconds?: number) => void = (k) => window.scrollTo({ top: stop(k), behavior: reduced() ? 'auto' : 'smooth' });
-		let dockOff = () => {};
-
-		// The dock (desktop): the light follows the page's own scroll, and when the scroll has rested the page glides on to a
-		// picture: the next one once the scroll got DEPART of the way there in its direction, else back to the one it left.
-		// One gesture moves at most one picture. Before the first picture and after the last the page scrolls freely.
-		const setupDock = () => {
-			const IDLE = narrow ? 240 : 260;      // ms of quiet before it decides (momentum has to die away first)
-			const DEPART = narrow ? 0.35 : 0.4;   // desktop: was 0.28, two light notches of the wheel were enough to send the light on
-			let snapping = false, timer = 0, fail = 0;
-			let anchor = -1;
-			// The dock may only answer the visitor's own scrolling. A scroll nobody asked for (an anchor, the scroll put back after
-			// going Back, a layout shift when pictures load, the page restoring) used to look like a gesture, and a quarter of a
-			// second later the page glided off to a picture of its own accord.
-			let lastInput = -1e9;
-			const touched = () => { lastInput = performance.now(); };
-			const INPUT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar']);
-			const onKeyInput = (e: KeyboardEvent) => { if (INPUT_KEYS.has(e.key)) touched(); };
-			const INPUT_FOR = 2000;   // ms the page may still be coasting after the last input
-			window.addEventListener('wheel', touched, { passive: true });
-			window.addEventListener('touchstart', touched, { passive: true });
-			window.addEventListener('touchmove', touched, { passive: true });
-			window.addEventListener('pointerdown', touched, { passive: true });   // the scrollbar
-			window.addEventListener('keydown', onKeyInput);
-			//                      // the picture the page stood on when this gesture began
-			const nearest = (y: number) => {
-				let b = 0;
-				for (let k = 1; k <= n; k++) if (Math.abs(stop(k) - y) < Math.abs(stop(b) - y)) b = k;
-				return b;
-			};
-			const move = (k: number, seconds = 1.6) => {
-				snapping = true;
-				clearTimeout(fail);
-				fail = window.setTimeout(() => { snapping = false; }, 4000);   // never stay stuck
-				lenis.scrollTo(stop(k), {
-					duration: seconds, easing: inOutSine, force: true,
-					onComplete: () => { clearTimeout(fail); snapping = false; },
+		// All the WebGL work (context, shader, the picture resampled into a texture) is done once, right after the page has loaded and
+		// is idle, NOT as the cards come near: measured on the scroll, each of those made a 70-90 ms frame (a visible crunch).
+		// The pictures are made eager and decoded first so the texture upload does not wait for a download during the scroll.
+		let warmTimer = 0;
+		if (!weak) {
+			const start = () => {
+				cards.forEach((c, k) => {
+					const im = c.querySelector<HTMLImageElement>('.sw__img');
+					if (!im) return;
+					im.loading = 'eager';
+					const go = () => { if (!prepared[k]) { queue.push(k); if (!pumping) { pumping = true; pumpTimer = window.setTimeout(pump, 0); } } };
+					if (im.decode) im.decode().then(go, go); else go();
 				});
 			};
-			go = move;
-			const decide = () => {
-				timer = 0;
-				if (snapping || reduced() || root.classList.contains('pt-restoring')) return;
-				if (lenis.isStopped) { anchor = -1; return; }   // the menu has the page: this gesture is over
-				if (lenis.isTouching) { timer = window.setTimeout(decide, 80); return; }
-				const y = lenis.scroll;
-				if (y < trigger.start - 0.05 * unit() || y > stop(n) + 0.45 * unit()) return;   // free scroll outside (and the end of Services is not pulled in)
-				let lo = 0;
-				for (let i = 1; i < n; i++) if (y >= stop(i)) lo = i;   // the step the page is in (steps are not all the same length)
-				const f = clamp((y - stop(lo)) / (stop(lo + 1) - stop(lo)), 0, 1);
-				const forwards = lenis.direction >= 0;
-				let k = f < 0.002 ? lo : f > 0.998 ? lo + 1 : forwards ? (f >= DEPART ? lo + 1 : lo) : (f <= 1 - DEPART ? lo : lo + 1);
-				if (anchor >= 0) k = clamp(k, Math.max(anchor - 1, 0), Math.min(anchor + 1, n));
-				anchor = -1;
-				const dist = Math.abs(stop(k) - y);
-				if (dist < 1) return;
-				move(k, (narrow ? 1.7 : 1.5) + Math.min(0.8, dist / window.innerHeight));   // a long, soft glide
+			const arm = () => { warmTimer = window.setTimeout(() => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(() => { warmBeamShader(); start(); }, { timeout: 4000 }) : (warmBeamShader(), start())), 1200); };
+			if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm, { once: true });
+		}
+		const play = new IntersectionObserver((entries) => entries.forEach((en) => {
+			if (!en.isIntersecting) return;
+			const c = en.target as HTMLElement;
+			play.unobserve(c);
+			const i = cards.indexOf(c);
+			if (played[i]) return;
+			played[i] = true;
+			const img = c.querySelector<HTMLImageElement>('.sw__img')!;
+			const w = words(c);
+			const late = c.getBoundingClientRect().top < window.innerHeight * 0.35;   // already well into view: no time for the long run
+			const k = (touch ? 0.77 : 1) * (late ? 0.55 : 1);
+			// the canvas fades out over the (identical) picture under it instead of being cut away: no jump in sharpness
+			const finish = () => {
+				c.removeAttribute('data-wait');
+				const b = beams[i];
+				beams[i] = null;
+				if (!b) return;
+				b.canvas.style.transition = 'opacity 0.4s ease';
+				b.canvas.style.opacity = '0';
+				const kill = () => { if ((window as any).__lenis?.isScrolling) { window.setTimeout(kill, 300); return; } b.destroy(); };
+					window.setTimeout(kill, 450);
 			};
-			const onScroll = () => {
-				if (snapping) return;
-				if (performance.now() - lastInput > INPUT_FOR) { anchor = -1; window.clearTimeout(timer); return; }   // not the visitor's doing
-				if (anchor < 0) anchor = nearest(lenis.scroll);
-				// narrow: the finger's momentum is cut at one picture on from where the gesture began, not left to run through
-				if (narrow && !lenis.isStopped) {
-					const y = lenis.scroll;
-					const hi = anchor + 1 <= n ? stop(anchor + 1) : Infinity;
-					const lo = anchor - 1 >= 0 ? stop(anchor - 1) : -Infinity;
-					const edge = y > hi + 1 ? hi : y < lo - 1 ? lo : null;
-					if (edge !== null) lenis.scrollTo(edge, { immediate: true, force: true });
-				}
-				window.clearTimeout(timer);
-				timer = window.setTimeout(decide, IDLE);
-			};
-			lenis.on('scroll', onScroll);
-			dockOff = () => {
-				lenis.off('scroll', onScroll);
-				window.removeEventListener('wheel', touched);
-				window.removeEventListener('touchstart', touched);
-				window.removeEventListener('touchmove', touched);
-				window.removeEventListener('pointerdown', touched);
-				window.removeEventListener('keydown', onKeyInput);
-				window.clearTimeout(timer);
-				window.clearTimeout(fail);
-			};
-		};
-
-		let waitRaf = 0, tries = 0;
-	let restoreWatch: MutationObserver | null = null;
-		const attach = () => {
-			lenis = (window as any).__lenis;
-			if (!lenis) { if (++tries < 180) waitRaf = requestAnimationFrame(attach); return; }   // ~3 s, then the plain scroll
-			if (touchStage) {
-				cancelAnimationFrame(limitRaf); limitRaf = 0;
-				workStage = createWorkStage({ n, lenis, trigger, stop, unit, onLeave: (dir) => { if (dir < 0) { titleForcedOff = true; updateTitle(); } }, onEngage: () => { titleForcedOff = false; }, smoothExit: !window.matchMedia('(pointer: coarse)').matches, setPos: (p) => place(p), syncFromScroll: () => setFrom(trigger.progress, true) });
-				go = (k) => workStage?.goTo(k);
-				// Back from a project: the page restores its scroll after the stage exists (class pt-restoring); when that is over,
-				// the stage takes the picture the visitor was on (it used to be left showing the title)
-				restoreWatch = new MutationObserver(() => {
-						if (root.classList.contains('pt-restoring')) return;
-						let saved: number | undefined;
-						try { const v = sessionStorage.getItem('pt-sw-idx'); if (v !== null) saved = Number(v); sessionStorage.removeItem('pt-sw-idx'); } catch { /* private mode */ }
-						workStage?.catchHere(saved);
-					});
-				restoreWatch.observe(root, { attributes: true, attributeFilter: ['class'] });
-			} else setupDock();
-		};
-		if (!reduced()) attach();
-
-		// the arrow keys, while the view is pinned
-		const onKey = (e: KeyboardEvent) => {
-			// the stage holds the page: down / up / space / page keys are steps too (the page itself is not scrolling)
-			if (workStage && workStage.holding() && !e.altKey && !e.ctrlKey && !e.metaKey && !document.body.classList.contains('oxygen-menu-open')) {
-				const t = e.target as HTMLElement | null;
-				if (!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) {
-					if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); workStage.step(1); return; }
-					if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); workStage.step(-1); return; }
-				}
+			if (weak) {
+				gsap.fromTo(img, { filter: 'brightness(0.26) saturate(0.35)' }, { filter: 'brightness(1) saturate(1)', duration: 0.9, ease: 'power1.out', clearProps: 'filter', onStart: () => c.removeAttribute('data-wait') });
+				gsap.to(w, { ...into, duration: 0.7, stagger: 0.07, delay: 0.2 });
+				return;
 			}
-			if (!trigger.isActive || pos < 0.5) return;
-			const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-			const k = Math.round(pos) + dir;
-			if (dir && k >= 1 && k <= n) go(k);
-		};
-		window.addEventListener('keydown', onKey);
+			const run = (tries = 0) => {
+				const beam = beams[i];
+				if (beam && !beam.isReady() && tries < 40) { requestAnimationFrame(() => run(tries + 1)); return; }
+				if (!beam || !beam.isReady()) {
+					finish();
+					gsap.fromTo(img, { opacity: 0.2 }, { opacity: 1, duration: 0.7, clearProps: 'opacity' });
+					gsap.to(w, { ...into, duration: 0.6, stagger: 0.07 });
+					return;
+				}
+				const proxy = { p: 0 };
+				gsap.timeline()
+					.to(proxy, { p: 1, duration: 1.6 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+					.to(w, { ...into, duration: 0.8, stagger: 0.1 }, 0.8 * k);
+			};
+			// a card the preparing step has not reached (a jump straight to it): make the light now
+			if (!beams[i]) {
+				const frame = c.querySelector<HTMLElement>('.sw__frame')!;
+				beams[i] = initBeamReveal(frame, img, { style: 'scan', overlay: true, seed: i * 7.31, maxDpr: touch ? 1.25 : 0.8 });
+				prepared[i] = true;
+				beams[i]?.setProgress(0);
+			}
+			run();
+		}), { rootMargin: '0px 0px 5% 0px', threshold: 0 });
+		cards.forEach((c) => { play.observe(c); });
 
-		const ro = new ResizeObserver(() => beam?.resize());
-		ro.observe(frame);
-
-		cleanup = () => {
-			window.removeEventListener('keydown', onKey);
-			window.removeEventListener('scroll', onTitleScroll);
-			ScrollTrigger.removeEventListener('refresh', titleTick);
-			cancelAnimationFrame(waitRaf); cancelAnimationFrame(limitRaf); cancelAnimationFrame(titleTickRaf); cancelAnimationFrame(titleRaf);
-			restoreWatch?.disconnect();
-			// leaving with the stage on a picture: remember which, for Back
-			try { if (workStage?.holding()) sessionStorage.setItem('pt-sw-idx', String(workStage.index())); else sessionStorage.removeItem('pt-sw-idx'); } catch { /* private mode */ }
-			workStage?.destroy();
-			dockOff();
-			intro.style.visibility = '';
-			trigger.kill();
-			ro.disconnect();
-			beam?.destroy();
-			root.classList.remove('sw-hscroll');
-		};
+		offs.push(() => { clearTimeout(warmTimer); clearTimeout(pumpTimer); play.disconnect(); beams.forEach((b) => b?.destroy()); gsap.killTweensOf(heads); });
+		_off = () => offs.forEach((o) => o());
 	}
 
-	document.addEventListener('astro:page-load', initWork);
-	document.addEventListener('astro:before-swap', () => { cleanup?.(); cleanup = null; });
+	onReady(initSelectedWork);
 </script>

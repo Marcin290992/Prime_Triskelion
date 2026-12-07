@@ -1,0 +1,179 @@
+---
+// What I do — a cream panel that wipes in over the black from the top-left corner (scrubbed by the scroll, the same
+// move as the calculator section of the V0 draft), with four big names, each on its own hairline row with a number,
+// a one-line description and a red line that runs along it on hover.
+// DRAFT COPY for the descriptions: to be confirmed.
+const services = [
+	{ name: 'Websites', text: 'Bespoke sites, designed, written and built by hand: fast, accessible, made to turn visitors into enquiries.' },
+	{ name: 'Identity', text: 'Logo, type, colour and the rules that hold a brand together, so it looks the same everywhere and is remembered.' },
+	{ name: 'Motion', text: 'Interaction and animation that give a site its feel: used with purpose, never as decoration.' },
+	{ name: 'Direction', text: 'Strategy and creative direction: what to say, to whom, and how it should look before anything is built.' },
+];
+---
+<!-- ═══════ SERVICES: cream panel, wipes in diagonally ═══════ -->
+<section id="services" aria-labelledby="svc-label">
+	<div class="svc__body">
+		<p class="label svc__label" id="svc-label" data-svc-in><span class="svc__dot" aria-hidden="true"></span>What I do</p>
+		<ul class="svc__list">
+			{services.map((s, i) => (
+				<li class="svc__row" data-svc-in>
+					<span class="svc__rule" aria-hidden="true"></span>
+					<span class="label svc__no">{`0${i + 1}`}</span>
+					<h3 class="svc__name">{s.name}</h3>
+					<p class="svc__text">{s.text}</p>
+				</li>
+			))}
+		</ul>
+		<a href="/services" class="svc__btn" aria-label="View all services" data-svc-in>
+			<span class="svc__btn__line"></span>
+			All services
+		</a>
+	</div>
+</section>
+
+<style>
+	#services {
+		position: relative;
+		z-index: 46;
+		/* The cream and the ink: the site's own cream (242 237 232) and a near-black — the V0 draft's "bone" and "noir". */
+		--svc-paper: rgb(var(--c-cream));
+		--svc-ink: #0a0a0a;
+		background: var(--svc-paper);
+		color: var(--svc-ink);
+		padding: clamp(5rem, 11vw, 11rem) 0 clamp(4.5rem, 9vw, 9rem);
+	}
+	.svc__body {
+		width: min(100%, var(--site-max-width));
+		margin-inline: auto;
+		padding-inline: var(--site-gutter);
+		box-sizing: border-box;
+	}
+	.svc__label { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 clamp(2rem, 5vw, 4rem); color: rgb(10 10 10 / 0.7); }
+	.svc__dot {
+		display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+		background: rgb(var(--c-red));
+	}
+	.svc__list { list-style: none; margin: 0; padding: 0; }
+	.svc__row {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.6rem;
+		padding: clamp(1.3rem, 3vw, 2.4rem) 0 clamp(1.5rem, 3.4vw, 2.8rem);
+	}
+	.svc__rule { position: absolute; inset: 0 0 auto 0; height: 1px; background: rgb(10 10 10 / 0.16); }
+	.svc__rule::after {
+		content: ''; position: absolute; inset: 0; background: rgb(var(--c-red));
+		transform: scaleX(0); transform-origin: left;
+		transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+	}
+	.svc__row:hover .svc__rule::after { transform: scaleX(1); }
+	.svc__row:last-child { border-bottom: 1px solid rgb(10 10 10 / 0.16); }
+	.svc__no { margin: 0; color: rgb(10 10 10 / 0.55); }
+	.svc__name {
+		margin: 0;
+		font-family: var(--f-display);
+		font-weight: 600;
+		font-size: clamp(3rem, 15vw, 6rem);
+		line-height: 0.95;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
+		transition: transform 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+	}
+	.svc__text { margin: 0.4rem 0 0; max-width: 40ch; font-size: 1.02rem; line-height: 1.55; color: rgb(10 10 10 / 0.72); }
+
+	@media (min-width: 900px) {
+		.svc__row {
+			grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 26rem);
+			align-items: center;
+			column-gap: clamp(1.5rem, 3vw, 3rem);
+		}
+		.svc__name { font-size: clamp(3.4rem, min(9vw, 15vh), 9.5rem); }
+		.svc__text { margin: 0; }
+		.svc__row:hover .svc__name { transform: translateX(0.6rem); }
+	}
+
+	.svc__btn {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 1rem;
+		margin-top: clamp(2rem, 5vw, 3.5rem);
+		font-family: var(--f-mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: rgb(10 10 10 / 0.8);
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.svc__btn:hover { color: var(--svc-ink); }
+	.svc__btn__line {
+		display: block; width: 36px; height: 1px;
+		background: rgb(var(--c-red));
+		transition: width 0.35s ease; flex-shrink: 0;
+	}
+	.svc__btn:hover .svc__btn__line { width: 56px; }
+	@media (pointer: coarse) { .svc__btn::before { content: ''; position: absolute; inset: -13px 0; } }
+
+	/* The logo and the corner labels are white: over the cream they turn dark (the class is set by the script while the
+	   panel is under the top of the screen). !important: the hero's intro leaves an inline filter on the logo. */
+	:global(html.on-light #h-title),
+	:global(html.on-light #hud-location) { filter: invert(1) !important; }
+	:global(#h-title),
+	:global(#hud-location) { transition: filter 0.45s ease; }
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { onReady } from '../../utils/onReady';
+	gsap.registerPlugin(ScrollTrigger);
+
+	let _ctx: gsap.Context | null = null;
+	function cleanup() {
+		_ctx?.revert();
+		_ctx = null;
+		document.documentElement.classList.remove('on-light');
+	}
+	document.addEventListener('astro:before-swap', cleanup);
+
+	function initServices() {
+		cleanup();
+		const section = document.getElementById('services');
+		if (!section) return;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		_ctx = gsap.context(() => {
+			// The logo goes dark while the cream is under it (also with reduced motion: it is about legibility).
+			ScrollTrigger.create({
+				trigger: section,
+				start: 'top 60px',
+				end: 'bottom 60px',
+				toggleClass: { targets: document.documentElement, className: 'on-light' },
+			});
+			if (reduce) return;
+
+			// The wipe: the panel is cut open from the top-left corner as it comes up, scrubbed by the scroll.
+			gsap.fromTo(
+				section,
+				{ clipPath: 'polygon(0% 0%, 0% 0%, 0% 0%)' },
+				{
+					clipPath: 'polygon(0% 0%, 200% 0%, 0% 200%)',
+					ease: 'none',
+					scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 20%', scrub: true },
+				},
+			);
+			// Then each piece comes in on its own.
+			section.querySelectorAll<HTMLElement>('[data-svc-in]').forEach((el) => {
+				gsap.fromTo(
+					el,
+					{ y: 28, autoAlpha: 0 },
+					{ y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } },
+				);
+			});
+		}, section);
+	}
+
+	onReady(initServices);
+</script>

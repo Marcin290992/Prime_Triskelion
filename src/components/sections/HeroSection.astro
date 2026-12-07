@@ -10,18 +10,19 @@
 		<!-- CENTER -->
 		<div class="hero-stage">
 			<div class="hero-center">
-				<p class="hero-kicker">INDEPENDENT STUDIO · LONDON</p>
-				<p class="h-hero-claim text-[2.2rem] sm:text-[2.8rem] md:text-[4.25rem] desk:text-[92px] mt-16 sm:mt-10 md:mt-6 desk:mt-6"><span class="h-hero-claim__line">CRAFTED FOR</span><span class="h-hero-claim__line h-hero-claim__line--word"><span class="h-hero-word-wrap"><span class="h-hero-word" id="hero-dynamic-word">ATTENTION</span></span></span></p>
-				<p class="h-hero-sub">One person. One standard. Bespoke websites, brands and motion for those who would rather be unforgettable than acceptable.</p>
+				<p class="hero-kicker">Websites · SEO · Automation · London</p>
+				<h1 class="h-hero-claim"><span class="h-hero-claim__line">Every visitor who</span><span class="h-hero-claim__line">leaves in <span class="accent hero-accent">silence</span></span><span class="h-hero-claim__line">is a client</span><span class="h-hero-claim__line">you never met.</span></h1>
+				<p class="h-hero-sub">I build websites and automation that turn quiet visitors into <span class="hero-rotor" id="hero-rotor"><span class="hero-rotor__ghost accent" aria-hidden="true">enquiries</span><span class="hero-rotor__live accent" aria-live="off"><span class="hero-rotor__word">enquiries</span></span></span><span class="hero-sub__for">For any business that wins clients online.</span></p>
 				<div class="hero-cta-row">
 					<div class="h-hero-cta-wrap mt-6 desk:mt-8" id="hero-main-cta-wrap">
 						<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
 						<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
 						<a href="/contact" class="h-hero-cta h-hero-cta--fixed h-hero-cta--primary" id="hero-main-cta" data-frame-fx>
 							<span class="hud-spin-border"></span>
-							<span class="h-hero-cta__text">Start a project</span>
+							<span class="h-hero-cta__text">Book a call</span>
 						</a>
 					</div>
+					<a href="#offers" class="hero-link link-line" id="hero-offers-link">See ways to work <span aria-hidden="true">↓</span></a>
 				</div>
 				<div class="hero-bottom__stats hero-inline-stats" aria-label="Key performance metrics">
 					<span class="hero-bottom__stat"><strong>0</strong><em>TEMPLATES</em></span>
@@ -44,7 +45,7 @@
 	<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
 	<a href="/contact" class="h-hero-cta hero-nav-cta nav-cta h-hero-cta--fixed h-hero-cta--primary" data-frame-fx>
 		<span class="hud-spin-border"></span>
-		<span class="h-hero-cta__text">Start a project</span>
+		<span class="h-hero-cta__text">Book a call</span>
 	</a>
 </div>
 
@@ -120,12 +121,12 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		align-items: center;
-		text-align: center;
+		align-items: flex-start;
+		text-align: left;
 		position: relative;
 		padding-top: clamp(2rem, 5vh, 4rem);
 		padding-bottom: clamp(1rem, 3vh, 2.25rem);
-		max-width: 720px;
+		max-width: 1240px;
 		width: 100%;
 		z-index: 2;
 	}
@@ -133,46 +134,83 @@
 	/* ── Hero kicker / claim / sub ── */
 	.hero-kicker {
 		display: block;
-		margin: 1.7rem 0 0;
-		font-family: var(--f-body);
-		font-size: 0.68rem;
-		font-weight: 600;
+		margin: 0;
+		font-family: var(--f-mono);
+		font-size: 0.82rem;
+		font-weight: 500;
 		letter-spacing: 0.14em;
-		/* Sits in the brightest part of the light: brighter, with a soft dark
-		   halo so it doesn't dissolve into the rays. */
 		color: rgb(var(--c-cream) / 0.95);
 		text-shadow: 0 0 10px rgb(0 0 0 / 0.65), 0 0 22px rgb(0 0 0 / 0.45);
 		text-transform: uppercase;
-		line-height: 1;
-		text-align: center;
+		line-height: 1.5;
+		text-align: left;
 	}
+	.hero-kicker__no { color: rgb(var(--c-red)); margin-right: 0.35em; }
 
 	.h-hero-claim {
 		position: relative;
 		z-index: 31;
-		margin: 0;
+		margin: clamp(1.4rem, 3.4vh, 2.6rem) 0 0;
 		font-family: var(--f-display);
-		font-weight: 700;
-		line-height: 0.9;
+		font-weight: 600;
+		font-size: min(8.8vw, 3.6rem);
+		line-height: 0.92;
 		letter-spacing: -0.01em;
 		text-transform: uppercase;
 		color: #e4e4e4;
 		text-align: left;
 	}
 	.h-hero-claim__line { display: block; }
-	.h-hero-claim__line:first-child { white-space: nowrap; }
-	.h-hero-claim__line--word { color: #FF3E1E; }
+	.h-hero-claim__line { white-space: nowrap; }
+	/* The accent word: italic serif, lower-case, red (see .accent in global.css). A touch larger — the serif sits small next to Clash. */
+	/* "silence": the one word the light finds. A soft red glow that comes up after the headline has landed and breathes very slowly. */
+	.hero-accent { color: #FF3E1E; font-size: 1.06em; text-shadow: 0 0 0 rgb(255 62 30 / 0); }
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.pt-intro-done) .hero-accent { animation: hero-silence-glow 5s ease-in-out 0.4s infinite alternate; }
+	}
+	@keyframes hero-silence-glow {
+		from { text-shadow: 0 0 10px rgb(255 62 30 / 0.2), 0 0 28px rgb(255 62 30 / 0.12); }
+		to   { text-shadow: 0 0 16px rgb(255 62 30 / 0.55), 0 0 46px rgb(255 62 30 / 0.3); }
+	}
+	@media (min-width: 640px) { .h-hero-claim { font-size: clamp(3.2rem, 7.4vw, 6rem); } }
 
 	.h-hero-sub {
-		margin: 1.25rem 0 0;
-		max-width: 38ch;
+		margin: 1.6rem 0 0;
+		max-width: 46ch;
 		font-family: var(--f-body);
 		font-size: clamp(0.98rem, 1.4vw, 1.4rem);
 		font-weight: 400;
 		line-height: 1.45;
 		color: rgb(var(--c-cream) / 0.88);
-		text-align: center;
+		text-align: left;
 	}
+	/* the rotating word reserves the room of its longest word, so text after it left a gap: the audience has its own line */
+	.hero-sub__for { display: block; margin-top: 0.1em; }
+	.hero-sub__line { display: block; margin-top: 0.35em; color: rgb(var(--c-cream) / 0.66); }
+	.hero-sub__line strong { font-weight: 600; color: rgb(var(--c-cream) / 0.95); }
+	/* The changing word, as in the V0 draft: the whole word in the accent serif (italic, lower-case) and red, a little larger
+	   than the line; each letter rises out of its own mask, the old word's letters leave upwards. The ghost reserves the room
+	   of the longest word so the line does not move. */
+	.hero-rotor { display: inline-grid; vertical-align: bottom; }
+	.hero-rotor__ghost, .hero-rotor__live { grid-area: 1 / 1; font-size: 1.15em; line-height: 1.25; color: rgb(var(--c-red)); white-space: nowrap; }
+	.hero-rotor__ghost { visibility: hidden; }
+	.hero-rotor__word { display: inline-flex; align-items: baseline; }
+	.hero-rotor__mask { display: inline-block; overflow: hidden; padding: 0 0.03em 0.14em; margin: 0 -0.03em -0.14em; }
+	.hero-rotor__ch { display: inline-block; will-change: transform; }
+	.hero-link {
+		font-family: var(--f-mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: rgb(var(--c-cream) / 0.85);
+		text-decoration: none;
+		padding: 0.4rem 0.2rem;
+		margin-left: 1.1rem;
+		margin-top: 1.5rem;
+		border-bottom: 1px solid rgb(var(--c-cream) / 0.3);
+		transition: color 0.3s ease, border-color 0.3s ease;
+	}
+	.hero-link:hover { color: rgb(var(--c-cream)); border-color: rgb(var(--c-red)); }
 
 	/* Desktop polish: a little air around the heavy claim — more room under the
 	   kicker and above the sub, a touch of word-spacing so "I BUILD FOR" doesn't
@@ -195,7 +233,7 @@
 		display: flex;
 		flex-direction: row;
 		align-items: center;
-		justify-content: center;
+		justify-content: flex-start;
 		gap: 0.55rem;
 		flex-wrap: wrap;
 	}
@@ -242,7 +280,7 @@
 	}
 	.hero-inline-stats {
 		margin-top: clamp(2.5rem, 5vh, 4rem);
-		align-self: center;
+		align-self: flex-start;
 	}
 	/* Desktop: cleaner hero — one message, one CTA. The stats ribbon stays on
 	   phones/tablets, and the reveal timeline just animates the hidden node. */
@@ -305,9 +343,14 @@
 		/* 16vh cap: width alone made the claim nearly monitor-sized on
 		   wide-but-short laptops, pushing it up into the top bar and the
 		   stats down onto the MENU button. ≥900px-tall screens unchanged. */
-		.h-hero-claim { font-size: clamp(4.5rem, min(9.2vw, 16vh), 9.5rem) !important; }
-		.h-hero-sub { font-size: clamp(0.98rem, min(1.4vw, 2.6vh), 1.4rem); }
-		.hero-grid { padding-bottom: clamp(7rem, 11vh, 9rem); }
+		.h-hero-claim { font-size: clamp(3rem, min(6.8vw, 10.4vh), 7.4rem) !important; }
+		.h-hero-sub { font-size: clamp(1rem, min(1.35vw, 2.5vh), 1.4rem); max-width: 54ch; margin-top: clamp(0.9rem, 2vh, 1.4rem); }
+		.h-hero-claim { margin-top: clamp(1rem, 2.2vh, 1.6rem) !important; }
+		.hero-center { padding-top: 0; padding-bottom: 0; }
+		#hero-main-cta-wrap { margin-top: clamp(0.9rem, 2vh, 1.4rem); }
+		.hero-link { margin-top: clamp(0.9rem, 2vh, 1.4rem); }
+		/* The top blur band (utils/gradualBlur.js) must never sit on the first line: clear it. */
+		.hero-grid { padding-top: calc(clamp(5.5rem, 6vw, 7rem) + 1rem); padding-bottom: calc(clamp(5.5rem, 6vw, 7rem) + 1rem); }
 	}
 
 	/* Short-viewport laptops (1080p/900p with browser chrome): the vertically
@@ -316,7 +359,7 @@
 	   below the CTA and reserve more bottom clearance so the stats ribbon keeps
 	   a clear gap above the menu button. */
 	@media (min-width: 1025px) and (hover: hover) and (max-height: 1000px), (min-width: 1025px) and (pointer: fine) and (max-height: 1000px) {
-		.hero-grid { padding-bottom: clamp(8.5rem, 13vh, 10.5rem); }
+		.hero-grid { padding-bottom: calc(clamp(5.5rem, 6vw, 7rem) + 1rem); }
 		.hero-center { padding-bottom: clamp(0.5rem, 1.5vh, 1rem); }
 		.hero-inline-stats { margin-top: clamp(1.25rem, 2.5vh, 2rem); }
 	}
@@ -340,8 +383,8 @@
 			width: 100%;
 			min-height: 0;
 			height: 100%;
-			align-items: center;
-			text-align: center;
+			align-items: flex-start;
+			text-align: left;
 			justify-content: space-evenly;
 			padding-top: clamp(1.5rem, 4vh, 3rem);
 			padding-bottom: clamp(1.5rem, 4vh, 3rem);
@@ -351,8 +394,9 @@
 		/* The claim is a block as wide as its widest line (a flex item of the centred column), centred as a whole, and its lines start at
 		   the block's LEFT edge: "CRAFTED FOR" and the red word (ATTENTION, PRESTIGE, CLARITY, IMPACT) begin at the same place, as on
 		   desktop, instead of each being centred under the other (a short word then started from the middle). */
-		.h-hero-claim { font-size: var(--hero-size) !important; line-height: 0.94; word-spacing: 0.08em; margin-top: 0 !important; text-align: left; }
-		.h-hero-sub { max-width: 27ch; margin-top: 0; font-size: 1.1rem; color: rgb(var(--c-cream) / 0.86); overflow-wrap: anywhere; }
+		.h-hero-claim { font-size: min(8.8vw, 3.6rem) !important; line-height: 0.94; margin-top: 0 !important; text-align: left; }
+		.hero-link { margin-left: 0; margin-top: 0.6rem; }
+		.h-hero-sub { max-width: 34ch; margin-top: 0; font-size: 1.1rem; color: rgb(var(--c-cream) / 0.86); overflow-wrap: anywhere; }
 		.hero-cta-row {
 			width: 100%;
 			max-width: 320px;
@@ -396,7 +440,7 @@
 
 	@media (max-width: 640px) {
 		/* "CRAFTED FOR" is one unbroken line: sized by the width so it never runs off the edge. */
-		.h-hero-claim { font-size: min(var(--hero-size), 11vw) !important; }
+		.h-hero-claim { font-size: min(8.8vw, 3.6rem) !important; }
 		.hero-grid { padding-inline: 0.9rem; padding-top: clamp(4.5rem, 12vh, 6.5rem); padding-bottom: clamp(2rem, 5vh, 3.5rem); }
 		.h-hero-sub { font-size: 1.06rem; }
 		.hero-cta-row { max-width: 340px; }
@@ -408,7 +452,7 @@
 
 	@media (max-width: 420px) {
 		.hero-kicker { font-size: 0.6rem; letter-spacing: 0.1em; margin-top: 0; }
-		.h-hero-claim { font-size: min(var(--hero-size), 11vw) !important; margin-top: 0 !important; }
+		.h-hero-claim { font-size: min(8.8vw, 3.6rem) !important; margin-top: 0 !important; }
 		.hero-center { padding-bottom: max(0.25rem, env(safe-area-inset-bottom)); }
 		.hero-cta-row { max-width: 300px; }
 		.hero-inline-stats { margin-top: 0.65rem; }
@@ -424,6 +468,22 @@
 	/* Size only — the "fixed" treatment itself (border beam, no red hover,
 	   no arrow, glare, hidden grad streaks) lives in .h-hero-cta--fixed
 	   (global.css) so it doesn't have to be re-declared per button. */
+	/* The main call to action is the brightest thing on the screen after the headline: filled cream, dark type (the other buttons
+	   stay ghost buttons). */
+	:global(#hero-main-cta) {
+		background: rgb(var(--c-cream));
+		color: #0a0a0a;
+		border-color: rgb(var(--c-cream));
+		font-weight: 600;
+		transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.35s ease, transform 0.15s ease;
+	}
+	/* Hover: the cream fill goes out to the site's black and the white frame light runs round the edge (no red fill: it read as cheap). */
+	:global(#hero-main-cta:hover) {
+		background: rgb(var(--c-bg));
+		border-color: rgb(var(--c-cream) / 0.35);
+		color: rgb(var(--c-cream));
+		box-shadow: 0 8px 24px rgb(var(--c-bg) / 0.25);
+	}
 	@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) {
 		:global(#hero-main-cta) {
 			min-width: clamp(240px, 18vw, 320px);
@@ -692,7 +752,7 @@
 			const hudLoc = isMobileReveal ? null : document.getElementById('hud-location');
 			// Mobile keeps the whole CTA row / hides nothing at the bottom;
 			// desktop reveals the CTA wrap and the bottom bar.
-			const ctaEl  = isMobileReveal ? ctaRow : (ctaWrap ?? cta);
+			const ctaEl  = ctaRow ?? ctaWrap ?? cta;
 			const support = [kicker, sub, ctaEl, inlineStats, isMobileReveal ? null : bottom]
 				.filter((el): el is HTMLElement => !!el);
 
@@ -784,7 +844,7 @@
 
 			// Intro timings: one beam of light over the big logo; the claim follows
 			// as the beam leaves it. The corner logo blurs in last (see below).
-			const IT = { start: 0.4, beam: 3.4, dark: 0.4 };
+			const IT = { start: 0.2, beam: 1.8, dark: 0.3 };   // the logo opening: 2.3 s in all (it was 4.2 s, then 1.2 s felt too much like a flash)
 
 			// ── Opening (first visit, full entrance) ──
 			// A large logo in the middle of the black, brought out of the dark
@@ -1356,9 +1416,13 @@ import { createLightRays } from '../../utils/lightRays';
 		const rays = createLightRays(canvas, {
 			// The hero's timeline tweens window.__ptRays.reveal (the entrance).
 			reveal: () => (window as any).__ptRays?.reveal ?? 1,
+			// The light comes in from the upper right and falls across the headline at a slant (it used to fall straight down from the
+			// middle). Gentler on a phone, where the headline fills the width. Tune: raysOrigin, tilt (degrees off the vertical).
+			raysOrigin: 'top-right-third',
+			tilt: isMobileDevice ? 8 : 20,
 			// Long and soft, like the light it replaced.
 			// Phones/tablets: the reach now matches the original, so a softer strength.
-			intensity: isMobileDevice ? 0.85 : 1.0,
+			intensity: isMobileDevice ? 0.85 : 1.35,
 			rayLength: 5.25,
 			// Wide like the light it replaced, but with the component's own
 			// visible rays (default density and sharpness).
@@ -1457,4 +1521,68 @@ import { createLightRays } from '../../utils/lightRays';
 
 	document.addEventListener('astro:page-load', initRays);
 })();
+</script>
+
+<script>
+	import gsap from 'gsap';
+	// "…turn quiet visitors into [enquiries | bookings | sales | clients]." — the word is swapped on the clock once the entrance has landed.
+	let _rotorTimer: number | null = null;
+	function initHeroRotor() {
+		if (_rotorTimer !== null) { window.clearInterval(_rotorTimer); _rotorTimer = null; }
+		const box = document.getElementById('hero-rotor');
+		const word = box?.querySelector<HTMLElement>('.hero-rotor__word');
+		if (!box || !word) return;
+		const words = ['enquiries', 'bookings', 'sales', 'clients'];
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		// the word as letters, each in its own mask
+		const set = (text: string) => {
+			word.innerHTML = '';
+			word.setAttribute('aria-label', text);
+			const chars: HTMLElement[] = [];
+			for (const c of text) {
+				const m = document.createElement('span'); m.className = 'hero-rotor__mask'; m.setAttribute('aria-hidden', 'true');
+				const ch = document.createElement('span'); ch.className = 'hero-rotor__ch'; ch.textContent = c;
+				m.appendChild(ch); word.appendChild(m); chars.push(ch);
+			}
+			return chars;
+		};
+		let chars = set(words[0]);
+		if (reduce) return;
+		let i = 0;
+		let busy = false;
+		const swap = () => {
+			if (busy || document.hidden) return;
+			busy = true;
+			i = (i + 1) % words.length;
+			gsap.to(chars, {
+				yPercent: -120, duration: 0.4, ease: 'power3.in', stagger: 0.025,
+				onComplete: () => {
+					chars = set(words[i]);
+					gsap.fromTo(chars, { yPercent: 100 }, { yPercent: 0, duration: 0.6, ease: 'expo.out', stagger: 0.025, onComplete: () => { busy = false; } });
+				},
+			});
+		};
+		const start = () => { if (_rotorTimer === null) _rotorTimer = window.setInterval(swap, 2600); };
+		// after the intro (the hero's own timeline marks it with pt-intro-done), or after a moment when it never runs
+		const hero = document.getElementById('hero');
+		const wait = window.setInterval(() => {
+			if (hero?.classList.contains('pt-intro-done')) { window.clearInterval(wait); start(); }
+		}, 300);
+		window.setTimeout(() => { window.clearInterval(wait); start(); }, 9000);
+	}
+	// "See ways to work": the page's own smooth scroll when there is one.
+	function initHeroOffersLink() {
+		const a = document.getElementById('hero-offers-link');
+		if (!a) return;
+		a.addEventListener('click', (e) => {
+			const target = document.getElementById('offers');
+			if (!target) return;
+			e.preventDefault();
+			const lenis = (window as any).__lenis;
+			if (lenis) lenis.scrollTo(target, { duration: 1.4 });
+			else target.scrollIntoView({ behavior: 'smooth' });
+		});
+	}
+	document.addEventListener('astro:page-load', () => { initHeroRotor(); initHeroOffersLink(); });
+	document.addEventListener('astro:before-swap', () => { if (_rotorTimer !== null) { window.clearInterval(_rotorTimer); _rotorTimer = null; } });
 </script>

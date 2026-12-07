@@ -17,7 +17,7 @@
 import { Image } from 'astro:assets';
 
 interface Props {
-	steps: { title: string; desc: string; img: ImageMetadata }[];
+	steps: { title: string; desc: string; gets?: string[]; img: ImageMetadata }[];
 	center?: 'number' | 'image';
 }
 const { steps, center = 'image' } = Astro.props;
@@ -50,6 +50,7 @@ const { steps, center = 'image' } = Astro.props;
 						<span class="pw-card__rule"></span>
 						<h3 class="pw-card__title">{st.title}</h3>
 						<p class="pw-card__desc">{st.desc}</p>
+						{st.gets && <ul class="pw-card__gets">{st.gets.map((g) => <li>{g}</li>)}</ul>}
 					</article>
 				))}
 			</div>
@@ -58,7 +59,7 @@ const { steps, center = 'image' } = Astro.props;
 		<!-- Comes up once the last step has settled: the way on, in the same line-and-label style as See more. -->
 		<a class="pw__cta" href="/contact">
 			<span class="pw__cta-line"></span>
-			Start a project
+			Book a call
 		</a>
 
 	</div>
@@ -72,7 +73,7 @@ const { steps, center = 'image' } = Astro.props;
 			display: block;
 			position: relative;
 			/* Fallback; the script sets the exact height from the pair timing. */
-			height: 480vh;
+			height: 310vh;
 		}
 		.pw__stage {
 			position: sticky;
@@ -208,6 +209,9 @@ const { steps, center = 'image' } = Astro.props;
 			color: rgb(var(--c-cream) / 0.72);
 		}
 
+		.pw-card__gets { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; margin: 0.8rem 0 0; padding: 0; }
+		.pw-card__gets li { font-family: var(--f-mono); font-size: clamp(0.55rem, 0.62vw, 0.68rem); letter-spacing: 0.1em; text-transform: uppercase; padding: 0.25rem 0.5rem; border: 1px solid rgb(var(--c-cream) / 0.22); color: rgb(var(--c-cream) / 0.8); }
+
 		.pw__cta {
 			position: absolute;
 			z-index: 6;
@@ -253,8 +257,8 @@ const { steps, center = 'image' } = Astro.props;
 
 	// Scroll lengths, in screen heights (vh), while the section stays pinned.
 	const LEAD_VH = 0; // step 01 is already beside the picture when the section arrives
-	const TAIL_VH = 25; // a calm moment after the last tile leaves
-	const CARDS_VH = 320;
+	const TAIL_VH = 10; // a calm moment after the last tile leaves
+	const CARDS_VH = 200;
 	// One tile at a time, alternating sides: each travels for 0.5 of the run,
 	// and the next starts 0.30 later — so mostly one is on screen, and only briefly two.
 	const STEP_GAP = 0.30;

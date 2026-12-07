@@ -390,8 +390,10 @@ void main() {
   vec3 color;
   float alpha;
   if (uInk > 0.5) {
-    vec3 ink = encode(fromLch(vec3(clamp(lch.x * 0.8, 0.36, 0.6), lch.y * 1.12 + 0.02, lch.z)));
-    vec3 tint = encode(fromLch(vec3(clamp(lch.x * 0.92 + 0.06, 0.55, 0.78), lch.y * 1.05 + 0.01, lch.z)));
+    // a (near) black colour keeps its depth (a black light on a red button); any other colour is held to the mid range as before
+    bool blackLight = lch.x < 0.1;
+    vec3 ink = encode(fromLch(vec3(clamp(lch.x * 0.8, blackLight ? 0.02 : 0.36, 0.6), blackLight ? 0.0 : lch.y * 1.12 + 0.02, lch.z)));
+    vec3 tint = encode(fromLch(vec3(clamp(lch.x * 0.92 + 0.06, blackLight ? 0.06 : 0.55, 0.78), blackLight ? 0.0 : lch.y * 1.05 + 0.01, lch.z)));
     float aLine = clamp(line * ((0.55 + 0.35 * lineAmp + 0.35 * swell) * drawn + 0.9 * pulseLine) * min(uIntensity, 1.5), 0.0, 1.0);
     float soft = (glowLight + haloLight * 0.6) * uIntensity * lift;
     float aGlow = clamp(pow(soft, 1.3) * 0.6, 0.0, 0.7);

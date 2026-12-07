@@ -1,0 +1,758 @@
+---
+import { Image } from 'astro:assets';
+import deeer2 from '../../img/deeer2.webp';
+import imgUnfall from '../../img/services/websites.jpg';
+import imgMousa from '../../img/process/development.jpg';
+
+// Selected work as full-screen frames: one pinned screen on every device, the
+// scroll melts one project into the next along a band of light (WebGL, see
+// utils/beamSlides.ts). The old horizontal carousel / phone strip is kept in
+// components/backup/SelectedWorkSection.before-beam.astro.
+//
+// Pictures are stored locally (the site's CSP blocks remote images). Swap each
+// for the project's own shot (wide, ~2400px). `fx` is where its subject sits
+// across the picture (0 left .. 1 right): on a portrait screen the picture is
+// cropped to a narrow window, and this keeps the subject (the deer) in it.
+const projects = [
+	{ title: 'Winds of Sinai', desc: 'Luxury travel brand identity & digital presence', img: deeer2, fx: 0.15, href: '/projects/winds-of-sinai/' },
+	{ title: 'UnfallFix24', desc: 'Accident reporting & claims management platform', img: imgUnfall, fx: 0.5, href: '/work/unfallfix24' },
+	{ title: 'Mousa Export', desc: 'International export logistics platform', img: imgMousa, fx: 0.5, href: '/work/mousa-export' },
+];
+
+// Scroll length: see LEAD / PER in the script (one screen per step, the snap lands each picture exactly). The
+// value here is only the no-JS default.
+const HOLD = 0.4;
+
+// The project text and the Explore button under each picture. They were the cause of the stutter on
+// Chrome (Android): see BUGS.md. Now a light version (one layer, opacity and a short rise only, no
+// filter, no backdrop blur). Set to false to leave them out.
+const SHOW_TEXT = true;
+const SCREENS = projects.length + HOLD;
+---
+<section id="selected-work">
+
+	<!-- #sw-scroll-section keeps its id: HeroSection's menu button waits for it. -->
+	<div class="swb" id="sw-scroll-section" data-n={projects.length} data-hold={HOLD} style={`--screens:${SCREENS + 1}`}>
+		<div class="swb__stage">
+
+			<!-- The picture fills the screen; the edge blur bands stay on over it
+			     (lighter while this view is pinned, see global.css). -->
+			<div class="swb__frame">
+				<canvas class="swb__canvas" aria-hidden="true"></canvas>
+
+				<!-- The same pictures, as ordinary images: they are the textures of the
+				     canvas, and the cross-fade for browsers without WebGL. -->
+				{projects.map((p) => (
+					<Image class="swb__img" src={p.img} alt="" widths={[1200, 1800, 2400]} sizes="100vw" loading="eager" decoding="async" data-fx={p.fx} />
+				))}
+
+			</div>
+
+			<div class="swb__intro">
+				<h2 class="swb__title">Selected<br><em>work.</em></h2>
+			</div>
+
+			<!-- The picture itself opens the project too, with a mouse only (CSS below):
+			     on a touch screen it is the scrolling surface, and a tap to stop it
+			     must not open anything. Real links, so they prefetch and middle-click. -->
+			{projects.map((p) => (
+				<a class="swb__hit" href={p.href} tabindex="-1" aria-hidden="true"></a>
+			))}
+
+			<!-- Top line: the section's name on the left, which project on the right (the
+			     layout of the test file). Arrives with the first picture. -->
+			<div class="swb__top">
+				<span>Selected work</span>
+				<span class="swb__count" aria-hidden="true">01 / {String(projects.length).padStart(2, '0')}</span>
+			</div>
+
+			{SHOW_TEXT && (
+			<div class="swb__bottom">
+				<div class="swb__info">
+					{projects.map((p) => (
+						<div class="swb__slide">
+							<a href={p.href} class="swb__name"><h3>{p.title}</h3></a>
+							<p>{p.desc}</p>
+							<div class="h-hero-cta-wrap swb__cta">
+								<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+								<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+								<a href={p.href} class="h-hero-cta h-hero-cta--fixed">
+									<span class="hud-spin-border"></span>
+									<span class="h-hero-cta__text">Explore</span>
+								</a>
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+			)}
+		</div>
+	</div>
+
+	<div class="swb-panel swb-cover">
+		<h2>Discover my complete collection of digital experiences, brands, and platforms.</h2>
+		<div class="h-hero-cta-wrap swb-cover__cta">
+			<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+			<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+			<a href="/projects" class="h-hero-cta h-hero-cta--fixed" data-frame-fx>
+				<span class="hud-spin-border"></span>
+				<span class="h-hero-cta__text">Explore more projects</span>
+			</a>
+		</div>
+	</div>
+
+</section>
+
+<style>
+	#selected-work {
+		position: relative;
+		z-index: 44;
+		color: rgb(var(--c-cream));
+		/* (no background of its own: pulled up a screen, it would paint over the
+		   manifesto's last screen; the stage and the closing panel have theirs) */
+	}
+
+	/* The pinned view is sticky (not a script pin): the height is the scroll
+	   length, in the locked screen height so a phone's moving address bar
+	   cannot stretch it. */
+	.swb {
+		position: relative;
+		/* Pulled up 20 of a screen under the end of Services (it was 55: the title then came in while See more was still
+		   at half strength, with too little scroll between the two). By the time this view pins, the last option has
+		   blurred out and there is a short stretch of dark before the title. Pulled up under the end of Services, so the pinned view takes over just as the options blur out:
+		   the title comes out of blur where they were, with no long black stretch between (Services is above
+		   it, so it stays readable until it blurs out). */
+		margin-top: calc(var(--app-stable-vh, 1svh) * -35); /* was -20: less dark between the last option and the title */
+		height: calc(var(--app-stable-vh, 1svh) * 100 * var(--screens));
+	}
+	.swb__stage {
+		position: sticky;
+		top: 0;
+		height: calc(var(--app-stable-vh, 1svh) * 100);
+		overflow: hidden;
+		background: #000;
+	}
+	/* --band is the edge blur bands' height (utils/gradualBlur.js): the copy
+	   stands clear of it, so the bands never blur the text. */
+	.swb__stage { --band: clamp(5.5rem, 6vw, 7rem); }
+	.swb__frame {
+		position: absolute;
+		inset: 0;
+		/* its own stacking context: the vignette inside it can never paint over the text */
+		isolation: isolate;
+		overflow: hidden;
+		background: #000;
+	}
+	.swb__canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	/* Vignette: the pictures sit in the dark, their edges and corners fall away to
+	   black, so each one comes up out of the dark and centres on the middle (and the
+	   text at the bottom has a darker ground). Over the canvas and the fallback images,
+	   under the title and the text. */
+	.swb__frame::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		z-index: 1;
+		background:
+			radial-gradient(ellipse 75% 70% at 50% 46%, transparent 38%, rgb(0 0 0 / 0.55) 72%, rgb(0 0 0 / 0.9) 100%),
+			linear-gradient(180deg, rgb(0 0 0 / 0.55) 0%, transparent 24%, transparent 58%, rgb(0 0 0 / 0.78) 100%);
+	}
+	/* The picture ends in the page's black, not in an edge: the last stretch of the frame fades to the
+	   background colour, so there is no visible border of the picture above the closing panel. */
+	.swb__frame::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -1px;
+		height: clamp(9rem, 32vh, 22rem);
+		pointer-events: none;
+		z-index: 1;
+		background: linear-gradient(180deg, rgb(var(--c-bg) / 0) 0%, rgb(var(--c-bg) / 0.55) 45%, rgb(var(--c-bg)) 100%);
+	}
+	/* Without WebGL the images themselves cross-fade (the script sets opacity). */
+	.swb__img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 70%;
+		visibility: hidden;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.swb--fallback .swb__img { visibility: visible; }
+	.swb--fallback .swb__canvas { display: none; }
+
+	/* Type and spacing are the original section's (title, card title, line,
+	   text link, closing panels) — only the layout around them is new. */
+
+	/* The opener: the title and its link alone in the dark, before the first picture. */
+	.swb__intro {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		text-align: center;
+		pointer-events: none;
+		will-change: opacity, filter;
+	}
+	/* The title comes in and goes out as ONE motion, driven by the scroll (opacity, blur and a small rise on the whole
+	   opener, see render()). It used to blur in twice: the opener's own blur, and a second one from a class toggle on
+	   the title and the link inside. */
+	.swb__title {
+		margin: 0;
+		font-family: var(--f-display);
+		font-weight: 600;
+		font-size: clamp(3.5rem, 8vw, 8.5rem);
+		line-height: 0.9;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+		color: rgb(var(--c-cream));
+	}
+	.swb__title em { font-style: normal; color: rgb(var(--c-red)); }
+
+	/* Every letter carries its own shadow (no box, no cloud): a tight dark edge
+	   plus wider layers, so each line reads on bright and busy pictures alike. */
+	.swb__slide {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: min(30rem, 100%);
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		/* Two layers (it was seven, up to 90px wide): painted over a canvas that changes every
+		   frame, wide shadows are what Chrome on Android could not keep up with. The picture's
+		   own dark vignette at the bottom does the rest. */
+		--ink-shadow:
+			0 1px 2px rgb(0 0 0 / 0.9),
+			0 0 16px rgb(0 0 0 / 0.75);
+		/* The site's blur-in (as the title and the other headings: opacity .8s, blur 1s, rise .8s on the
+		   same soft ease), as CSS transitions: Chrome runs opacity, transform and filter on the
+		   compositor, so the entrance does not repaint text over the live canvas on every frame (what
+		   stuttered on Android with the scripted blur, BUGS.md). It goes out quicker, like the title. */
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(14px);
+		filter: blur(5.5px);
+		transition: opacity 0.45s ease, filter 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s;
+	}
+	@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+		.swb__slide { filter: none; transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s; }
+		.swb__slide.in { transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s; }
+	}
+	.swb__slide.in {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+		filter: none;
+		transition: opacity 0.8s ease, filter 1s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+	}
+	/* The picture as a link: one per project, only the one on screen answers,
+	   and only to a mouse. */
+	.swb__hit {
+		position: absolute;
+		inset: 0;
+		display: block;
+		pointer-events: none;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.swb__hit.is-active { pointer-events: auto; cursor: pointer; }
+	}
+	.swb__name { display: block; text-decoration: none; }
+	.swb__slide h3 {
+		text-shadow: var(--ink-shadow);
+		margin: 0 0 0.5rem;
+		font-family: var(--f-display);
+		font-weight: 600;
+		font-size: clamp(1.4rem, 2.2vw, 2.2rem);
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+		color: rgb(var(--c-cream));
+	}
+	.swb__slide p {
+		text-shadow: var(--ink-shadow);
+		margin: 0 0 1.4rem;
+		max-width: 340px;
+		font-family: var(--f-body);
+		font-size: 1rem;
+		font-weight: 500;
+		line-height: 1.6;
+		color: rgb(var(--c-cream) / 0.9);
+	}
+	/* Explore is the site's own button (.h-hero-cta, as START A PROJECT), small,
+	   under the text on the left. Only its size and backdrop are set here: dark
+	   glass with a blur, the way the top-bar button does it (.nav-cta in
+	   global.css), so it reads over any picture. A small element: the blur is
+	   cheap. */
+	.swb__cta { width: auto !important; max-width: none !important; margin: 0; }
+	.swb__cta .h-hero-cta {
+		/* dark, nearly solid ground instead of a backdrop blur: a blur over the live canvas
+		   is what stuttered on Chrome (Android) */
+		--cta-bg: rgb(0 0 0 / 0.72);
+		min-height: 46px;
+		min-width: 11rem;
+		padding: 0.7rem 1.8rem;
+	}
+
+	/* Previous / next, bottom right, level with the text block. Dark glass like the
+	   Explore button, so they read over any picture. Hidden over the title screen
+	   (the script sets the opacity). */
+	.swb__top {
+		font-family: var(--f-body);
+		font-size: 0.7rem;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: rgb(var(--c-cream) / 0.6);
+		text-shadow: 0 0 12px rgb(0 0 0 / 0.8);
+	}
+	.swb__count { font-variant-numeric: tabular-nums; }
+
+	/* The layout of the test file: a line across the bottom, the text on the left,
+	   the controls on the right, and the section's name with the count on top. Both
+	   arrive with the first picture (the script sets their opacity); the blur band at
+	   each edge is cleared by --band. */
+	.swb__top {
+		position: absolute;
+		top: calc(var(--band) + 0.75rem);
+		left: calc(var(--site-gutter, 2rem) + 1rem);
+		display: flex;
+		gap: 1.5rem;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	.swb__bottom {
+		position: absolute;
+		left: calc(var(--site-gutter, 2rem) + 1rem);
+		right: calc(var(--site-gutter, 2rem) + 1rem);
+		bottom: calc(var(--band) + 2rem);
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: end;
+		gap: 2rem;
+		padding-top: 1.5rem;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	/* The slides stack and cross-fade here, so the box keeps the tallest one's room. */
+	.swb__info { position: relative; min-height: 11.5rem; }
+
+	/* After the pinned view: the two closing screens, in the page's own
+	   background, centred, as before. */
+	.swb-panel {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		text-align: center;
+		padding-left: 12vw;
+		padding-right: 12vw;
+		background: rgb(var(--c-bg));
+		color: rgb(var(--c-cream));
+	}
+	.swb-panel h2 {
+		margin: 0;
+		font-family: var(--f-display);
+		font-weight: 600;
+		text-transform: uppercase;
+	}
+	/* (The old carousel's last slide, the A.I. / DESIGN / DEVELOPMENT / BRANDING
+	   line, is gone: the Services section already says it.) */
+	.swb-cover { gap: 2.5rem; padding-top: clamp(6rem, 16vh, 11rem); padding-bottom: clamp(5rem, 14vh, 10rem); }
+	.swb-cover h2 { font-size: clamp(2rem, 3.8vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; }
+	.swb-cover__cta { width: auto !important; margin: 0; }
+	/* Phones and tablets: far less black around the closing panel. After the last picture the page had a stretch of empty black
+	   (the panel's top padding on top of the black the picture fades into) before the first word came up, and the same
+	   again below the button: it looked as if the page had stopped loading. */
+	@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+		.swb-cover { padding-top: clamp(1.25rem, 3.5vh, 2.5rem); padding-bottom: clamp(2rem, 5vh, 3.5rem); }
+	}
+
+	@media (min-width: 1025px) and (max-width: 1600px) {
+		.swb__title { font-size: clamp(3rem, 6vw, 8rem); }
+	}
+	/* Phones and tablets: the original's smaller steps. */
+	@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+		.swb__intro { padding: 0 6vw; }
+		.swb__title { font-size: clamp(3rem, 15vw, 6rem); }
+		/* the text on top, the controls in a row under it (buttons right, bar left) */
+		.swb__top { left: var(--site-gutter, 2rem); }
+		/* The stage is as tall as --app-stable-vh was when it was measured once. If that moment was with the browser's
+		   bars hidden (back navigation, a restored scroll, a reload while scrolled), the stage is taller than the area
+		   that is visible once the bars are out, and the text and Explore sit under the bottom bar. 100svh is the
+		   shortest the viewport ever gets, so the block is lifted by whatever the stage has over it (0 when they agree),
+		   and always clears the home indicator. */
+		.swb__bottom { left: var(--site-gutter, 2rem); right: var(--site-gutter, 2rem); bottom: calc(var(--band) + 1.25rem + max(0px, var(--app-stable-vh, 1svh) * 100 - 100svh) + env(safe-area-inset-bottom, 0px)); grid-template-columns: 1fr; gap: 1.1rem; padding-top: 1.1rem; }
+		.swb__info { min-height: 12.5rem; }
+		.swb__slide { width: 100%; }
+		/* (the shadow is on the letters themselves, see --ink-shadow) */
+		.swb__slide h3 { font-size: clamp(1.25rem, 5.4vw, 1.9rem); }
+		.swb__slide p { font-size: 0.95rem; line-height: 1.55; max-width: none; margin-bottom: 1.2rem; }
+		.swb-panel { padding-left: 8vw; padding-right: 8vw; }
+		.swb-cover { gap: 1.75rem; }
+		.swb-cover h2 { font-size: clamp(1.5rem, 6.8vw, 3rem); }
+	}
+	/* Tablets: a card title one step under the page titles (as in the original). */
+	@media (min-width: 700px) and (max-width: 1024px), (min-width: 700px) and (hover: none) and (pointer: coarse) {
+		.swb__slide h3 { font-size: calc(var(--hero-size) * 0.55); }
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { createBeamSlides, type BeamSlides } from '../../utils/beamSlides';
+	import { createWorkStage, type WorkStage } from '../../utils/workStage';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+	const smooth = (v: number) => { v = clamp(v); return v * v * (3 - 2 * v); };
+	const inOutSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+	const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	let cleanup: (() => void) | null = null;
+
+	// The section is a tall page with a pinned (sticky) stage. One number, `pos` (0 .. n), is the light's position: 0 is the
+	// title, k is picture k. On desktop the scroll position drives it, with a dock that glides on to the nearest picture
+	// when the scroll rests. On touch the stage (utils/workStage.ts) drives it, one picture per gesture.
+	function initWork() {
+		cleanup?.();
+		cleanup = null;
+
+		const wrap = document.getElementById('sw-scroll-section');
+		const stage = wrap?.querySelector<HTMLElement>('.swb__stage');
+		const canvas = wrap?.querySelector<HTMLCanvasElement>('.swb__canvas');
+		const frame = wrap?.querySelector<HTMLElement>('.swb__frame');
+		if (!wrap || !stage || !canvas || !frame) return;
+
+		const n = Number(wrap.dataset.n) || 1;
+		const hold = Number(wrap.dataset.hold) || 0;
+		const images = Array.from(wrap.querySelectorAll<HTMLImageElement>('.swb__img'));
+		const slides = Array.from(wrap.querySelectorAll<HTMLElement>('.swb__slide'));
+		const hits = Array.from(wrap.querySelectorAll<HTMLElement>('.swb__hit'));
+		const intro = wrap.querySelector<HTMLElement>('.swb__intro')!;
+		const chrome = Array.from(wrap.querySelectorAll<HTMLElement>('.swb__top, .swb__bottom'));   // arrive with the first picture
+		const count = wrap.querySelector<HTMLElement>('.swb__count')!;
+		const root = document.documentElement;
+
+		const narrow = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
+		const touchStage = window.matchMedia('(hover: none) and (pointer: coarse)').matches && !reduced();
+
+		// ── the pictures: WebGL light, or a plain cross-fade ──
+		const fallback = () => stage.classList.add('swb--fallback');
+		const beam: BeamSlides | null = reduced() ? null : createBeamSlides(canvas, images, fallback, [0, 1], { living: true });
+		if (!beam) fallback();
+
+		// ── geometry, in screens of scroll ──
+		// The title stands for LEAD, then a short dark (DARK, in steps, its own stretch of scroll in front of the first
+		// picture so the light has to be pushed as far for the first picture as for the next), then PER for each picture.
+		// With the touch stage the title needs hardly any scroll of its own: the stage holds it until the next gesture.
+		const LEAD = touchStage ? 0.14 : narrow ? 0.5 : 0.55;   // desktop: the title stands a while (was 0.12, a notch or two of the wheel and it was gone)
+		// desktop: 0.42 of a screen per picture (was 0.32): a notch of the wheel moves the light less, so the way it goes can be seen
+		const PER = narrow ? 0.36 : 0.42;
+		const DARK = 0.06;
+		const TITLE_OUT = 0.4;   // the title is gone after this much of the light's travel; the first light starts while it blurs away
+		const length = LEAD + PER * (n + hold + DARK);
+		wrap.style.setProperty('--screens', String(length + 1));
+
+		let pos = 0;    // the light: 0 .. n
+		let uPos = 0;   // the travel since the title's rest, in steps (includes the dark)
+
+		// ── the opener (the title) ──
+		// It comes in as the options above go out: when "All services", the last thing of the options, has left at the top.
+		// On touch the scroll only decides WHEN: the blur-in then runs on the clock (a thumb resting on the way would
+		// leave it half blurred), 0.95 s in and 0.45 s out when the page goes back up. Desktop does the same now: a fast wheel
+		// used to scrub the title past before it could be read.
+		let titleLevel = 0, titleTarget = 0, titleFrom = 0, titleT0 = 0, titleMs = 1, titleRaf = 0;
+		// The page is going back up (the stage let go): the title must be gone by the time the options above come in, not when
+		// their button has come all the way down (that left it over the entering options). Cleared when the stage takes the page
+		// again, or when the scroll itself would have taken the title out.
+		let titleForcedOff = false;
+		const titleStep = (now: number) => {
+			const t = clamp((now - titleT0) / titleMs);
+			titleLevel = titleFrom + (titleTarget - titleFrom) * (titleTarget ? 1 - (1 - t) ** 3 : t * (2 - t));
+			updateTitle();
+			titleRaf = t < 1 ? requestAnimationFrame(titleStep) : 0;
+		};
+		const updateTitle = () => {
+			const vh = window.innerHeight, y = window.scrollY;
+			const pinStart = wrap.getBoundingClientRect().top + y;
+			const btn = document.querySelector<HTMLElement>('#services .svc__btn');
+			let tin: number;
+			if (btn) {
+				const r = btn.getBoundingClientRect();
+				tin = smooth((0.20 - (r.top + r.height / 2) / vh) / 0.25);
+			} else tin = smooth((y - pinStart + 0.4 * vh) / (0.5 * vh));
+			{
+				let want = tin > 0.12 ? 1 : tin < 0.02 ? 0 : titleTarget;   // in above 0.12, out below 0.02
+				if (titleForcedOff) { if (tin < 0.02) titleForcedOff = false; else want = 0; }
+				if (want !== titleTarget) {
+					titleTarget = want; titleFrom = titleLevel; titleT0 = performance.now(); titleMs = want ? (touchStage ? 950 : 1100) : titleForcedOff ? 200 : 450;
+					if (!titleRaf) titleRaf = requestAnimationFrame(titleStep);
+				}
+				tin = titleLevel;
+			}
+			const t = Math.min(tin, 1 - smooth(uPos / TITLE_OUT));
+			intro.style.opacity = t.toFixed(3);
+			intro.style.filter = t >= 0.999 ? '' : `blur(${((1 - t) * 5.5).toFixed(1)}px)`;
+			// before the pin the stage is still rising: the title is held on the spot against it, so it only comes out of the dark
+			const held = y < pinStart ? y - pinStart : 0;
+			const rise = tin >= 0.999 ? 0 : (1 - tin) * 14;
+			intro.style.transform = held || rise ? `translateY(${(held + rise).toFixed(1)}px)` : '';
+			intro.style.pointerEvents = t > 0.7 ? 'auto' : 'none';
+		};
+
+		// ── render: everything follows `pos` ──
+		// The project's name comes in by itself (CSS transitions on .in) the moment the beam starts towards it, and the one it
+		// leaves goes out: at rest it is the picture on screen, on the move the next one in the direction of travel.
+		const TEXT_REST = 0.05;   // within this of a whole number a picture stands still
+		let lastPos = 0, forward = true, activeText = -1, lastShown = 0;
+		const render = () => {
+			beam?.setPos(pos);
+			updateTitle();
+			if (pos !== lastPos) { forward = pos > lastPos; lastPos = pos; }
+			const nearest = Math.round(pos);
+			const dest = Math.abs(pos - nearest) < TEXT_REST ? nearest : forward ? Math.ceil(pos) : Math.floor(pos);
+			const text = dest >= 1 && dest <= n ? dest - 1 : -1;
+			if (text !== activeText) {
+				activeText = text;
+				slides.forEach((el, i) => {
+					el.classList.toggle('in', i === text);
+					el.style.pointerEvents = i === text ? 'auto' : 'none';
+				});
+			}
+			hits.forEach((h, i) => h.classList.toggle('is-active', i === text));
+			const chromeIn = smooth((pos - 0.35) / 0.3);
+			chrome.forEach((el) => {
+				el.style.opacity = chromeIn.toFixed(3);
+				el.style.visibility = chromeIn < 0.02 ? 'hidden' : 'visible';
+			});
+			const shown = clamp(Math.round(pos), 1, n);
+			if (shown !== lastShown) {
+				lastShown = shown;
+				count.textContent = `${String(shown).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+			}
+			if (stage.classList.contains('swb--fallback')) {
+				images.forEach((im, k) => { im.style.opacity = (1 - smooth((Math.abs(pos - (k + 1)) - 0.1) / 0.5)).toFixed(3); });
+			}
+		};
+		// the scroll gives the travel `u` (the dark comes first); the touch stage gives the light's position directly
+		const apply = (u: number) => place(u - DARK, u);
+		const place = (light: number, travel = light) => { uPos = Math.max(0, travel); pos = clamp(light, 0, n); render(); };
+
+		// ── the scroll drives the light (desktop; on touch only outside the stage's hands) ──
+		// Narrow windows with a mouse: the light has a top speed (about one picture in 0.8 s), so a hard fling cannot skip
+		// pictures; the scroll may run ahead and the light catches up. A slow drag is followed exactly.
+		const limited = narrow && !touchStage && !reduced();
+		const SPEED = 1.2;   // steps a second
+		let curU = 0, targetU = 0, limitRaf = 0, limitT = 0;
+		const limitTick = (now: number) => {
+			limitRaf = 0;
+			const dt = Math.min(0.1, (now - limitT) / 1000);
+			limitT = now;
+			const d = targetU - curU, m = SPEED * dt;
+			curU = Math.abs(d) <= m ? targetU : curU + Math.sign(d) * m;
+			apply(curU);
+			if (curU !== targetU) limitRaf = requestAnimationFrame(limitTick);
+		};
+		let workStage: WorkStage | null = null;
+		const setFrom = (progress: number, instant = false) => {
+			if (workStage?.holding()) return;   // the touch stage owns the light
+			const u = Math.max(0, (progress * length - LEAD) / PER);
+			if (!limited || instant) { targetU = curU = u; apply(u); return; }
+			targetU = u;
+			if (!limitRaf && curU !== targetU) { limitT = performance.now(); limitRaf = requestAnimationFrame(limitTick); }
+		};
+
+		// the edge blur bands stay on over the pictures; while the view is pinned they run light (global.css html.sw-hscroll)
+		const sync = (st: ScrollTrigger) => root.classList.toggle('sw-hscroll', st.isActive);
+		const trigger = ScrollTrigger.create({
+			trigger: wrap, start: 'top top', end: 'bottom bottom', invalidateOnRefresh: true,
+			onUpdate: (s) => { setFrom(s.progress); sync(s); },
+			onRefresh: (s) => { setFrom(s.progress, true); sync(s); },
+			onToggle: sync,
+		});
+		const unit = () => (trigger.end - trigger.start) / length;   // one screen of scroll
+		const stop = (k: number) => trigger.start + (k === 0 ? LEAD : LEAD + PER * (k + DARK)) * unit();   // where picture k rests (0 = the title)
+
+		// the title is hidden while the stage is still far below, and follows the scroll until the pin
+		const titleTick = () => {
+			const y = window.scrollY, vh = window.innerHeight;
+			intro.style.visibility = y < trigger.start - 0.45 * vh ? 'hidden' : '';
+			if (y < trigger.start + vh) updateTitle();   // before the pin, the trigger's onUpdate is not running
+		};
+		let titleTickRaf = 0;
+		const onTitleScroll = () => { if (!titleTickRaf) titleTickRaf = requestAnimationFrame(() => { titleTickRaf = 0; titleTick(); }); };
+		window.addEventListener('scroll', onTitleScroll, { passive: true });
+		ScrollTrigger.addEventListener('refresh', titleTick);
+		titleTick();
+		render();
+
+		// ── Lenis: the site's is created a frame after astro:page-load, so it is picked up when it appears ──
+		let lenis: any = null;
+		// where a key / button sends the page; the dock or the touch stage replace it once Lenis is there
+		let go: (k: number, seconds?: number) => void = (k) => window.scrollTo({ top: stop(k), behavior: reduced() ? 'auto' : 'smooth' });
+		let dockOff = () => {};
+
+		// The dock (desktop): the light follows the page's own scroll, and when the scroll has rested the page glides on to a
+		// picture: the next one once the scroll got DEPART of the way there in its direction, else back to the one it left.
+		// One gesture moves at most one picture. Before the first picture and after the last the page scrolls freely.
+		const setupDock = () => {
+			const IDLE = narrow ? 240 : 260;      // ms of quiet before it decides (momentum has to die away first)
+			const DEPART = narrow ? 0.35 : 0.4;   // desktop: was 0.28, two light notches of the wheel were enough to send the light on
+			let snapping = false, timer = 0, fail = 0;
+			let anchor = -1;
+			// The dock may only answer the visitor's own scrolling. A scroll nobody asked for (an anchor, the scroll put back after
+			// going Back, a layout shift when pictures load, the page restoring) used to look like a gesture, and a quarter of a
+			// second later the page glided off to a picture of its own accord.
+			let lastInput = -1e9;
+			const touched = () => { lastInput = performance.now(); };
+			const INPUT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar']);
+			const onKeyInput = (e: KeyboardEvent) => { if (INPUT_KEYS.has(e.key)) touched(); };
+			const INPUT_FOR = 2000;   // ms the page may still be coasting after the last input
+			window.addEventListener('wheel', touched, { passive: true });
+			window.addEventListener('touchstart', touched, { passive: true });
+			window.addEventListener('touchmove', touched, { passive: true });
+			window.addEventListener('pointerdown', touched, { passive: true });   // the scrollbar
+			window.addEventListener('keydown', onKeyInput);
+			//                      // the picture the page stood on when this gesture began
+			const nearest = (y: number) => {
+				let b = 0;
+				for (let k = 1; k <= n; k++) if (Math.abs(stop(k) - y) < Math.abs(stop(b) - y)) b = k;
+				return b;
+			};
+			const move = (k: number, seconds = 1.6) => {
+				snapping = true;
+				clearTimeout(fail);
+				fail = window.setTimeout(() => { snapping = false; }, 4000);   // never stay stuck
+				lenis.scrollTo(stop(k), {
+					duration: seconds, easing: inOutSine, force: true,
+					onComplete: () => { clearTimeout(fail); snapping = false; },
+				});
+			};
+			go = move;
+			const decide = () => {
+				timer = 0;
+				if (snapping || reduced() || root.classList.contains('pt-restoring')) return;
+				if (lenis.isStopped) { anchor = -1; return; }   // the menu has the page: this gesture is over
+				if (lenis.isTouching) { timer = window.setTimeout(decide, 80); return; }
+				const y = lenis.scroll;
+				if (y < trigger.start - 0.05 * unit() || y > stop(n) + 0.45 * unit()) return;   // free scroll outside (and the end of Services is not pulled in)
+				let lo = 0;
+				for (let i = 1; i < n; i++) if (y >= stop(i)) lo = i;   // the step the page is in (steps are not all the same length)
+				const f = clamp((y - stop(lo)) / (stop(lo + 1) - stop(lo)), 0, 1);
+				const forwards = lenis.direction >= 0;
+				let k = f < 0.002 ? lo : f > 0.998 ? lo + 1 : forwards ? (f >= DEPART ? lo + 1 : lo) : (f <= 1 - DEPART ? lo : lo + 1);
+				if (anchor >= 0) k = clamp(k, Math.max(anchor - 1, 0), Math.min(anchor + 1, n));
+				anchor = -1;
+				const dist = Math.abs(stop(k) - y);
+				if (dist < 1) return;
+				move(k, (narrow ? 1.7 : 1.5) + Math.min(0.8, dist / window.innerHeight));   // a long, soft glide
+			};
+			const onScroll = () => {
+				if (snapping) return;
+				if (performance.now() - lastInput > INPUT_FOR) { anchor = -1; window.clearTimeout(timer); return; }   // not the visitor's doing
+				if (anchor < 0) anchor = nearest(lenis.scroll);
+				// narrow: the finger's momentum is cut at one picture on from where the gesture began, not left to run through
+				if (narrow && !lenis.isStopped) {
+					const y = lenis.scroll;
+					const hi = anchor + 1 <= n ? stop(anchor + 1) : Infinity;
+					const lo = anchor - 1 >= 0 ? stop(anchor - 1) : -Infinity;
+					const edge = y > hi + 1 ? hi : y < lo - 1 ? lo : null;
+					if (edge !== null) lenis.scrollTo(edge, { immediate: true, force: true });
+				}
+				window.clearTimeout(timer);
+				timer = window.setTimeout(decide, IDLE);
+			};
+			lenis.on('scroll', onScroll);
+			dockOff = () => {
+				lenis.off('scroll', onScroll);
+				window.removeEventListener('wheel', touched);
+				window.removeEventListener('touchstart', touched);
+				window.removeEventListener('touchmove', touched);
+				window.removeEventListener('pointerdown', touched);
+				window.removeEventListener('keydown', onKeyInput);
+				window.clearTimeout(timer);
+				window.clearTimeout(fail);
+			};
+		};
+
+		let waitRaf = 0, tries = 0;
+	let restoreWatch: MutationObserver | null = null;
+		const attach = () => {
+			lenis = (window as any).__lenis;
+			if (!lenis) { if (++tries < 180) waitRaf = requestAnimationFrame(attach); return; }   // ~3 s, then the plain scroll
+			if (touchStage) {
+				cancelAnimationFrame(limitRaf); limitRaf = 0;
+				workStage = createWorkStage({ n, lenis, trigger, stop, unit, onLeave: (dir) => { if (dir < 0) { titleForcedOff = true; updateTitle(); } }, onEngage: () => { titleForcedOff = false; }, smoothExit: !window.matchMedia('(pointer: coarse)').matches, setPos: (p) => place(p), syncFromScroll: () => setFrom(trigger.progress, true) });
+				go = (k) => workStage?.goTo(k);
+				// Back from a project: the page restores its scroll after the stage exists (class pt-restoring); when that is over,
+				// the stage takes the picture the visitor was on (it used to be left showing the title)
+				restoreWatch = new MutationObserver(() => {
+						if (root.classList.contains('pt-restoring')) return;
+						let saved: number | undefined;
+						try { const v = sessionStorage.getItem('pt-sw-idx'); if (v !== null) saved = Number(v); sessionStorage.removeItem('pt-sw-idx'); } catch { /* private mode */ }
+						workStage?.catchHere(saved);
+					});
+				restoreWatch.observe(root, { attributes: true, attributeFilter: ['class'] });
+			} else setupDock();
+		};
+		if (!reduced()) attach();
+
+		// the arrow keys, while the view is pinned
+		const onKey = (e: KeyboardEvent) => {
+			// the stage holds the page: down / up / space / page keys are steps too (the page itself is not scrolling)
+			if (workStage && workStage.holding() && !e.altKey && !e.ctrlKey && !e.metaKey && !document.body.classList.contains('oxygen-menu-open')) {
+				const t = e.target as HTMLElement | null;
+				if (!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) {
+					if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); workStage.step(1); return; }
+					if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); workStage.step(-1); return; }
+				}
+			}
+			if (!trigger.isActive || pos < 0.5) return;
+			const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+			const k = Math.round(pos) + dir;
+			if (dir && k >= 1 && k <= n) go(k);
+		};
+		window.addEventListener('keydown', onKey);
+
+		const ro = new ResizeObserver(() => beam?.resize());
+		ro.observe(frame);
+
+		cleanup = () => {
+			window.removeEventListener('keydown', onKey);
+			window.removeEventListener('scroll', onTitleScroll);
+			ScrollTrigger.removeEventListener('refresh', titleTick);
+			cancelAnimationFrame(waitRaf); cancelAnimationFrame(limitRaf); cancelAnimationFrame(titleTickRaf); cancelAnimationFrame(titleRaf);
+			restoreWatch?.disconnect();
+			// leaving with the stage on a picture: remember which, for Back
+			try { if (workStage?.holding()) sessionStorage.setItem('pt-sw-idx', String(workStage.index())); else sessionStorage.removeItem('pt-sw-idx'); } catch { /* private mode */ }
+			workStage?.destroy();
+			dockOff();
+			intro.style.visibility = '';
+			trigger.kill();
+			ro.disconnect();
+			beam?.destroy();
+			root.classList.remove('sw-hscroll');
+		};
+	}
+
+	document.addEventListener('astro:page-load', initWork);
+	document.addEventListener('astro:before-swap', () => { cleanup?.(); cleanup = null; });
+</script>

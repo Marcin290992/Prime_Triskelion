@@ -57,6 +57,8 @@
   /* Typography */
   --f-display: 'Clash Display', sans-serif;
   --f-body:    'DM Sans', sans-serif;
+  --f-serif:   'Clash Display', sans-serif;  /* two fonts only: Clash Display + DM Sans; the old serif/mono names are aliases */
+  --f-mono:    'DM Sans', sans-serif;
 
   /* Layout */
   --app-stable-vh: 1vh;
@@ -645,3 +647,31 @@ html.sw-hscroll .gradual-blur__layer {
 #hud-menu-btn .specular-button__fx { transition: opacity 0.3s ease; }
 #hud-menu-btn.frame-fx-on .specular-button__fx { opacity: 0; }
 #hud-menu-btn .hud-ico { position: relative; z-index: 1; }
+
+
+/* ── Type system shared with the V0 draft ── */
+/* Small mono label: "00 — THE PROBLEM NO ONE REPORTS", prices, times, counters. */
+.label {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@media (min-width: 768px) { .label { font-size: 12px; } }
+/* The one word in a headline set lower-case in Clash Display, usually red. */
+.accent {
+  font-family: var(--f-display);
+  font-style: normal;
+  font-weight: 600;
+  text-transform: lowercase;
+  letter-spacing: 0;
+  display: inline-block;
+  padding-right: 0.04em;
+}
+
+/* Two fonts only: DM Sans for everything by default, Clash Display for headings. Without this, anything that set no
+   font-family fell back to the system font (Tailwind's ui-sans-serif). Classes with their own font-family still win. */
+html, body, button, input, textarea, select { font-family: var(--f-body); }
+h1, h2, h3, h4 { font-family: var(--f-display); }
+h1 em, h2 em, h3 em { font-style: normal; }

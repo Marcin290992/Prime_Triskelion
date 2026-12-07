@@ -2,13 +2,14 @@
 <section id="contact-cta">
 	<canvas id="cta-flame-canvas" aria-hidden="true"></canvas>
 	<div class="cta-inner">
-		<h2 class="cta-title" id="cta-title">Let's build<br>something<br><span class="cta-red">sharp.</span></h2>
+		<h2 class="cta-title" id="cta-title">Not sure<br>which one?<br><span class="cta-red">Let's talk.</span></h2>
+		<p class="cta-lead">Tell me about your business and what is not working. I read and reply to every message myself.</p>
 		<div class="h-hero-cta-wrap cta-btn-wrap">
 			<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
 			<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
 			<a href="/contact" class="h-hero-cta cta-btn h-hero-cta--fixed h-hero-cta--primary" data-frame-fx>
 				<span class="hud-spin-border"></span>
-				<span class="h-hero-cta__text">Start a project</span>
+				<span class="h-hero-cta__text">Book a call</span>
 			</a>
 		</div>
 	</div>
@@ -113,6 +114,16 @@
 			margin: 0 0 clamp(1.75rem, 3vw, 3rem);
 		}
 	}
+	/* The solo-studio line between the headline and the button (comes in with them). */
+	#contact-cta .cta-title { margin-bottom: clamp(1.2rem, 2.4vw, 2rem); }
+	.cta-lead {
+		margin: 0 0 clamp(1.8rem, 3.4vw, 3rem); max-width: 36ch; text-align: left;
+		font-family: var(--f-body); font-size: clamp(0.95rem, 1.3vw, 1.15rem); line-height: 1.5; color: rgb(var(--c-cream) / 0.78);
+		opacity: 0; filter: blur(8px); transition: opacity 0.8s ease 0.25s, filter 1s ease 0.25s;
+	}
+	.cta-title.visible ~ .cta-lead { opacity: 1; filter: blur(0); }
+	#contact-cta:not(.cta-io) .cta-lead { opacity: 1; filter: none; }
+	@media (min-width: 1025px) and (hover: hover) { #contact-cta:not(.cta-io) .cta-lead { opacity: 0; filter: blur(8px); } .cta-title.visible ~ .cta-lead { opacity: 1; filter: blur(0); } }
 </style>
 
 <script>

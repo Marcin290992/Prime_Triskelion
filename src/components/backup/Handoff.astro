@@ -1,0 +1,72 @@
+---
+// The connective line at the end of a section that hands the story over to the next one: a short sentence and a red cue that runs
+// down a hairline. It stands between two sections on the page's own black. (Idea from the V0 draft, ver2.)
+interface Props { href: string; text: string }
+const { href, text } = Astro.props;
+---
+<div class="ho" data-handoff>
+	<a class="ho__link" href={href} data-ho-in>
+		<span class="ho__text">{text}</span>
+		<span class="ho__cue" aria-hidden="true"><span></span></span>
+	</a>
+</div>
+
+<style>
+	.ho {
+		position: relative;
+		z-index: 47;
+		background: #000;
+		display: flex;
+		justify-content: center;
+		padding: clamp(2.5rem, 7vw, 6rem) var(--site-gutter) clamp(3rem, 8vw, 7rem);
+	}
+	.ho__link {
+		display: flex; flex-direction: column; align-items: center; gap: 1.1rem;
+		text-align: center; text-decoration: none; color: rgb(var(--c-cream));
+	}
+	.ho__text {
+		max-width: 28ch;
+		font-family: var(--f-display); font-weight: 600; text-transform: uppercase; letter-spacing: -0.005em;
+		font-size: clamp(1.15rem, 2.2vw, 1.9rem); line-height: 1.05; text-wrap: balance;
+		transition: color 0.4s ease;
+	}
+	.ho__link:hover .ho__text { color: rgb(var(--c-red)); }
+	.ho__cue { position: relative; display: block; width: 1px; height: 44px; background: rgb(var(--c-cream) / 0.18); overflow: hidden; }
+	.ho__cue span { position: absolute; inset: 0; background: rgb(var(--c-red)); transform: translateY(-100%); animation: ho-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+	@keyframes ho-cue { 0% { transform: translateY(-100%); } 55% { transform: translateY(0); } 100% { transform: translateY(100%); } }
+	@media (prefers-reduced-motion: reduce) { .ho__cue span { animation: none; transform: none; opacity: 0.6; } }
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { onReady } from '../utils/onReady';
+	gsap.registerPlugin(ScrollTrigger);
+
+	let _ctx: gsap.Context | null = null;
+	document.addEventListener('astro:before-swap', () => { _ctx?.revert(); _ctx = null; });
+
+	function initHandoffs() {
+		_ctx?.revert();
+		const links = Array.from(document.querySelectorAll<HTMLElement>('[data-ho-in]'));
+		if (!links.length) return;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		_ctx = gsap.context(() => {
+			links.forEach((a) => {
+				a.addEventListener('click', (e) => {
+					const id = a.getAttribute('href') || '';
+					const target = id.startsWith('#') ? document.querySelector(id) : null;
+					if (!target) return;
+					e.preventDefault();
+					const lenis = (window as any).__lenis;
+					if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+					else target.scrollIntoView({ behavior: 'smooth' });
+				});
+				if (reduce) return;
+				gsap.fromTo(a, { y: 24, autoAlpha: 0, filter: 'blur(6px)' },
+					{ y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.9, ease: 'power3.out', clearProps: 'filter', scrollTrigger: { trigger: a, start: 'top 90%', once: true } });
+			});
+		});
+	}
+	onReady(initHandoffs);
+</script>

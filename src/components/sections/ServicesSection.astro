@@ -6,18 +6,24 @@
 // pulled up into the manifesto's dark last screen, so the first name is already rising as the statement is gone.
 //
 // The list of the 12 Studio reference (12-studio/app/src/components/sections.jsx) gave the idea (big names, a list
-// of options). No hover effect: the names are plain links (an earlier version had hover pictures, then a white
+// of options). Four crafts, as in the V0 build (SEO and Automation live on /services). No hover effect: the names are plain links (an earlier version had hover pictures, then a white
 // roll; both were dropped, see git history).
-const services = ['Websites', 'Identity', 'Motion', 'Direction'];
+const services = [
+	{ name: 'Websites', line: 'Written, designed and built to bring enquiries.' },
+	{ name: 'Identity', line: 'A look that tells people you are worth the call.' },
+	{ name: 'Motion', line: 'Movement that guides the eye, never distracts it.' },
+	{ name: 'Direction', line: 'Clear thinking on what to say, and to whom.' },
+];
 ---
 <!-- ═══════ SERVICES: the options, a ghost train up the screen ═══════ -->
 <section id="services">
 	<div class="svc__body">
 		<ul class="svc__list">
-			{services.map((name, i) => (
+			{services.map((s, i) => (
 				<li class="svc__row">
 					<div class="svc__link">
-						{name}
+						{s.name}
+						<span class="label svc__line">{s.line}</span>
 					</div>
 				</li>
 			))}
@@ -68,16 +74,18 @@ const services = ['Websites', 'Identity', 'Motion', 'Direction'];
 		max-width: 100%;
 		pointer-events: none;
 		text-align: center;
-		padding: clamp(0.9rem, 3.6vw, 1.6rem) 0;
+		padding: clamp(1.25rem, 2.4vw, 2rem) 0;
 		font-family: var(--f-display);
 		font-weight: 700;
-		font-size: clamp(3rem, 13.5vw, 8rem);
+		font-size: clamp(3.25rem, 13vw, 12rem);
 		line-height: 1.04;
 		letter-spacing: 0.005em;
 		text-transform: uppercase;
 		color: rgb(var(--c-cream));
 		text-decoration: none;
 	}
+
+	.svc__line { display: block; margin-top: 0.2rem; text-align: center; font-size: clamp(0.72rem, 1.9vw, 0.95rem); letter-spacing: 0.12em; color: rgb(var(--c-cream) / 0.85); text-transform: uppercase; font-weight: 400; }
 
 	.svc__btn {
 		position: relative;
@@ -110,29 +118,24 @@ const services = ['Websites', 'Identity', 'Motion', 'Direction'];
 		.svc__btn::before { content: ''; position: absolute; inset: -13px 0; }
 	}
 
-	@media (min-width: 700px) and (max-width: 1024px) {
-		.svc__link { font-size: clamp(5rem, 15vw, 11rem); }
-	}
-
-	@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) {
-		.svc__body { position: relative; }
-		.svc__link {
-			/* BIG, sized by the width AND the height: the four names fill about one screen */
-			padding: clamp(0.5rem, 1.6vh, 1.4rem) 0;
-			font-size: clamp(3.4rem, min(11vw, 17vh), 15rem);
-		}
-	}
 	/* The ghost train: every name's opacity, blur and lift are set by the script from where it is on the screen. No
 	   transitions while it is, or they would lag behind the scroll. */
-	#services [data-scrub] { transition: none !important; will-change: opacity, filter, transform; }
+	#services .svc__row, #services .svc__btn { will-change: opacity, transform; }
 </style>
 
 <script>
 	import { onReady } from '../../utils/onReady';
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	gsap.registerPlugin(ScrollTrigger);
 
 	// Everything this section starts, undone on leaving the page.
 	let _svcOff: (() => void) | null = null;
 	document.addEventListener('astro:before-swap', () => { _svcOff?.(); _svcOff = null; });
+
+	// TEMPORARY TEST: true = the ghost train (fade / lift of the names on scroll) is off and the names just stand there.
+	// Set to false to bring the animation back.
+	const NO_ANIMATION = false;
 
 	function initServices() {
 		_svcOff?.();
@@ -142,41 +145,26 @@ const services = ['Websites', 'Identity', 'Motion', 'Direction'];
 		const offs: Array<() => void> = [];
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		// ── The ghost train ─────────────────────────────────────────────────────────────────────────
-		// By the centre of each name (and of See more) on the screen, as a share of its height:
-		//   below 95%: gone; 95% -> 70%: out of blur, rising;  70% -> 35%: sharp;  35% -> 10%: into blur;  above 10%: gone.
-		// Both ends are the same kind of ramp, so the way back is the exact reverse, name by name. Always set (never
-		// cleared), so a name low on the screen is invisible from the first frame the script runs.
-		const touchBlur = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
-		const scrubEls = Array.from(section.querySelectorAll<HTMLElement>('.svc__row, .svc__btn'));
-		const IN_FROM = 0.95, IN_TO = 0.70, OUT_FROM = 0.35, OUT_TO = 0.10;
-		const place = () => {
-			const vh = window.innerHeight;
-			scrubEls.forEach((el) => {
-				const r = el.getBoundingClientRect();
-				const c = (r.top + r.height / 2) / vh;
-				const pin = Math.min(1, Math.max(0, (IN_FROM - c) / (IN_FROM - IN_TO)));
-				const pout = Math.min(1, Math.max(0, (c - OUT_TO) / (OUT_FROM - OUT_TO)));
-				const p = Math.min(pin, pout);
-				el.dataset.scrub = '1';
-				el.style.opacity = p.toFixed(3);
-				el.style.filter = p > 0.995 ? 'none' : `blur(${((1 - p) * 5.5).toFixed(1)}px)`;
-				const lift = (1 - pin) * 12 - (1 - pout) * 8; // rising in from below, lifting out at the top
-				el.style.transform = Math.abs(lift) < 0.05 ? 'none' : `translateY(${lift.toFixed(1)}px)`;
-				el.style.pointerEvents = p < 0.3 ? 'none' : '';
+		// ── Each name arrives and leaves on its own (taken from the V0 build) ────────────────────────
+		// Not scrubbed frame by frame: a name is a short, time-based tween that starts when its row crosses 68% of the screen and
+		// goes back to dim when it leaves past 32%. One blur per name, only while it is moving. Much lighter than setting
+		// opacity / blur / lift on every scroll event, and it is the same on the way back.
+		if (!reduce && !NO_ANIMATION) {
+			const touchBlur = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
+			const blur = touchBlur ? 3 : 8;
+			const dim = { opacity: 0, filter: `blur(${blur}px)` };
+			const items = Array.from(section.querySelectorAll<HTMLElement>('.svc__row, .svc__btn'));
+			const triggers: ScrollTrigger[] = [];
+			items.forEach((item) => {
+				gsap.set(item, { ...dim, y: 48 });
+				const show = () => gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } });
+				const leave = (dir: 1 | -1) => gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true });
+				triggers.push(ScrollTrigger.create({
+					trigger: item, start: 'top 68%', end: 'bottom 32%',
+					onEnter: show, onEnterBack: show, onLeave: () => leave(1), onLeaveBack: () => leave(-1),
+				}));
 			});
-		};
-		if (!reduce) {
-			let ticking = false;
-			const onScrollTrain = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; place(); }); };
-			window.addEventListener('scroll', onScrollTrain, { passive: true });
-			window.addEventListener('resize', onScrollTrain, { passive: true });
-			place();
-			offs.push(() => {
-				window.removeEventListener('scroll', onScrollTrain);
-				window.removeEventListener('resize', onScrollTrain);
-				scrubEls.forEach((el) => { delete el.dataset.scrub; ['opacity', 'filter', 'transform', 'pointer-events'].forEach((k) => el.style.removeProperty(k)); });
-			});
+			offs.push(() => { triggers.forEach((t) => t.kill()); gsap.killTweensOf(items); gsap.set(items, { clearProps: 'opacity,filter,transform,y' }); });
 		}
 
 		const rows = Array.from(section.querySelectorAll<HTMLElement>('.svc__row'));

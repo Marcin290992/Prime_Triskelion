@@ -1,0 +1,263 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../img/testimonial-placeholder.png';
+// The first quote is in the markup (so the section is not empty without JS); the script swaps in the rest.
+// PLACEHOLDER quotes, names and results (stand-ins, not real clients): swap for real ones, and the picture for the client's own.
+const first = { quote: 'Within a month the website stopped being something we apologised for. It became the reason people book direct.', name: 'Amelia Hart', role: 'Managing Director', company: 'Nocturne Hotels', tag: '+212% bookings' };
+---
+<!-- ═══════ TESTIMONIALS: one quote at a time, changed by hand ═══════ -->
+<section id="testimonials" aria-roledescription="carousel" aria-label="Client testimonials">
+	<div class="tst__inner">
+		<p class="label tst__label"><span class="tst__dot" aria-hidden="true"></span>Voices</p>
+		<h2 class="tst__title">In their own <span class="accent">words</span></h2>
+
+		<div class="tst__grid">
+			<div class="tst__main">
+				<figure class="tst__figure" aria-live="polite">
+					<blockquote class="tst__quote"><p class="tst__text" id="tstText">{`“${first.quote}”`}</p></blockquote>
+					<figcaption class="tst__author" id="tstAuthor">
+						<span class="tst__name" id="tstName">{first.name}</span>
+						<span class="label tst__role" id="tstRole">{first.role}, {first.company}</span>
+						<span class="label tst__tag" id="tstTag">{first.tag}</span>
+					</figcaption>
+				</figure>
+
+				<div class="tst__foot">
+					<div class="tst__nav">
+						<div class="h-hero-cta-wrap">
+							<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+							<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+							<button type="button" class="h-hero-cta nav-cta h-hero-cta--fixed h-hero-cta--primary tst__btn" id="tstPrev" aria-label="Previous testimonial">
+								<span class="hud-spin-border"></span>
+								<span class="h-hero-cta__text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
+							</button>
+						</div>
+						<div class="h-hero-cta-wrap">
+							<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+							<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+							<button type="button" class="h-hero-cta nav-cta h-hero-cta--fixed h-hero-cta--primary tst__btn" id="tstNext" aria-label="Next testimonial">
+								<span class="hud-spin-border"></span>
+								<span class="h-hero-cta__text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+							</button>
+						</div>
+					</div>
+					<span class="label tst__count" id="tstCounter" aria-hidden="true">01 / 03</span>
+					<span class="label tst__note">Names are illustrative placeholders.</span>
+				</div>
+			</div>
+
+			<aside class="tst__side">
+				<div class="tst__frame">
+					<div class="tst__pic" id="tstPic">
+						<Image src={portrait} alt="Portrait of a client" widths={[600, 900]} sizes="(min-width: 900px) 33vw, 90vw" loading="lazy" decoding="async" />
+					</div>
+					<span class="tst__crop tst__crop--tl" aria-hidden="true"></span>
+					<span class="tst__crop tst__crop--tr" aria-hidden="true"></span>
+					<span class="tst__crop tst__crop--bl" aria-hidden="true"></span>
+					<span class="tst__crop tst__crop--br" aria-hidden="true"></span>
+				</div>
+				<p class="label tst__cap" id="tstCap">{first.name} — {first.company}</p>
+			</aside>
+		</div>
+	</div>
+</section>
+
+<style>
+	#testimonials { position: relative; z-index: 44; color: rgb(var(--c-cream)); background: rgb(var(--c-bg)); }
+	.tst__inner {
+		width: min(100%, var(--site-max-width));
+		margin: 0 auto;
+		padding: var(--section-space-top) var(--site-gutter) var(--section-space-bottom);
+		box-sizing: border-box;
+	}
+	.tst__label { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: rgb(var(--c-cream) / 0.7); }
+	.tst__dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c-red)); box-shadow: 0 0 12px rgb(var(--c-red) / 0.7); }
+	.tst__title {
+		margin: 1.3rem 0 0;
+		font-family: var(--f-display);
+		font-weight: 600;
+		font-size: clamp(2.6rem, 6vw, 6.5rem);
+		line-height: 0.9;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
+	}
+	.tst__title .accent { color: rgb(var(--c-red)); font-size: 1.05em; }
+
+	.tst__grid { display: grid; grid-template-columns: 1fr; gap: clamp(2.5rem, 6vw, 5rem); margin-top: clamp(2.5rem, 6vw, 5rem); }
+	@media (min-width: 900px) { .tst__grid { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: stretch; } }
+	.tst__main { display: flex; flex-direction: column; min-width: 0; }
+
+	.tst__figure { margin: 0; }
+	.tst__quote { margin: 0; }
+	/* The quote is set in the accent serif (italic), as in the V0 draft. Room for the longest one so the author line does not jump. */
+	.tst__text {
+		margin: 0;
+		font-family: var(--f-serif);
+		font-style: italic;
+		font-weight: 400;
+		font-size: clamp(1.9rem, 4vw, 4rem);
+		line-height: 1.1;
+		color: rgb(var(--c-cream));
+		text-wrap: pretty;
+		min-height: 5.6em;
+		max-width: 24ch;
+	}
+	@media (min-width: 1024px) and (max-height: 950px) { .tst__text { font-size: clamp(1.8rem, min(3.4vw, 5.4vh), 3.4rem); } }
+	.tst__text :global(.tw) { display: inline-block; white-space: pre; will-change: transform, opacity; }
+
+	.tst__author { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.5rem; margin-top: 2.2rem; }
+	.tst__name { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.05rem, 1.5vw, 1.3rem); text-transform: uppercase; letter-spacing: 0.02em; }
+	.tst__role { color: rgb(var(--c-cream) / 0.65); }
+	.tst__tag { padding: 0.3rem 0.6rem; color: rgb(var(--c-red)); border: 1px solid rgb(var(--c-red)); }
+
+	.tst__foot { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.5rem; margin-top: auto; padding-top: 1.5rem; border-top: 1px solid rgb(var(--c-cream) / 0.14); }
+	@media (max-width: 899px) { .tst__foot { margin-top: 2.5rem; } }
+	/* Prev/next: the button of START A PROJECT (h-hero-cta, the --fixed / nav-cta / --primary variant), square, with an arrow in place of the label. */
+	.tst__nav { display: flex; gap: 0.5rem; flex: none; }
+	.tst__nav .h-hero-cta-wrap { width: 48px; max-width: none; flex: none; }
+	.tst__btn { width: 48px; height: 48px; min-height: 48px; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+	.tst__btn .h-hero-cta__text { display: flex; align-items: center; justify-content: center; line-height: 0; }
+	.tst__btn svg { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+	@media (hover: hover) {
+		#tstPrev:hover svg { transform: translateX(-3px); }
+		#tstNext:hover svg { transform: translateX(3px); }
+	}
+	.tst__btn:focus:not(:focus-visible) { outline: none; }
+	.tst__count { font-variant-numeric: tabular-nums; color: rgb(var(--c-cream)); }
+	.tst__note { margin-left: auto; color: rgb(var(--c-cream) / 0.45); }
+	@media (max-width: 599px) { .tst__note { margin-left: 0; width: 100%; } }
+
+	.tst__side { min-width: 0; display: flex; flex-direction: column; }
+	.tst__frame { position: relative; }
+	.tst__pic { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #161514; }
+	.tst__pic :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.2) contrast(1.05); }
+	.tst__cap { margin: 1rem 0 0; color: rgb(var(--c-cream) / 0.6); }
+	/* Crop marks at the four corners of the picture (a small plus). */
+	.tst__crop { position: absolute; width: 14px; height: 14px; color: rgb(var(--c-cream) / 0.55); pointer-events: none; z-index: 2; }
+	.tst__crop::before, .tst__crop::after { content: ''; position: absolute; background: currentColor; }
+	.tst__crop::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+	.tst__crop::after { top: 50%; left: 0; right: 0; height: 1px; }
+	.tst__crop--tl { left: -7px; top: -7px; } .tst__crop--tr { right: -7px; top: -7px; }
+	.tst__crop--bl { left: -7px; bottom: -7px; } .tst__crop--br { right: -7px; bottom: -7px; }
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { onReady } from '../../utils/onReady';
+	gsap.registerPlugin(ScrollTrigger);
+
+	// PLACEHOLDER quotes, names and results (written as stand-ins, not real clients): swap for real ones before launch.
+	const data = [
+		{ quote: 'Within a month the website stopped being something we apologised for. It became the reason people book direct.', name: 'Amelia Hart', role: 'Managing Director', company: 'Nocturne Hotels', tag: '+212% bookings' },
+		{ quote: 'We used to get enquiries from people who were not a fit. Now the site does the qualifying for us, and the diary is full.', name: 'Dr Priya Nandakumar', role: 'Founder', company: 'Vela Clinic', tag: '1,240 leads' },
+		{ quote: 'Our work was always good. Now the website finally says so: clearly, quickly, and in our own voice.', name: 'Tom Halden', role: 'Partner', company: 'Halden & Rowe', tag: '4× enquiries' },
+	];
+
+	let _off: (() => void) | null = null;
+	function initTestimonials() {
+		_off?.();
+		_off = null;
+		const section = document.getElementById('testimonials');
+		const $ = <T extends HTMLElement>(id: string) => section?.querySelector<T>(`#${id}`) ?? null;
+		const textEl = $('tstText'), nameEl = $('tstName'), roleEl = $('tstRole'), tagEl = $('tstTag'), capEl = $('tstCap');
+		const counter = $('tstCounter'), pic = $('tstPic'), author = $('tstAuthor');
+		const prevBtn = $<HTMLButtonElement>('tstPrev'), nextBtn = $<HTMLButtonElement>('tstNext');
+		if (!section || !textEl || !nameEl || !roleEl || !tagEl || !capEl || !counter || !pic || !author) return;
+
+		const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const noBlur = calm || window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
+		const hidden = noBlur ? { opacity: 0, y: calm ? 0 : 24 } : { opacity: 0, y: 14, filter: 'blur(10px)' };
+		const shown = noBlur ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: 'blur(0px)' };
+
+		const words = (text: string) => {
+			textEl.textContent = '';
+			return text.split(' ').map((w, i, all) => {
+				const s = document.createElement('span');
+				s.className = 'tw';
+				s.textContent = i < all.length - 1 ? `${w} ` : w;
+				textEl.appendChild(s);
+				return s;
+			});
+		};
+
+		const count = data.length;
+		const total = String(count).padStart(2, '0');
+		let current = 0;
+		let busy = false;
+		let swap: gsap.core.Timeline | null = null;
+
+		const fill = (i: number) => {
+			const d = data[i];
+			nameEl.textContent = d.name;
+			roleEl.textContent = `${d.role}, ${d.company}`;
+			tagEl.textContent = d.tag;
+			capEl.textContent = `${d.name} — ${d.company}`;
+			counter.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
+		};
+		const reveal = (i: number) => {
+			fill(i);
+			const incoming = words(`“${data[i].quote}”`);
+			gsap.set(incoming, hidden);
+			gsap.to(incoming, { ...shown, duration: calm ? 0.3 : 0.8, ease: 'power2.out', stagger: calm ? 0 : 0.035, onComplete: () => { busy = false; } });
+			gsap.to(author, { opacity: 1, duration: 0.5, delay: 0.3 });
+			// the picture is cut open again from the right, as the V0 draft's slides are
+			if (!calm) gsap.fromTo(pic, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'expo.out', clearProps: 'clipPath' });
+		};
+		const show = (i: number) => {
+			busy = true;
+			current = i;
+			const outgoing = Array.from(textEl.querySelectorAll<HTMLElement>('.tw'));
+			swap?.kill();
+			swap = gsap.timeline();
+			swap.to(outgoing, { opacity: 0, y: -12, duration: 0.3, ease: 'power2.in', stagger: 0.012 })
+				.to(author, { opacity: 0, duration: 0.25 }, 0)
+				.add(() => reveal(i));
+		};
+
+		// the first quote comes in when the section does; no timer: the visitor turns the page
+		fill(0);
+		gsap.set(words(`“${data[0].quote}”`), hidden);
+		gsap.set(author, { opacity: 0 });
+		const io = new IntersectionObserver(([e]) => {
+			if (!e.isIntersecting) return;
+			io.disconnect();
+			reveal(0);
+		}, { threshold: 0.3 });
+		io.observe(section);
+
+		const step = (dir: number) => { if (busy) return; show((current + dir + count) % count); };
+		// a pointer click leaves the arrow's focus at once (a focused button would keep its pressed look); the keyboard keeps it
+		const release = (e: Event) => { if ((e as MouseEvent).detail > 0) (e.currentTarget as HTMLElement | null)?.blur(); };
+		const onPrev = (e: Event) => { release(e); step(-1); };
+		const onNext = (e: Event) => { release(e); step(1); };
+		prevBtn?.addEventListener('click', onPrev);
+		nextBtn?.addEventListener('click', onNext);
+
+		// a finger: a clearly sideways swipe across the section (left = next, right = previous)
+		let sx = 0, sy = 0, tracking = false;
+		const onTouchStart = (e: TouchEvent) => { if (e.touches.length !== 1) { tracking = false; return; } tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
+		const onTouchEnd = (e: TouchEvent) => {
+			if (!tracking) return;
+			tracking = false;
+			const t = e.changedTouches[0];
+			const dx = t.clientX - sx, dy = t.clientY - sy;
+			if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+			step(dx < 0 ? 1 : -1);
+		};
+		section.addEventListener('touchstart', onTouchStart, { passive: true });
+		section.addEventListener('touchend', onTouchEnd, { passive: true });
+
+		_off = () => {
+			prevBtn?.removeEventListener('click', onPrev);
+			nextBtn?.removeEventListener('click', onNext);
+			section.removeEventListener('touchstart', onTouchStart);
+			section.removeEventListener('touchend', onTouchEnd);
+			io.disconnect();
+			swap?.kill();
+		};
+	}
+
+	document.addEventListener('astro:before-swap', () => { _off?.(); _off = null; });
+	onReady(initTestimonials);
+</script>

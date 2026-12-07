@@ -1,0 +1,244 @@
+---
+// "What silence costs": a small calculator on a cream panel that wipes in over the black (scrubbed by the scroll).
+// The visitor types their own numbers; the figure is an ILLUSTRATION built from them and from ONE assumption they choose
+// themselves (how many more visitors enquire), never a promise. Nothing here is a claim about any real client.
+---
+<!-- ═══════ CALCULATOR: what the silence costs ═══════ -->
+<section id="calculator" aria-labelledby="cal-title">
+	<div class="cal__inner">
+		<p class="label cal__label" data-cal-in><span class="cal__dot" aria-hidden="true"></span>What the silence costs</p>
+		<h2 id="cal-title" class="cal__title" data-cal-in>How much is your website <span class="accent">quietly</span> costing you?</h2>
+
+		<div class="cal__grid">
+			<form class="cal__form" data-cal-in onsubmit="return false">
+				<div class="cal__field">
+					<div class="cal__row"><label for="cal-visitors" class="label">Monthly website visitors</label><output id="cal-visitors-out" for="cal-visitors"></output></div>
+					<input id="cal-visitors" class="cal__range" type="range" min="500" max="50000" step="100" value="3000" />
+				</div>
+				<div class="cal__field">
+					<div class="cal__row"><label for="cal-rate" class="label">Visitors who enquire today</label><output id="cal-rate-out" for="cal-rate"></output></div>
+					<input id="cal-rate" class="cal__range" type="range" min="0.2" max="5" step="0.1" value="0.8" />
+				</div>
+				<div class="cal__field">
+					<div class="cal__row"><label for="cal-close" class="label">Enquiries that become clients</label><output id="cal-close-out" for="cal-close"></output></div>
+					<input id="cal-close" class="cal__range" type="range" min="5" max="90" step="5" value="30" />
+				</div>
+				<div class="cal__field">
+					<div class="cal__row"><label for="cal-value" class="label">Average value of a new client</label><output id="cal-value-out" for="cal-value"></output></div>
+					<input id="cal-value" class="cal__range" type="range" min="100" max="20000" step="100" value="1500" />
+				</div>
+				<fieldset class="cal__scenario">
+					<legend class="label">If a better site made more of your visitors enquire</legend>
+					<div class="cal__chips" role="radiogroup">
+						<button type="button" role="radio" aria-checked="false" data-up="0.5" class="cal__chip">+0.5 pt</button>
+						<button type="button" role="radio" aria-checked="true" data-up="1" class="cal__chip is-on">+1 pt</button>
+						<button type="button" role="radio" aria-checked="false" data-up="2" class="cal__chip">+2 pt</button>
+					</div>
+				</fieldset>
+			</form>
+
+			<div class="cal__result" data-cal-in>
+				<div class="cal__card" aria-live="polite">
+					<p class="label cal__card-label">Possible extra revenue</p>
+					<p class="cal__big"><span id="cal-big">£0</span><span class="cal__per"> / month</span></p>
+					<p class="cal__sub" id="cal-sub"></p>
+					<p class="label cal__year" id="cal-year"></p>
+				</div>
+				<p class="cal__note">An illustration built from your own numbers and the scenario you pick, not a forecast. Real results depend on your market, your offer and your traffic.</p>
+				<div class="h-hero-cta-wrap cal__cta">
+					<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+					<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+					<a href="/contact" class="h-hero-cta h-hero-cta--fixed h-hero-cta--primary" data-frame-fx data-frame-color="red">
+						<span class="hud-spin-border"></span>
+						<span class="h-hero-cta__text">Let's look at your real numbers →</span>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	#calculator {
+		position: relative;
+		z-index: 46;
+		background: rgb(var(--c-cream));
+		color: #0a0a0a;
+		padding: clamp(5rem, 10vw, 10rem) 0 clamp(5rem, 9vw, 9rem);
+	}
+	.cal__inner { width: min(100%, var(--site-max-width)); margin-inline: auto; padding-inline: var(--site-gutter); box-sizing: border-box; }
+	.cal__label { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: rgb(10 10 10 / 0.7); }
+	.cal__dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c-red)); }
+	.cal__title {
+		margin: 1.3rem 0 0;
+		max-width: 15ch;
+		font-family: var(--f-display);
+		font-weight: 600;
+		font-size: clamp(2.6rem, 7.4vw, 7.6rem);
+		line-height: 0.92;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+	.cal__title .accent { color: rgb(var(--c-red)); font-size: 1.05em; }
+
+	.cal__grid { display: grid; grid-template-columns: 1fr; gap: clamp(2.5rem, 6vw, 5rem); margin-top: clamp(2.5rem, 6vw, 5.5rem); }
+	@media (min-width: 900px) { .cal__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+
+	.cal__form { display: flex; flex-direction: column; gap: 2rem; min-width: 0; }
+	.cal__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+	.cal__row .label { color: rgb(10 10 10 / 0.7); }
+	.cal__row output { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.4rem, 2.4vw, 2rem); font-variant-numeric: tabular-nums; }
+
+	.cal__range { --p: 0%; width: 100%; height: 22px; margin: 0.6rem 0 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+	.cal__range::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, rgb(var(--c-red)) var(--p), rgb(10 10 10 / 0.2) var(--p)); }
+	.cal__range::-moz-range-track { height: 2px; background: linear-gradient(to right, rgb(var(--c-red)) var(--p), rgb(10 10 10 / 0.2) var(--p)); }
+	.cal__range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -8px; border-radius: 50%; border: 2px solid #0a0a0a; background: rgb(var(--c-cream)); }
+	.cal__range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #0a0a0a; background: rgb(var(--c-cream)); }
+	.cal__range:focus-visible { outline: 2px solid rgb(var(--c-red)); outline-offset: 4px; }
+
+	.cal__scenario { border: 0; padding: 0; margin: 0.4rem 0 0; min-width: 0; }
+	.cal__scenario legend { padding: 0; margin-bottom: 0.8rem; color: rgb(10 10 10 / 0.7); }
+	.cal__chips { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+	.cal__chip {
+		font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+		padding: 0.75rem 1.1rem; background: transparent; color: #0a0a0a; border: 1px solid rgb(10 10 10 / 0.35); cursor: pointer;
+		transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+	}
+	.cal__chip:hover { border-color: #0a0a0a; }
+	.cal__chip.is-on { background: #0a0a0a; color: rgb(var(--c-cream)); border-color: #0a0a0a; }
+	.cal__chip:focus-visible { outline: 2px solid rgb(var(--c-red)); outline-offset: 3px; }
+
+	.cal__result { min-width: 0; }
+	.cal__card { background: #0a0a0a; color: rgb(var(--c-cream)); padding: clamp(1.4rem, 3vw, 2.6rem); }
+	.cal__card-label { margin: 0; color: rgb(var(--c-cream) / 0.6); }
+	.cal__big { margin: 1rem 0 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(2.8rem, 7vw, 6.6rem); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+	.cal__per { font-family: var(--f-mono); font-weight: 400; font-size: 0.16em; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--c-cream) / 0.6); }
+	.cal__sub { margin: 1rem 0 0; font-size: 1.05rem; line-height: 1.5; color: rgb(var(--c-cream) / 0.82); max-width: 44ch; }
+	.cal__year { margin: 1.4rem 0 0; padding-top: 1.1rem; border-top: 1px solid rgb(var(--c-cream) / 0.16); color: rgb(var(--c-cream) / 0.6); }
+	.cal__note { margin: 1.1rem 0 0; font-size: 0.9rem; line-height: 1.55; color: rgb(10 10 10 / 0.62); max-width: 52ch; }
+	/* The same button and the same hover as "Start a project" (the frame light, see utils/buttonFrameFx.ts), dark on the cream and
+	   with every light in the site's red: the frame light (data-frame-color), the ring that comes on hover, the turning beam and the glare. */
+	.cal__cta { margin-top: 1.8rem; width: fit-content; max-width: 100%; }
+	.cal__cta :global(.h-hero-cta) {
+		--cta-bg: #0a0a0a;
+		--bh-ring: rgb(var(--c-red) / 0.85);
+		color: rgb(var(--c-cream));
+		border-color: #0a0a0a;
+		padding-inline: clamp(1.4rem, 3vw, 2.4rem);
+	}
+	.cal__cta :global(.h-hero-cta--fixed:hover),
+	.cal__cta :global(.h-hero-cta--fixed.is-lit) { color: rgb(var(--c-cream)) !important; border-color: rgb(var(--c-red)) !important; }
+	.cal__cta :global(.hud-spin-border::before) {
+		background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(255, 62, 30, 0.14) 30deg, rgba(255, 62, 30, 0.7) 60deg, rgba(255, 62, 30, 0.14) 90deg, transparent 130deg, transparent 360deg) !important;
+	}
+	.cal__cta :global(.h-hero-cta--fixed::before) { background: linear-gradient(-35deg, transparent 25%, rgba(255, 62, 30, 0.2) 50%, transparent 75%) !important; }
+
+	/* The logo and the corner labels are white: over the cream they turn dark while the panel is under the top of the screen. */
+	:global(html.on-light #h-title),
+	:global(html.on-light #hud-location) { filter: invert(1) !important; }
+	:global(#h-title), :global(#hud-location) { transition: filter 0.45s ease; }
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { onReady } from '../../utils/onReady';
+	gsap.registerPlugin(ScrollTrigger);
+
+	let _off: (() => void) | null = null;
+	function cleanup() {
+		_off?.();
+		_off = null;
+		document.documentElement.classList.remove('on-light');
+	}
+	document.addEventListener('astro:before-swap', cleanup);
+
+	const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+	const num = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
+	const one = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+
+	function initCalculator() {
+		cleanup();
+		const section = document.getElementById('calculator');
+		if (!section) return;
+		const offs: Array<() => void> = [];
+		const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+		const visitors = $<HTMLInputElement>('cal-visitors');
+		const rate = $<HTMLInputElement>('cal-rate');
+		const close = $<HTMLInputElement>('cal-close');
+		const value = $<HTMLInputElement>('cal-value');
+		const big = $('cal-big');
+		const sub = $('cal-sub');
+		const year = $('cal-year');
+		const chips = Array.from(section.querySelectorAll<HTMLButtonElement>('.cal__chip'));
+		if (!visitors || !rate || !close || !value || !big) return;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let uplift = 1;
+		const shown = { v: 0 };
+
+		const fmt: Record<string, (n: number) => string> = {
+			'cal-visitors': (n) => num.format(n),
+			'cal-rate': (n) => `${one.format(n)}%`,
+			'cal-close': (n) => `${n}%`,
+			'cal-value': (n) => gbp.format(n),
+		};
+		const paint = (el: HTMLInputElement) => {
+			const min = Number(el.min), max = Number(el.max), v = Number(el.value);
+			el.style.setProperty('--p', `${((v - min) / (max - min)) * 100}%`);
+			const out = document.getElementById(`${el.id}-out`);
+			if (out) out.textContent = fmt[el.id](v);
+			el.setAttribute('aria-valuetext', fmt[el.id](v));
+		};
+		const calc = () => {
+			const v = Number(visitors.value);
+			const extraEnq = (v * uplift) / 100;
+			const extraClients = extraEnq * (Number(close.value) / 100);
+			const monthly = extraClients * Number(value.value);
+			return { extraEnq, extraClients, monthly };
+		};
+		const render = (instant = false) => {
+			[visitors, rate, close, value].forEach(paint);
+			const r = calc();
+			sub.textContent = `About ${one.format(r.extraEnq)} more enquiries a month, roughly ${one.format(r.extraClients)} of them becoming clients. You have ${one.format((Number(visitors.value) * Number(rate.value)) / 100)} enquiries a month today.`;
+			year.textContent = `≈ ${gbp.format(Math.round((r.monthly * 12) / 100) * 100)} over a year`;
+			const to = Math.round(r.monthly / 10) * 10;
+			gsap.killTweensOf(shown);
+			if (reduce || instant) { shown.v = to; big.textContent = gbp.format(to); return; }
+			gsap.to(shown, { v: to, duration: 0.6, ease: 'power3.out', onUpdate: () => { big.textContent = gbp.format(Math.round(shown.v / 10) * 10); } });
+		};
+
+		const onInput = () => render();
+		[visitors, rate, close, value].forEach((el) => el.addEventListener('input', onInput));
+		chips.forEach((c) => c.addEventListener('click', () => {
+			uplift = Number(c.dataset.up);
+			chips.forEach((o) => { const on = o === c; o.classList.toggle('is-on', on); o.setAttribute('aria-checked', String(on)); });
+			render();
+		}));
+		render(true);
+		offs.push(() => { [visitors, rate, close, value].forEach((el) => el.removeEventListener('input', onInput)); gsap.killTweensOf(shown); });
+
+		const ctx = gsap.context(() => {
+			// the logo goes dark while the cream is under it
+			ScrollTrigger.create({
+				trigger: section, start: 'top 60px', end: 'bottom 60px',
+				toggleClass: { targets: document.documentElement, className: 'on-light' },
+			});
+			if (reduce) return;
+			// the wipe: the cream is cut open from the top-left corner as it comes up, scrubbed by the scroll
+			gsap.fromTo(section,
+				{ clipPath: 'polygon(0% 0%, 0% 0%, 0% 0%)' },
+				{ clipPath: 'polygon(0% 0%, 200% 0%, 0% 200%)', ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 20%', scrub: true } });
+			// then each piece comes in on its own, on the clock
+			section.querySelectorAll<HTMLElement>('[data-cal-in]').forEach((el) => {
+				gsap.fromTo(el, { y: 28, autoAlpha: 0 },
+					{ y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+			});
+		}, section);
+		offs.push(() => ctx.revert());
+		_off = () => offs.forEach((o) => o());
+	}
+
+	onReady(initCalculator);
+</script>

@@ -17,11 +17,11 @@ const WHEEL = true;
 const WHEEL_CENTER = 'image';
 
 const steps = [
-	{ title: 'Discovery & Strategy', img: imgDiscovery, desc: 'Every project begins with a conversation, directly with the person who will design and build it. Your brand, audience and goals shape a clear brief before a single line of code.' },
-	{ title: 'Design & Motion', img: imgDesign, desc: 'Interfaces, motion and brand visuals shaped with precision. Every transition is intentional, built to guide the eye and never to distract.' },
-	{ title: 'Development', img: imgDevelopment, desc: 'Built to load fast and to be found. Speed and search visibility are part of the build from day one, so your site earns attention and turns visitors into enquiries.' },
-	{ title: 'QA & Launch', img: imgLaunch, desc: 'Tested across devices and browsers before anything goes public. Domain, analytics and deployment are handled, so launch day is calm.' },
-	{ title: 'Support & Growth', img: imgSupport, desc: 'After launch, the work continues. Iterations, new features and ongoing care, because a good website is never really finished.' },
+	{ title: 'Discovery & Strategy', img: imgDiscovery, desc: 'We start with your business, not your website. Who you want to reach, what they doubt, and what makes them call.', gets: ['Positioning notes', 'Site map', 'Written plan'] },
+	{ title: 'Design & Motion', img: imgDesign, desc: 'Words first, then layout, type and movement. You see real pages early, not mood boards.', gets: ['Copy drafts', 'Page designs', 'Motion studies'] },
+	{ title: 'Development', img: imgDevelopment, desc: 'I build it myself, by hand. Fast, findable and easy for you to edit once it is live.', gets: ['Hand-built site', 'SEO foundations', 'Staging link'] },
+	{ title: 'QA & Launch', img: imgLaunch, desc: 'Tested on real phones and real browsers, then launched without drama. Nothing goes live unchecked.', gets: ['Device testing', 'Tracking set up', 'Launch day'] },
+	{ title: 'Support & Growth', img: imgSupport, desc: 'After launch I stay close. We look at what visitors do, and keep improving what brings enquiries.', gets: ['Aftercare', 'Analytics review', 'Next steps'] },
 ];
 ---
 <!-- ═══════ SHOWCASE ═══════ -->
@@ -128,6 +128,7 @@ const steps = [
 					</div>
 					<h3 class="pstack__title">{st.title}</h3>
 					<p class="pstack__desc">{st.desc}</p>
+					<ul class="pstack__gets" aria-label="What you get">{st.gets.map((g) => <li>{g}</li>)}</ul>
 				</div>
 				<span class="pstack__dim" aria-hidden="true"></span>
 			</article>
@@ -626,6 +627,8 @@ const steps = [
 	@media (prefers-reduced-motion: reduce) {
 		.process-num, .process-desc, .process-rail__img { transition: none !important; }
 	}
+	.pstack__gets { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 1rem 0 0; padding: 0; }
+	.pstack__gets li { font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.3rem 0.55rem; border: 1px solid rgb(var(--c-cream) / 0.22); color: rgb(var(--c-cream) / 0.8); }
 </style>
 
 <script>

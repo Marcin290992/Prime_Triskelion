@@ -1,0 +1,223 @@
+---
+// Ways to work — three starting points, with a price, a time and what is in each.
+// DRAFT COPY (taken from the V0 draft): the names, prices and times are placeholders until they are confirmed.
+const offers = [
+	{
+		name: 'Launch',
+		line: 'A high-converting landing page for one offer.',
+		price: 4500,
+		suffix: '',
+		time: '3–4 weeks',
+		items: [
+			'Conversion-led strategy session',
+			'Copy written for one clear offer',
+			'Bespoke design, build and motion',
+			'Enquiry tracking with GA4',
+			'Speed and SEO checks before launch',
+		],
+	},
+	{
+		name: 'Signature',
+		line: 'A complete website built to win enquiries: strategy, copy, design, build, SEO, tracking.',
+		price: 12000,
+		suffix: '',
+		time: '6–8 weeks',
+		featured: true,
+		items: [
+			'Positioning and site strategy',
+			'Every word of copy, written for you',
+			'Bespoke design, build and animation',
+			'Technical SEO and sub-second loading',
+			'GA4 tracking from first click to enquiry',
+		],
+	},
+	{
+		name: 'Partner',
+		line: 'Ongoing growth: CRO tests, new pages, ad landing pages, monthly reporting.',
+		price: 1800,
+		suffix: '/ month',
+		time: 'Rolling, 30 days’ notice',
+		items: [
+			'Monthly conversion (CRO) tests',
+			'New pages, SEO and automation as you grow',
+			'Ad landing pages built to convert',
+			'Plain-English monthly reporting',
+			'Priority changes within 48 hours',
+		],
+	},
+];
+const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`;
+---
+<!-- ═══════ OFFERS ═══════ -->
+<section id="offers" aria-labelledby="offers-title">
+	<div class="off__inner">
+		<p class="label off__label" data-off-head>Ways to work</p>
+		<h2 id="offers-title" class="off__title" data-off-head>Choose your <span class="accent">starting</span> point</h2>
+
+		<div class="off__grid" data-offers>
+			{offers.map((o, i) => (
+				<article class:list={['off__card', o.featured && 'off__card--featured']} data-offer data-frame-fx>
+					<span class="off__rule" aria-hidden="true"></span>
+					<div class="off__top">
+						<h3 class="off__name">{o.name}</h3>
+						{o.featured && <p class="label off__badge">Most chosen</p>}
+					</div>
+					<p class="off__line">{o.line}</p>
+					<div class="off__pricebox">
+						<p class="off__price"><span class="label off__from">From</span><span class="off__amount" data-price={o.price}>{gbp(o.price)}</span>{o.suffix && <span class="label off__from">{o.suffix}</span>}</p>
+						<p class="label off__time">{o.time}</p>
+					</div>
+					<ul class="off__list">
+						{o.items.map((item) => (
+							<li>{item}</li>
+						))}
+					</ul>
+					<div class="h-hero-cta-wrap off__cta">
+						<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+						<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+						<a href={`/contact?plan=${o.name.toLowerCase()}`} class:list={['h-hero-cta', 'h-hero-cta--fixed', o.featured && 'h-hero-cta--primary']} data-frame-fx>
+							<span class="hud-spin-border"></span>
+							<span class="h-hero-cta__text">{`Start with ${o.name}`}</span>
+						</a>
+					</div>
+				</article>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	#offers {
+		position: relative;
+		z-index: 46;
+		background: #000;
+		color: rgb(var(--c-cream));
+		padding: var(--section-space-top) 0 var(--section-space-bottom);
+	}
+	.off__inner {
+		width: min(100%, var(--site-max-width));
+		margin-inline: auto;
+		padding-inline: var(--site-gutter);
+		box-sizing: border-box;
+	}
+	.off__label { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: rgb(var(--c-cream) / 0.7); }
+	.off__dot {
+		display: inline-block;
+		width: 7px; height: 7px; border-radius: 50%;
+		background: rgb(var(--c-red));
+		box-shadow: 0 0 12px rgb(var(--c-red) / 0.7);
+	}
+	.off__title {
+		margin: 1.4rem 0 0;
+		max-width: 14ch;
+		font-family: var(--f-display);
+		font-weight: 600;
+		font-size: clamp(2.8rem, 8vw, 8.5rem);
+		line-height: 0.9;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+	.off__title .accent { color: rgb(var(--c-red)); font-size: 1.05em; }
+
+	.off__grid { display: grid; gap: 1.25rem; margin-top: clamp(3rem, 8vw, 7rem); grid-template-columns: 1fr; }
+	.off__card { position: relative; display: flex; flex-direction: column; padding: 1.6rem 1.5rem 1.8rem; border: 1px solid rgb(var(--c-cream) / 0.14); }
+	.off__card--featured { background: rgb(var(--c-cream) / 0.04); }
+	/* The hover is the frame light of "Start a project" (data-frame-fx, utils/buttonFrameFx.ts) running round the card. */
+	.off__rule { position: absolute; inset: -1px 0 auto 0; height: 2px; background: rgb(var(--c-cream)); }
+	.off__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+	.off__badge { margin: 0; white-space: nowrap; padding: 0.3rem 0.6rem; background: rgb(var(--c-red)); color: #000; }
+	.off__name {
+		margin: 0;
+		font-family: var(--f-display);
+		font-weight: 600;
+		font-size: clamp(2.2rem, 3.2vw, 4rem);
+		line-height: 0.9;
+		text-transform: uppercase;
+	}
+	.off__line { margin: 1.1rem 0 0; max-width: 34ch; font-size: 1.04rem; line-height: 1.55; color: rgb(var(--c-cream) / 0.75); }
+	.off__pricebox { margin-top: 1.6rem; padding-top: 1.3rem; border-top: 1px solid rgb(var(--c-cream) / 0.14); }
+	.off__price { display: flex; align-items: baseline; gap: 0.5rem; margin: 0; }
+	.off__from { color: rgb(var(--c-cream) / 0.7); }
+	.off__amount { font-family: var(--f-display); font-weight: 600; font-size: clamp(2.4rem, 4vw, 3.4rem); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+	.off__time { margin: 0.6rem 0 0; color: rgb(var(--c-cream) / 0.9); }
+	.off__list { list-style: none; margin: 1.6rem 0 0; padding: 0; border-top: 1px solid rgb(var(--c-cream) / 0.14); }
+	.off__list li {
+		padding: 0.8rem 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.14);
+		font-size: 0.95rem; line-height: 1.5; color: rgb(var(--c-cream) / 0.82);
+	}
+	.off__cta { margin-top: 1.8rem; align-self: flex-start; }
+
+	@media (min-width: 768px) {
+		.off__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+		.off__card { padding: 2rem 2rem 2rem; }
+	}
+
+	/* Desktop: the whole section is ONE screen on every monitor (a 15" laptop at 1080p with its browser bars is only ~820px tall). Every
+	   size below is driven by the screen's height as well as its width, and the section clears the blur bands at the top and bottom. */
+	@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) {
+		#offers {
+			min-height: 100svh;
+			display: flex; align-items: center;
+			padding-block: clamp(5.5rem, 6vw, 7rem);
+			box-sizing: border-box;
+		}
+		.off__inner { width: min(100%, var(--site-max-width)); }
+		.off__title { margin-top: clamp(0.5rem, 1.6vh, 1.2rem); max-width: none; font-size: clamp(2.2rem, min(5vw, 8vh), 5.4rem); }
+		.off__grid { margin-top: clamp(1rem, 3.2vh, 2.6rem); }
+		.off__card { padding: clamp(0.9rem, 2.2vh, 1.8rem) 1.8rem clamp(0.8rem, 1.8vh, 1.5rem); }
+		.off__name { font-size: clamp(1.8rem, min(2.2vw, 5.6vh), 3rem); }
+		.off__line { margin-top: clamp(0.5rem, 1.3vh, 1rem); max-width: 42ch; font-size: clamp(0.86rem, 1.85vh, 1.02rem); line-height: 1.45; }
+		.off__pricebox { margin-top: clamp(0.7rem, 1.8vh, 1.4rem); padding-top: clamp(0.6rem, 1.5vh, 1.1rem); }
+		.off__amount { font-size: clamp(1.8rem, 5vh, 3.2rem); }
+		.off__time { margin-top: 0.4rem; }
+		.off__list { margin-top: clamp(0.7rem, 1.8vh, 1.5rem); }
+		.off__list li { padding: clamp(0.3rem, 0.85vh, 0.65rem) 0; font-size: clamp(0.78rem, 1.65vh, 0.95rem); line-height: 1.35; }
+		.off__cta { margin-top: clamp(0.8rem, 2.2vh, 1.8rem); }
+		.off__cta :global(.h-hero-cta) { min-height: clamp(42px, 5.6vh, 56px); }
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	gsap.registerPlugin(ScrollTrigger);
+
+	let _ctx: gsap.Context | null = null;
+	function initOffers() {
+		_ctx?.revert();
+		const root = document.getElementById('offers');
+		if (!root) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		_ctx = gsap.context(() => {
+			const heads = root.querySelectorAll<HTMLElement>('[data-off-head]');
+			gsap.set(heads, { opacity: 0, y: 24 });
+			gsap.to(heads, {
+				opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12,
+				scrollTrigger: { trigger: root, start: 'top 70%', once: true },
+			});
+			// Each card is lit by ITS OWN position (a tall card in a single column used to be finished long before it was reached):
+			// its line draws from the left, then the pieces come up out of blur one after another, the button last.
+			const wide = window.matchMedia('(min-width: 768px)').matches;
+			root.querySelectorAll<HTMLElement>('[data-offer]').forEach((card, i) => {
+				const rule = card.querySelector<HTMLElement>('.off__rule')!;
+				const parts = card.querySelectorAll<HTMLElement>('.off__top, .off__line, .off__pricebox, .off__list li, .off__cta');
+				const amount = card.querySelector<HTMLElement>('.off__amount');
+				const target = Number(amount?.dataset.price ?? 0);
+				const counter = { v: target * 0.6 };
+				gsap.set(rule, { scaleX: 0, transformOrigin: 'left center' });
+				gsap.set(parts, { y: 26, autoAlpha: 0, filter: 'blur(6px)' });
+				gsap.timeline({
+					delay: wide ? i * 0.14 : 0,
+					scrollTrigger: { trigger: card, start: 'top 82%', once: true },
+				})
+					.to(rule, { scaleX: 1, duration: 1.1, ease: 'expo.out' }, 0)
+					.to(parts, { y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.8, ease: 'power3.out', stagger: 0.07, clearProps: 'filter,transform' }, 0.15)
+					// the price counts up to its figure as the card lights
+					.to(counter, { v: target, duration: 1.2, ease: 'power3.out', onUpdate: () => { if (amount) amount.textContent = '£' + (Math.round(counter.v / 50) * 50).toLocaleString('en-GB'); } }, 0.35);
+			});
+		}, root);
+	}
+	document.addEventListener('astro:page-load', initOffers);
+	document.addEventListener('astro:before-swap', () => { _ctx?.revert(); _ctx = null; });
+</script>

@@ -118,12 +118,16 @@ const rotY = (a: number): M => {
 	return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
 };
 
+const NO_IMAGE_WEBGL_TEST = false;
+
 export function createChromaCard(
 	box: HTMLElement,
 	canvas: HTMLCanvasElement,
 	img: HTMLImageElement,
 	opts: ChromaCardOpts = {},
 ): ChromaCardHandle | null {
+	// TEMPORARY TEST: true = no WebGL on the photo (the plain <img> stays). Set to false to bring it back.
+	if (NO_IMAGE_WEBGL_TEST) return null;
 	const o = {
 		zoomLevel: 0.3,
 		rgbShiftAmount: 0.02,
