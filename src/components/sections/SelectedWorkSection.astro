@@ -99,9 +99,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
 	}
 	@media (hover: hover) { .sw__frame:hover .sw__img { transform: scale(1.03); } }
-	/* While the light has not yet run over a card (the script sets data-wait) its picture is there but dim and grey, never an empty
-	   frame: a fast flick that gets to a card before the light does still finds the picture, and the light then brings it up. */
-	.sw__card[data-wait] .sw__img { filter: brightness(0.26) saturate(0.35); }
+	/* While the light has not yet run over a card (the script sets data-wait) its picture is held back: the light of the Projects ribbon
+	   (a torn front, from the top down) draws it in, as on the Services page. The frame is dark meanwhile. */
+	.sw__card[data-wait] .sw__img { visibility: hidden; }
 	/* No hover zoom while the light has not finished: the canvas does not zoom, so the picture would jump when it goes. */
 	@media (hover: hover) { .sw__card[data-wait] .sw__frame:hover .sw__img { transform: none; } }
 
@@ -176,12 +176,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		gsap.to(heads, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: heads[0], start: 'top 72%', once: true } });
 
 		const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('[data-sw-w]'));
-		cards.forEach((c) => { c.setAttribute('data-wait', ''); gsap.set(words(c), { y: 22, autoAlpha: 0 }); });
+		cards.forEach((c) => { c.setAttribute('data-wait', ''); gsap.set(words(c), touch ? { y: 22, autoAlpha: 0 } : { y: 22, autoAlpha: 0, filter: 'blur(8px)' }); });
 
-		const into = { y: 0, autoAlpha: 1, ease: 'power3.out' };
+		// as on the Services page: the words come in out of a blur on a desktop, without one on a phone / tablet
+		const into = touch ? { y: 0, autoAlpha: 1, ease: 'power3.out' } : { y: 0, autoAlpha: 1, filter: 'blur(0px)', ease: 'power3.out' };
 		// Two steps, so a card is never found empty: the light is PREPARED (its picture made into a texture) while the card is still a
 		// good way below the screen, and it RUNS as the card's top nears the bottom edge. A card reached already (a fast flick) gets a
 		// shorter run. Ahead of the light the dim picture stays in view (overlay), so there is nothing to wait for.
+		// "At rest" = no scroll event for 600 ms (Lenis' isScrolling goes false between the ticks of a slow wheel: work started in such a gap
+		// landed in the middle of the scroll).
+		let lastScroll = 0;
+		const onScr = () => { lastScroll = performance.now(); };
+		window.addEventListener('scroll', onScr, { passive: true });
+		const atRest = () => performance.now() - lastScroll > 600;
 		const prepared: boolean[] = cards.map(() => false);
 		const played: boolean[] = cards.map(() => false);
 		// One card at a time: making the light (a WebGL context, its shaders, the picture resampled into a texture) costs
@@ -194,7 +201,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			const c = cards[i];
 			const frame = c.querySelector<HTMLElement>('.sw__frame')!;
 			const img = c.querySelector<HTMLImageElement>('.sw__img')!;
-			const beam = initBeamReveal(frame, img, { style: 'scan', overlay: true, seed: i * 7.31, maxDpr: touch ? 1.25 : 0.8 });
+			const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 0.8 });
 			beams[i] = beam;
 			beam?.setProgress(0);
 		};
@@ -202,7 +209,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		const pump = () => {
 			pumpTimer = 0;
 			// not while the page is gliding (a light is ~10 ms+ on the main thread), and one card per idle slice
-			if ((window as any).__lenis?.isScrolling) { pumpTimer = window.setTimeout(pump, 200); return; }
+			if (!atRest()) { pumpTimer = window.setTimeout(pump, 250); return; }
 			const i = queue.shift();
 			if (i === undefined) { pumping = false; return; }
 			prepare(i);
@@ -244,11 +251,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				if (!b) return;
 				b.canvas.style.transition = 'opacity 0.4s ease';
 				b.canvas.style.opacity = '0';
-				const kill = () => { if ((window as any).__lenis?.isScrolling) { window.setTimeout(kill, 300); return; } b.destroy(); };
-					window.setTimeout(kill, 450);
+				const kill = () => { if (!atRest()) { window.setTimeout(kill, 300); return; } b.destroy(); };
+				window.setTimeout(kill, 450);
 			};
 			if (weak) {
-				gsap.fromTo(img, { filter: 'brightness(0.26) saturate(0.35)' }, { filter: 'brightness(1) saturate(1)', duration: 0.9, ease: 'power1.out', clearProps: 'filter', onStart: () => c.removeAttribute('data-wait') });
+				c.removeAttribute('data-wait');
+				gsap.fromTo(img, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: 'power1.out', clearProps: 'opacity' });
 				gsap.to(w, { ...into, duration: 0.7, stagger: 0.07, delay: 0.2 });
 				return;
 			}
@@ -257,19 +265,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				if (beam && !beam.isReady() && tries < 40) { requestAnimationFrame(() => run(tries + 1)); return; }
 				if (!beam || !beam.isReady()) {
 					finish();
-					gsap.fromTo(img, { opacity: 0.2 }, { opacity: 1, duration: 0.7, clearProps: 'opacity' });
+					gsap.fromTo(img, { opacity: 0 }, { opacity: 1, duration: 0.7, clearProps: 'opacity' });
 					gsap.to(w, { ...into, duration: 0.6, stagger: 0.07 });
 					return;
 				}
 				const proxy = { p: 0 };
 				gsap.timeline()
-					.to(proxy, { p: 1, duration: 1.6 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
-					.to(w, { ...into, duration: 0.8, stagger: 0.1 }, 0.8 * k);
+					.to(proxy, { p: 1, duration: 2.6 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+					// the words come down with the light, once the front has passed the middle of the picture
+					.to(w, { ...into, duration: 0.8, stagger: 0.12 }, 1.3 * k);
 			};
 			// a card the preparing step has not reached (a jump straight to it): make the light now
 			if (!beams[i]) {
 				const frame = c.querySelector<HTMLElement>('.sw__frame')!;
-				beams[i] = initBeamReveal(frame, img, { style: 'scan', overlay: true, seed: i * 7.31, maxDpr: touch ? 1.25 : 0.8 });
+				beams[i] = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 0.8 });
 				prepared[i] = true;
 				beams[i]?.setProgress(0);
 			}
@@ -277,7 +286,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		}), { rootMargin: '0px 0px -30% 0px', threshold: 0 });   // the light starts when the card's top is at eye level (30% up from the bottom edge), not as it barely enters
 		cards.forEach((c) => { play.observe(c); });
 
-		offs.push(() => { clearTimeout(warmTimer); clearTimeout(pumpTimer); play.disconnect(); beams.forEach((b) => b?.destroy()); gsap.killTweensOf(heads); });
+		offs.push(() => { window.removeEventListener('scroll', onScr); clearTimeout(warmTimer); clearTimeout(pumpTimer); play.disconnect(); beams.forEach((b) => b?.destroy()); gsap.killTweensOf(heads); });
 		_off = () => offs.forEach((o) => o());
 	}
 
