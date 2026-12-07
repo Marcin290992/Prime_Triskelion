@@ -942,7 +942,7 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     const imgs = Array.from(document.querySelectorAll<HTMLElement>('.wos-pd__img'));
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -6% 0px' });
+    }), { rootMargin: '0px 0px -30% 0px' });   // a picture comes in when its top is at eye level, not as it barely enters
     imgs.forEach((el) => io.observe(el));
     document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
   }

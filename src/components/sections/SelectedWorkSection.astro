@@ -173,7 +173,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		if (reduce) { _off = () => {}; return; }
 
 		gsap.set(heads, { y: 24, autoAlpha: 0 });
-		gsap.to(heads, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: heads[0], start: 'top 85%', once: true } });
+		gsap.to(heads, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: heads[0], start: 'top 72%', once: true } });
 
 		const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('[data-sw-w]'));
 		cards.forEach((c) => { c.setAttribute('data-wait', ''); gsap.set(words(c), { y: 22, autoAlpha: 0 }); });
@@ -274,7 +274,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				beams[i]?.setProgress(0);
 			}
 			run();
-		}), { rootMargin: '0px 0px 5% 0px', threshold: 0 });
+		}), { rootMargin: '0px 0px -30% 0px', threshold: 0 });   // the light starts when the card's top is at eye level (30% up from the bottom edge), not as it barely enters
 		cards.forEach((c) => { play.observe(c); });
 
 		offs.push(() => { clearTimeout(warmTimer); clearTimeout(pumpTimer); play.disconnect(); beams.forEach((b) => b?.destroy()); gsap.killTweensOf(heads); });
