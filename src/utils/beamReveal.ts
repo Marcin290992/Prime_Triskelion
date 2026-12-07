@@ -172,14 +172,19 @@ void main() {
   float t = uTime * SPEED;
   vec2 n = introRotate(TWIST * front / (1.0 + 2.0 * r)) * q + uSeed;
   float offset = (inkNoise(n * SCALE, t) - 0.5) * SPREAD;
-  float streak = mix(1.0, 2.0 * introFbm(vec2(q.x * 6.0, r * 1.5 - t)), STREAKS);
   float trail = front - q.y - offset;
+  // the streaks only shape the glow trailing behind the edge (OUTER_W): the noise for them is read only where that glow is
+  float streak = 1.0;
+  if (trail > -0.06 && trail < 0.4) streak = mix(1.0, 2.0 * introFbm(vec2(q.x * 6.0, r * 1.5 - t)), STREAKS);
 
   vec3 trails = trail + vec3(1.0, 0.0, -1.0) * introSplit(r);
   vec3 light = vec3(edgeLight(trails.r, streak, aa), edgeLight(trails.g, streak, aa), edgeLight(trails.b, streak, aa));
-  float stored = 0.5 + (hash(vec3(gl_FragCoord.xy, uTime)) - 0.5) * 0.264;
-  light *= max(1.0 + GRAIN * (stored * 2.0 - 1.0) / 0.132, 0.0);
-  light = 1.0 - exp(-light);
+  // grain on the light, only where there is light (most pixels have none)
+  if (max(light.r, max(light.g, light.b)) > 0.0004) {
+    float stored = 0.5 + (hash(vec3(gl_FragCoord.xy, uTime)) - 0.5) * 0.264;
+    light *= max(1.0 + GRAIN * (stored * 2.0 - 1.0) / 0.132, 0.0);
+    light = 1.0 - exp(-light);
+  }
 
   vec3 pic = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y)).rgb;
   float shown = smoothstep(-aa, aa, trail);
@@ -341,11 +346,11 @@ export function initBeamReveal(host: HTMLElement, img: HTMLImageElement, options
 	function requestDraw() { if (!raf) raf = requestAnimationFrame(draw); }
 
 	let lastDraw = 0;
-	// At most ~60 draws a second: on a 144 Hz screen the light was redrawn 144 times a second, more than twice the work for
+	// At most ~60 draws a second (the ink light ~45: its edge is noise, it moves slowly across a small picture, and the shader is the heavy one): on a 144 Hz screen the light was redrawn 144 times a second, more than twice the work for
 	// an edge nobody can tell from 60. (A draw called directly, with no timestamp, always goes through.)
 	function draw(ts?: number) {
 		raf = 0;
-		if (typeof ts === 'number' && ts - lastDraw < 15) { raf = requestAnimationFrame(draw); return; }
+		if (typeof ts === 'number' && ts - lastDraw < (options.style === 'ink' ? 22 : 15)) { raf = requestAnimationFrame(draw); return; }
 		lastDraw = typeof ts === 'number' ? ts : performance.now();
 		const g = gl!;
 		g.clearColor(0, 0, 0, options.overlay ? 0 : 1);
