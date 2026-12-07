@@ -213,7 +213,7 @@ const SERVICES = [
     // and the words come in without a blur (a blur next to a canvas that is redrawn every frame dropped frames on Chrome Android).
     // A weak touch device (few cores, little memory, save-data): no light at all, no WebGL here: the picture and the words fade in.
     const touch = window.matchMedia('(pointer: coarse)').matches;
-    const weak = touch && ((navigator.hardwareConcurrency || 8) <= 4 || ((navigator as any).deviceMemory || 8) <= 3 || !!(navigator as any).connection?.saveData);
+    const weak = touch && ((navigator.hardwareConcurrency || 8) <= 2 || ((navigator as any).deviceMemory || 8) <= 2 || !!(navigator as any).connection?.saveData);
     const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li, .sg-cta'));
     if (!still) {
       cards.forEach((c) => {
@@ -224,6 +224,44 @@ const SERVICES = [
     }
 
     const beams: Array<BeamReveal | null> = [];
+    // The light is made AHEAD, one card at a time and only while the page is at rest (a WebGL context, the shader and the picture
+    // resampled into a texture cost 50-60 ms of the main thread: made as the card arrived, it was a visible hitch in the scroll).
+    // "At rest" = no scroll event for 600 ms. (Lenis' own isScrolling goes false between the ticks of a slow wheel, so the work
+    // started in a gap of a few frames, right in the middle of the scroll.)
+    let lastScroll = 0;
+    const onScr = () => { lastScroll = performance.now(); };
+    window.addEventListener('scroll', onScr, { passive: true });
+    const atRest = () => performance.now() - lastScroll > 600;
+    // The pictures are decoded in advance, off the main thread (a 1600 px JPEG decodes in 20-40 ms when first drawn: into the texture, or
+    // when the card is shown).
+    let decodeTimer = window.setTimeout(() => cards.forEach((c, k) => window.setTimeout(() => c.querySelector<HTMLImageElement>('img')?.decode?.().catch(() => {}), k * 150)), 800);
+    const queue: number[] = [];
+    let pumping = false;
+    let pumpTimer = 0;
+    const make = (i: number) => {
+      if (beams[i] || weak) return;
+      const c = cards[i];
+      const frame = c.querySelector<HTMLElement>('[data-sg-frame]');
+      const im = frame?.querySelector<HTMLImageElement>('img');
+      if (!frame || !im) return;
+      const b = initBeamReveal(frame, im, { style: 'ink', seed: i * 7.31, maxDpr: 0.8 });
+      beams[i] = b;
+      b?.setProgress(0);
+    };
+    const pump = () => {
+      pumpTimer = 0;
+      if (!atRest()) { pumpTimer = window.setTimeout(pump, 250); return; }
+      const i = queue.shift();
+      if (i === undefined) { pumping = false; return; }
+      make(i);
+      pumpTimer = window.setTimeout(pump, 500);
+    };
+    const prep = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      prep.unobserve(en.target);
+      queue.push(cards.indexOf(en.target as HTMLElement));
+      if (!pumping) { pumping = true; pumpTimer = window.setTimeout(pump, 0); }
+    }), { threshold: 0, rootMargin: '0px 0px 200% 0px' });
     const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
       if (!en.isIntersecting) return;
       seen.unobserve(en.target);
@@ -237,9 +275,16 @@ const SERVICES = [
       const points = w.filter((e) => e.tagName === 'LI' || e.classList.contains('sg-cta'));
       const into = touch ? { opacity: 1, y: 0, ease: 'power3.out' } : { opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' };
       const finish = () => {
-        beams[i]?.destroy();
+        const b = beams[i];
         beams[i] = null;
         img.style.visibility = 'visible';
+        if (!b) return;
+        // the canvas shows the plain picture now: it fades out over the real one, and is taken away once the page is at rest
+        // (losing a WebGL context while the page glides is a dropped frame)
+        b.canvas.style.transition = 'opacity 0.35s ease';
+        b.canvas.style.opacity = '0';
+        const kill = () => { if (!atRest()) { window.setTimeout(kill, 300); return; } b.destroy(); };
+        window.setTimeout(kill, 400);
       };
       // The Projects ribbon's front of light (torn by noise, a hard core, a halo, the colours pulled apart), from the top down,
       // made light to run: three octaves of noise and the canvas drawn at about one pixel per CSS pixel (it is a moving edge, and
@@ -253,8 +298,8 @@ const SERVICES = [
         gsap.to(w, { ...into, duration: 0.7, stagger: 0.06, delay: 0.25 });
         return;
       }
-      const beam = initBeamReveal(frame, img, { style: 'ink', seed: i * 7.31, maxDpr: 0.8 });
-      beams[i] = beam;
+      if (!beams[i]) make(i);   // not made ahead (a jump straight to the card): now
+      const beam = beams[i];
       if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
       beam.setProgress(0);
       const proxy = { p: 0 };
@@ -267,9 +312,13 @@ const SERVICES = [
         .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 1.85 * k);
     }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
-    if (!still) cards.forEach((c) => seen.observe(c));
+    if (!still) cards.forEach((c) => { seen.observe(c); prep.observe(c); });
     offs.push(() => {
       seen.disconnect();
+      prep.disconnect();
+      clearTimeout(pumpTimer);
+      clearTimeout(decodeTimer);
+      window.removeEventListener('scroll', onScr);
       beams.forEach((b) => b?.destroy());
     });
 

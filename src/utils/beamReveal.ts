@@ -162,6 +162,12 @@ void main() {
   float end = height + 0.5 * SPREAD + max(MID_W, OUTER_W) + introSplit(height + SPREAD);
   float front = mix(start, end, clamp(uP, 0.0, 1.0));
 
+  // Where the front has not come yet, or has long passed, nothing of the light reaches the pixel (the noise moves the edge by at most
+  // +-SPREAD/2, the glow behind it ends at OUTER_W): skip the noise and the light there. Same picture, a good part of the work saved.
+  float dist = front - q.y;
+  if (dist > 0.6) { gl_FragColor = vec4(texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y)).rgb, 1.0); return; }
+  if (dist < -0.3) { gl_FragColor = vec4(0.0); return; }
+
   float r = max(q.y, 0.0);
   float t = uTime * SPEED;
   vec2 n = introRotate(TWIST * front / (1.0 + 2.0 * r)) * q + uSeed;
