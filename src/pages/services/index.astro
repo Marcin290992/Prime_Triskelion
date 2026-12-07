@@ -314,11 +314,11 @@ const SERVICES = [
       const proxy = { p: 0 };
       const k = touch ? 2 / 2.6 : 1;   // the light's way takes 2 s on a phone / tablet, 2.6 s on a desktop; the words keep their places in it
       gsap.timeline()
-        .to(proxy, { p: 1, duration: 4.0 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+        .to(proxy, { p: 1, duration: 5.2 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
         // the words come down with the light: the name as the front passes the middle, then the line, then the points
-        .to(title, { ...into, duration: 0.85 }, 1.85 * k)
-        .to(lead, { ...into, duration: 0.75 }, 2.4 * k)
-        .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 2.85 * k);
+        .to(title, { ...into, duration: 0.85 }, 2.4 * k)
+        .to(lead, { ...into, duration: 0.75 }, 3.1 * k)
+        .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 3.7 * k);
     }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
     if (!still) cards.forEach((c) => { seen.observe(c); prep.observe(c); });
