@@ -197,7 +197,6 @@ const SERVICES = [
 <script>
   import gsap from 'gsap';
   import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
-  import { createFrameFluid } from '../../utils/frameFluid';
 
   let _cleanup: (() => void) | null = null;
   // the fluid that follows the pointer: a screen with one (desktop, laptop)
@@ -225,8 +224,6 @@ const SERVICES = [
     }
 
     const beams: Array<BeamReveal | null> = [];
-    // The Projects page's liquid under the pointer, on a picture once its light has passed (desktop with a mouse only)
-    const fluid = createFrameFluid(cards.map((c) => c.querySelector<HTMLElement>('[data-sg-frame]')!));
     // The light is made AHEAD, one card at a time and only while the page is at rest (a WebGL context, the shader and the picture
     // resampled into a texture cost 50-60 ms of the main thread: made as the card arrived, it was a visible hitch in the scroll).
     // "At rest" = no scroll event for 600 ms. (Lenis' own isScrolling goes false between the ticks of a slow wheel, so the work
@@ -283,7 +280,6 @@ const SERVICES = [
         const b = beams[i];
         beams[i] = null;
         img.classList.add('is-lit');
-        fluid.lit(frame);
         if (!b) return;
         // the canvas shows the plain picture now: it fades out over the real one, and is taken away once the page is at rest
         // (losing a WebGL context while the page glides is a dropped frame)
@@ -321,7 +317,6 @@ const SERVICES = [
     if (!still) cards.forEach((c) => { seen.observe(c); prep.observe(c); });
     offs.push(() => {
       seen.disconnect();
-      fluid.destroy();
       prep.disconnect();
       clearTimeout(pumpTimer);
       clearTimeout(decodeTimer);

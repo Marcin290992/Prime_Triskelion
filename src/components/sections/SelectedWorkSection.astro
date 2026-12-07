@@ -147,7 +147,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { initBeamReveal, warmBeamShader, type BeamReveal } from '../../utils/beamReveal';
 	import { onReady } from '../../utils/onReady';
-	import { createFrameFluid } from '../../utils/frameFluid';
 	gsap.registerPlugin(ScrollTrigger);
 
 	let _off: (() => void) | null = null;
@@ -170,8 +169,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		const heads = section.querySelectorAll<HTMLElement>('[data-sw-head]');
 		const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-sw-card]'));
 		const beams: Array<BeamReveal | null> = [];
-		// The Projects page's liquid under the pointer, on a picture once its light has passed (desktop with a mouse only)
-		const fluid = createFrameFluid(cards.map((c) => c.querySelector<HTMLElement>('.sw__frame')!));
 
 		if (reduce) { _off = () => {}; return; }
 
@@ -249,7 +246,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			// the canvas fades out over the (identical) picture under it instead of being cut away: no jump in sharpness
 			const finish = () => {
 				c.removeAttribute('data-wait');
-				fluid.lit(c.querySelector<HTMLElement>('.sw__frame')!);
 				const b = beams[i];
 				beams[i] = null;
 				if (!b) return;
@@ -289,7 +285,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		}), { rootMargin: '0px 0px -30% 0px', threshold: 0 });   // the light starts when the card's top is at eye level (30% up from the bottom edge), not as it barely enters
 		cards.forEach((c) => { play.observe(c); });
 
-		offs.push(() => { fluid.destroy(); window.removeEventListener('scroll', onScr); clearTimeout(warmTimer); clearTimeout(pumpTimer); play.disconnect(); beams.forEach((b) => b?.destroy()); gsap.killTweensOf(heads); });
+		offs.push(() => { window.removeEventListener('scroll', onScr); clearTimeout(warmTimer); clearTimeout(pumpTimer); play.disconnect(); beams.forEach((b) => b?.destroy()); gsap.killTweensOf(heads); });
 		_off = () => offs.forEach((o) => o());
 	}
 

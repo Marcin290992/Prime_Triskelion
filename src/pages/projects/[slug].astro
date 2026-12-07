@@ -158,12 +158,14 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
                 {row.map((g) => (
                   <div class="wos-pd__img" style={`aspect-ratio: ${g.ratio};`}>
                     <Image src={g.img} alt={g.alt ?? ''} widths={[600, 900]} sizes="(min-width: 1025px) 31vw, 50vw" loading="lazy" />
+                    <span class="wos-pd__ink" aria-hidden="true"></span>
                   </div>
                 ))}
               </div>
             ) : (
               <div class="wos-pd__img" style={`aspect-ratio: ${row[0].ratio};`}>
                 <Image src={row[0].img} alt={row[0].alt ?? ''} widths={[900, 1400]} sizes="(min-width: 1025px) 62vw, 100vw" loading={ri === 0 ? 'eager' : 'lazy'} />
+                <span class="wos-pd__ink" aria-hidden="true"></span>
               </div>
             )
           )}
@@ -538,6 +540,13 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
   }
   .wos-pd__img.is-in { opacity: 1; transform: none; }
   .wos-pd__img.is-in :global(img) { transform: none; }
+  /* The picture waits grey, colourless and dark until the front of light (the Projects ribbon's, as on Services and Selected work) has
+     passed over it and brought it to life. On a mouse screen the picture is the liquid's canvas, not the <img>: both are held back. */
+  @media (prefers-reduced-motion: no-preference) {
+    .wos-pd__img:not(.is-lit) :global(img), .wos-pd__img:not(.is-lit) > :global(canvas) { filter: grayscale(1) brightness(0.3); }
+  }
+  /* the box the light's canvas lives in: the same box as the <img> (on desktop 20% taller than the frame and drifting with the parallax) */
+  .wos-pd__ink { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
   /* Desktop: parallax. The picture is 20% taller than its frame and drifts inside it as the page scrolls past (slower than
      the page); --py is set by initGalleryParallax. `translate` is its own property, so the reveal above (transform) is
      untouched. */
@@ -547,6 +556,7 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
       translate: 0 calc(var(--py, 0) * 1%);
       will-change: translate;
     }
+    .wos-pd__ink { inset: auto; left: 0; top: -10%; width: 100%; height: 120%; translate: 0 calc(var(--py, 0) * 1%); }
   }
 
   .wos-pd__next {
@@ -940,11 +950,89 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     initGalleryParallax();
 
     const imgs = Array.from(document.querySelectorAll<HTMLElement>('.wos-pd__img'));
+
+    // ── Each picture waits grey and dark; the front of light of the Projects ribbon (the same as on Services and Selected work) runs
+    // down it from the top and brings it to life. The light is made AHEAD, one picture at a time and only while the page is at rest
+    // (no scroll for 600 ms), so no picture pays for it as it arrives. Reduced motion / a weak device: no light, the picture is just there.
+    const still = reducedMotion();
+    const nav = navigator as any;
+    const lowEnd = (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) || (nav.deviceMemory && nav.deviceMemory <= 2) || nav.connection?.saveData === true;
+    const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (still || lowEnd) imgs.forEach((el) => el.classList.add('is-lit'));
+    const beams = new Map<HTMLElement, BeamReveal | null>();
+    const played = new Set<HTMLElement>();
+    let lastScroll = 0;
+    const onScr = () => { lastScroll = performance.now(); };
+    window.addEventListener('scroll', onScr, { passive: true });
+    const atRest = () => performance.now() - lastScroll > 600;
+    const makeBeam = (el: HTMLElement) => {
+      if (beams.has(el) || played.has(el) || still || lowEnd) return;
+      const host = el.querySelector<HTMLElement>('.wos-pd__ink');
+      const im = el.querySelector<HTMLImageElement>('img');
+      if (!host || !im) return;
+      im.loading = 'eager';   // (the light needs the picture; the gallery's pictures are lazy)
+      const b = initBeamReveal(host, im, { style: 'inkbaked', overlay: true, seed: (imgs.indexOf(el) + 1) * 7.31, maxDpr: 0.8 });
+      beams.set(el, b);
+      b?.setProgress(0);
+    };
+    const queue: HTMLElement[] = [];
+    let pumping = false;
+    let pumpTimer = 0;
+    const pump = () => {
+      pumpTimer = 0;
+      if (!atRest()) { pumpTimer = window.setTimeout(pump, 250); return; }
+      const el = queue.shift();
+      if (!el) { pumping = false; return; }
+      makeBeam(el);
+      pumpTimer = window.setTimeout(pump, 500);
+    };
+    const prep = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      prep.unobserve(e.target);
+      queue.push(e.target as HTMLElement);
+      if (!pumping) { pumping = true; pumpTimer = window.setTimeout(pump, 0); }
+    }), { rootMargin: '0px 0px 200% 0px' });
+    if (!still && !lowEnd) imgs.forEach((el) => prep.observe(el));
+
+    const finishInk = (el: HTMLElement) => {
+      const b = beams.get(el) ?? null;
+      beams.set(el, null);
+      el.classList.add('is-lit');
+      if (!b) return;
+      // the canvas now shows the plain colour picture: it fades off the real one, and is taken away once the page is at rest
+      b.canvas.style.transition = 'opacity 0.35s ease';
+      b.canvas.style.opacity = '0';
+      const kill = () => { if (!atRest()) { window.setTimeout(kill, 300); return; } b.destroy(); };
+      window.setTimeout(kill, 400);
+    };
+    const playInk = (el: HTMLElement) => {
+      if (played.has(el) || still || lowEnd) return;
+      if (!beams.get(el)) makeBeam(el);   // not made ahead (a jump straight to the picture): now
+      played.add(el);
+      const late = el.getBoundingClientRect().top < window.innerHeight * 0.35;   // already well into view: a shorter run
+      const dur = (touch ? 2 : 2.6) * (late ? 0.6 : 1);
+      const go = (tries = 0) => {
+        const beam = beams.get(el);
+        if (beam && !beam.isReady() && tries < 60) { requestAnimationFrame(() => go(tries + 1)); return; }
+        if (!beam || !beam.isReady()) { finishInk(el); return; }
+        const proxy = { p: 0 };
+        gsap.to(proxy, { p: 1, duration: dur, delay: 0.1, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: () => finishInk(el) });
+      };
+      go();
+    };
+
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); playInk(e.target as HTMLElement); }
     }), { rootMargin: '0px 0px -30% 0px' });   // a picture comes in when its top is at eye level, not as it barely enters
     imgs.forEach((el) => io.observe(el));
-    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+    document.addEventListener('astro:before-swap', () => {
+      io.disconnect();
+      prep.disconnect();
+      clearTimeout(pumpTimer);
+      window.removeEventListener('scroll', onScr);
+      beams.forEach((b) => b?.destroy());
+      beams.clear();
+    }, { once: true });
   }
 
 
