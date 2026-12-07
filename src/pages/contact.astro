@@ -552,7 +552,7 @@ const EMAIL = CONTACT_EMAIL;
     const progress = document.getElementById('cp-progress')!;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const D = reduce ? 0.01 : 0.75;
+    const D = reduce ? 0.01 : 1;
     let intent: Intent | null = null;
     let index = 0;
     let busy = false;

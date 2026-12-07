@@ -159,8 +159,8 @@ const services = [
 			const triggers: ScrollTrigger[] = [];
 			items.forEach((item) => {
 				gsap.set(item, { ...dim, y: 48 });
-				const show = () => gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.675, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } });
-				const leave = (dir: 1 | -1) => gsap.to(item, { ...dim, y: -48 * dir, duration: 0.6, ease: 'power3.out', overwrite: true });
+				const show = () => gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } });
+				const leave = (dir: 1 | -1) => gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true });
 				triggers.push(ScrollTrigger.create({
 					trigger: item, start: 'top 68%', end: 'bottom 32%',
 					onEnter: show, onEnterBack: show, onLeave: () => leave(1), onLeaveBack: () => leave(-1),

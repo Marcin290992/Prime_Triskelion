@@ -225,7 +225,7 @@ const SERVICES = [
     const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li, .sg-cta'));
     if (!still) {
       cards.forEach((c) => {
-        gsap.set(words(c), touch ? { opacity: 0, y: 14 } : { opacity: 0, filter: 'blur(5px)', y: 14 });
+        gsap.set(words(c), touch ? { opacity: 0, y: 14 } : { opacity: 0, filter: 'blur(8px)', y: 14 });
         const img = c.querySelector<HTMLImageElement>('img');
       });
     }
@@ -302,23 +302,23 @@ const SERVICES = [
       // show its torn edge and colours).
       if (weak) {
         // a plain entrance: the picture fades in, the words follow it (nothing is drawn on a canvas)
-        gsap.fromTo(img, { filter: 'grayscale(1) brightness(0.3)' }, { filter: 'grayscale(0) brightness(1)', duration: 0.6, ease: 'power1.out', clearProps: 'filter', onStart: () => img.classList.add('is-lit') });
-        gsap.to(w, { ...into, duration: 0.525, stagger: 0.045, delay: 0.188 });
+        gsap.fromTo(img, { filter: 'grayscale(1) brightness(0.3)' }, { filter: 'grayscale(0) brightness(1)', duration: 0.8, ease: 'power1.out', clearProps: 'filter', onStart: () => img.classList.add('is-lit') });
+        gsap.to(w, { ...into, duration: 0.7, stagger: 0.06, delay: 0.25 });
         return;
       }
       if (!beams[i]) make(i);   // not made ahead (a jump straight to the card): now
       played.add(i);
       const beam = beams[i];
-      if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.413, stagger: 0.041 }); return; }
+      if (!beam) { finish(); gsap.to(w, { ...into, duration: 0.55, stagger: 0.055 }); return; }
       beam.setProgress(0);
       const proxy = { p: 0 };
       const k = touch ? 2 / 2.6 : 1;   // the light's way takes 2 s on a phone / tablet, 2.6 s on a desktop; the words keep their places in it
       gsap.timeline()
-        .to(proxy, { p: 1, duration: 1.95 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
+        .to(proxy, { p: 1, duration: 2.6 * k, ease: 'power2.inOut', onUpdate: () => beam.setProgress(proxy.p), onComplete: finish }, 0)
         // the words come down with the light: the name as the front passes the middle, then the line, then the points
-        .to(title, { ...into, duration: 0.637 }, 0.9 * k)
-        .to(lead, { ...into, duration: 0.562 }, 1.16 * k)
-        .to(points, { ...into, duration: 0.45, stagger: 0.12 }, 1.39 * k);
+        .to(title, { ...into, duration: 0.85 }, 1.2 * k)
+        .to(lead, { ...into, duration: 0.75 }, 1.55 * k)
+        .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 1.85 * k);
     }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
     if (!still) cards.forEach((c) => { seen.observe(c); prep.observe(c); });

@@ -241,7 +241,7 @@
 			// then each piece comes in on its own, on the clock
 			section.querySelectorAll<HTMLElement>('[data-cal-in]').forEach((el) => {
 				gsap.fromTo(el, { y: 28, autoAlpha: 0 },
-					{ y: 0, autoAlpha: 1, duration: 0.675, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+					{ y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
 			});
 		}, section);
 		offs.push(() => ctx.revert());
