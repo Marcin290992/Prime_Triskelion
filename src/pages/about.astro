@@ -756,7 +756,7 @@ import portrait from '../img/portrait-top.webp';
         want = v;
         tween?.kill();
         // once the tiles are together the colour comes at once and in 1.2 s (it was 2.8 s after a 0.4 s wait), on every device
-        tween = gsap.to(state, { g: v ? 0 : 1, duration: v ? 1.2 : 0.5, delay: v ? 0.1 : 0, ease: 'sine.inOut', onUpdate: apply });
+        tween = gsap.to(state, { g: v ? 0 : 1, duration: v ? 0.7 : 0.5, delay: 0, ease: 'sine.inOut', onUpdate: apply });
       },
       kill() {
         tween?.kill();
@@ -846,7 +846,7 @@ import portrait from '../img/portrait-top.webp';
         // With the tiles the portrait is held a little longer than without (a finger flick used to run through the whole assembly in an
         // instant; 1.7 screens was too long to be held on a phone, 1.1 is enough with the smoothing), and the smoothing keeps a fast swipe
         // from jumping the tiles.
-        end: () => `+=${stableVh() * (tiles ? 1.1 : 0.7)}`,
+        end: () => `+=${stableVh() * (tiles ? 1.6 : 0.7)}`,
         pin: true,
         scrub: tiles ? 0.8 : true,
         invalidateOnRefresh: true,
@@ -913,7 +913,7 @@ import portrait from '../img/portrait-top.webp';
     if (tiles) {
       const EARLY = 0.55; // the tiles start when the section is 55% on screen: after the light has passed the portrait (0.4 was while it was still lit), before the dark sets in (0.75)
       // the pin holds only for the tiles (the copy is on the clock now): it lets go just after they are together
-      const tilesLen = () => pinDist() * 0.75 + (staged ? window.innerHeight * 0.1 : 0);
+      const tilesLen = () => pinDist() * 1.05 + (staged ? window.innerHeight * 0.1 : 0);
       _acPin = ScrollTrigger.create({
         trigger: section, start: 'top top', end: () => `+=${tilesLen() + window.innerHeight * 0.15}`, pin: true, invalidateOnRefresh: true,
       });
@@ -922,7 +922,7 @@ import portrait from '../img/portrait-top.webp';
       addTiles(tilesTl, 0, 1, copyFollows);
       _acTiles = ScrollTrigger.create({
         animation: tilesTl, trigger: section, start: staged ? 0 : `top ${(1 - EARLY) * 100}%`,
-        end: staged ? () => pinDist() * 0.75 + window.innerHeight * 0.1 : () => `+=${pinDist() * 0.75 + window.innerHeight * EARLY}`, scrub: 1, invalidateOnRefresh: true,
+        end: staged ? () => pinDist() * 1.05 + window.innerHeight * 0.1 : () => `+=${pinDist() * 1.05 + window.innerHeight * EARLY}`, scrub: 1, invalidateOnRefresh: true,
       });
     } else {
       _acST = ScrollTrigger.create({

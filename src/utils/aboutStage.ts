@@ -166,11 +166,11 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 	const step = (dir: 1 | -1) => {
 		if (!ready || dead || menuOpen()) return;
 		if (on) {
+			// While the scene plays forward the scroll does not touch its pace (no hurrying, no turning back): it runs to the tiles
+			// on the clock. (Pause / Skip, the buttons, stay.)
+			if (tween && heading === 1 && !tween.paused()) return;
 			if (dir > 0) {
-				if (tween && heading === 1) {
-					if (tween.paused()) { tween.paused(false); labelPause(); }   // paused: a gesture goes on at the same pace
-					else tween.timeScale(C.hurry);                                // already running: hurry it on
-				}
+				if (tween && heading === 1) { tween.paused(false); labelPause(); }   // paused: a gesture goes on at the same pace
 				else play(1);
 			} else play(0);
 		} else if (dir < 0) engage();
