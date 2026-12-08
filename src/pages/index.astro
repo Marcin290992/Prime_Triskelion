@@ -39,6 +39,7 @@ import CtaSection from '../components/sections/CtaSection.astro';
 		/* Process: desktop gets the split layout (ProcessSplitSection), phones and tablets the stacking cards (ShowcaseSection). */
 		@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) { #showcase { display: none !important; } }
 		html.intro-hold { overflow: hidden !important; }
+		html.pt-intro-lock { overflow: hidden !important; }
 		.home-flow { pointer-events: none; }
 		.home-flow > :not(#manifesto) { pointer-events: auto; }
 		/* Desktop: the hero stays put for one more screen while it goes out
@@ -238,5 +239,39 @@ import CtaSection from '../components/sections/CtaSection.astro';
 		document.addEventListener('astro:page-load', () => {
 			initHome();
 		});
+	</script>
+
+	<script>
+		// The page cannot be scrolled while the opening (the hero's intro) plays: it is released when the hero marks pt-intro-done, or
+		// after a safety time, and always on leaving the page.
+		let _lockOff: (() => void) | null = null;
+		function lockDuringIntro() {
+			_lockOff?.();
+			const hero = document.getElementById('hero');
+			if (!hero || hero.classList.contains('pt-intro-done') || window.scrollY > 40) return;
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+			const root = document.documentElement;
+			const lenis = () => (window as any).__lenis;
+			root.classList.add('pt-intro-lock');
+			lenis()?.stop?.();
+			let done = false;
+			const release = () => {
+				if (done) return;
+				done = true;
+				root.classList.remove('pt-intro-lock');
+				lenis()?.start?.();
+				mo.disconnect();
+				clearTimeout(safety);
+				_lockOff = null;
+			};
+			const mo = new MutationObserver(() => { if (hero.classList.contains('pt-intro-done')) release(); });
+			mo.observe(hero, { attributes: true, attributeFilter: ['class'] });
+			const safety = window.setTimeout(release, 8000);
+			// Lenis may start a moment after this runs (it is made on page-load too): keep it stopped while the lock holds
+			const again = window.setTimeout(() => { if (!done) lenis()?.stop?.(); }, 300);
+			_lockOff = () => { clearTimeout(again); release(); };
+		}
+		document.addEventListener('astro:page-load', lockDuringIntro);
+		document.addEventListener('astro:before-swap', () => _lockOff?.());
 	</script>
 </Layout>
