@@ -756,7 +756,7 @@ import portrait from '../img/portrait-top.webp';
         want = v;
         tween?.kill();
         // once the tiles are together the colour comes at once and in 1.2 s (it was 2.8 s after a 0.4 s wait), on every device
-        tween = gsap.to(state, { g: v ? 0 : 1, duration: v ? 0.55 : 0.4, delay: 0, ease: 'sine.inOut', onUpdate: apply });
+        tween = gsap.to(state, { g: v ? 0 : 1, duration: v ? 1.2 : 0.5, delay: v ? 0.1 : 0, ease: 'sine.inOut', onUpdate: apply });
       },
       kill() {
         tween?.kill();
@@ -810,7 +810,7 @@ import portrait from '../img/portrait-top.webp';
         gsap.killTweensOf(tiles.canvas);
         if (yes) {
           gsap.set(img, { opacity: 1 });
-          gsap.to(tiles.canvas, { opacity: 0, duration: 0.3, ease: 'sine.inOut' });
+          gsap.to(tiles.canvas, { opacity: 0, duration: 0.45, ease: 'sine.inOut' });
           colour?.on(true);
         } else {
           gsap.set(tiles.canvas, { opacity: 1 });
@@ -818,7 +818,7 @@ import portrait from '../img/portrait-top.webp';
           colour?.on(false);
         }
       };
-      tl.fromTo(proxy, { a: 0 }, { a: 1, duration: dur, ease: 'sine.inOut', onUpdate: () => { tiles.setProgress(proxy.a); onProg?.(proxy.a); if (proxy.a >= 0.999) join(true); else if (proxy.a < 0.97) join(false); } }, start)
+      tl.fromTo(proxy, { a: 0 }, { a: 1, duration: dur, ease: 'none', onUpdate: () => { tiles.setProgress(proxy.a); onProg?.(proxy.a); if (proxy.a >= 0.999) join(true); else if (proxy.a < 0.97) join(false); } }, start)
         // (a quiet stretch where the tiles used to fade with the scroll: the timeline, and so the scroll it spans, keeps its length)
         .to({}, { duration: 0.18 }, start + dur);
     };
@@ -827,9 +827,7 @@ import portrait from '../img/portrait-top.webp';
     // while it builds itself from tiles, then released. The copy is plain
     // text under it, and the page scrolls on normally.
     if (window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches) {
-      // The tiles build on the CLOCK, not with the scroll: a fast swipe cannot speed them up (cinematic). The scroll only starts them
-      // (and plays them back when the visitor returns above the portrait).
-      const mtl = gsap.timeline({ defaults: { ease: 'sine.inOut' }, paused: true });
+      const mtl = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
       // Real blur, kept cheap: it lives on the <img> in a single filter chain
       // (with the grayscale/brightness), so the masked container only ever
       // animates opacity and is never re-rasterised per frame.
@@ -841,8 +839,8 @@ import portrait from '../img/portrait-top.webp';
           { filter: 'grayscale(1) contrast(1.1) brightness(0) blur(20px)', scale: 1.08 },
           { filter: 'grayscale(1) contrast(1.1) brightness(0.9) blur(0px)', scale: 1, duration: 1, ease: 'power2.out' }, 0);
       }
-      mtl.timeScale(tiles ? 0.3 : 1);
       _acST = ScrollTrigger.create({
+        animation: mtl,
         trigger: photo,
         start: 'top top',
         // With the tiles the portrait is held a little longer than without (a finger flick used to run through the whole assembly in an
@@ -850,7 +848,7 @@ import portrait from '../img/portrait-top.webp';
         // from jumping the tiles.
         end: () => `+=${stableVh() * (tiles ? 1.1 : 0.7)}`,
         pin: true,
-        onEnter: () => { mtl.play(); }, onEnterBack: () => { mtl.play(); }, onLeaveBack: () => { mtl.reverse(); },
+        scrub: tiles ? 0.8 : true,
         invalidateOnRefresh: true,
         onUpdate: tiles ? undefined : (self) => { if (self.progress > 0.7) colour?.on(true); else if (self.progress < 0.5) colour?.on(false); },
       });
@@ -920,14 +918,11 @@ import portrait from '../img/portrait-top.webp';
         trigger: section, start: 'top top', end: () => `+=${tilesLen() + window.innerHeight * 0.15}`, pin: true, invalidateOnRefresh: true,
       });
       // the tiles: early; they drive the copy (copyFollows) and the colour (join)
-      // on the CLOCK (about 3.4 s to come together), not with the scroll: a fast wheel cannot speed it up, it is cinematic
-      const tilesTl = gsap.timeline({ paused: true });
+      const tilesTl = gsap.timeline();
       addTiles(tilesTl, 0, 1, copyFollows);
-      tilesTl.timeScale(0.3);
       _acTiles = ScrollTrigger.create({
-        trigger: section, start: staged ? 0 : `top ${(1 - EARLY) * 100}%`,
-        end: staged ? () => pinDist() * 0.75 + window.innerHeight * 0.1 : () => `+=${pinDist() * 0.75 + window.innerHeight * EARLY}`, invalidateOnRefresh: true,
-        onEnter: () => { tilesTl.play(); }, onEnterBack: () => { tilesTl.play(); }, onLeaveBack: () => { tilesTl.reverse(); },
+        animation: tilesTl, trigger: section, start: staged ? 0 : `top ${(1 - EARLY) * 100}%`,
+        end: staged ? () => pinDist() * 0.75 + window.innerHeight * 0.1 : () => `+=${pinDist() * 0.75 + window.innerHeight * EARLY}`, scrub: 1, invalidateOnRefresh: true,
       });
     } else {
       _acST = ScrollTrigger.create({
