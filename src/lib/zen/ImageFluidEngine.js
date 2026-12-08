@@ -418,17 +418,30 @@ function create(element, config) {
 
   const start = performance.now();
 
+  // No film grain (amount 0): its full-size noise pass is skipped altogether, on every frame and the 40 settling passes at the start.
+  const grainOn = () => config.grain.amount > 0;
   const settleGrain = () => {
+    if (!grainOn()) return;
     for (let i = 0; i < 40; i++) grain(0);
   };
+  // A picture whose fluid has settled (no pointer movement for 4 s) and that has not moved or been resized is not drawn again.
+  let drawn = false;
+  let lastPy = "";
+  let lastSize = "";
 
   function tick() {
     const now = performance.now();
     resize();
+    const py = element.style.getPropertyValue("--py");
+    const size = canvas.width + "x" + canvas.height;
+    if (drawn && !grainOn() && now - pointer.lastMove > 4000 && py === lastPy && size === lastSize) return;
+    lastPy = py;
+    lastSize = size;
     if (fluidProgram) simulate(now);
     if (!frameCount) settleGrain();
-    grain((now - start) / 1000);
+    if (grainOn()) grain((now - start) / 1000);
     present();
+    drawn = true;
   }
 
   let visible = false;

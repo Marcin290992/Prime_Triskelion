@@ -158,6 +158,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	import { onReady } from '../../utils/onReady';
 	import { initImageParallax } from '../../utils/imageParallax';
 	import { initScrollGrow } from '../../utils/scrollGrow';
+	import { initFluidFrames } from '../../utils/fluidFrames';
 	gsap.registerPlugin(ScrollTrigger);
 
 	let _off: (() => void) | null = null;
@@ -187,6 +188,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 		// As each picture comes up the screen it grows from a little smaller to full size (tied to the scroll, nothing to wait for).
 		offs.push(initScrollGrow(Array.from(section.querySelectorAll<HTMLElement>('.sw__frame'))));
+		offs.push(initFluidFrames(Array.from(section.querySelectorAll<HTMLElement>('.sw__frame'))));
 
 		gsap.set(heads, { y: 24, autoAlpha: 0 });
 		gsap.to(heads, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: heads[0], start: 'top 72%', once: true } });

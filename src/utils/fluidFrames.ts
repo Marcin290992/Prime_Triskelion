@@ -22,8 +22,8 @@ export function initFluidFrames(frames: HTMLElement[]): () => void {
 		if (!f) return;
 		if (!engines.has(f)) {
 			engines.set(f, new ImageFluidEngine(f, {
-				maxPixelRatio: 1.5,
-				fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: 0.5 },
+				maxPixelRatio: 1.25,
+				fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: 0.4 },
 				grain: { amount: 0, blend: 0 },
 			}));
 		}

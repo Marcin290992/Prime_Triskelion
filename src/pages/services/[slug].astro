@@ -310,6 +310,7 @@ const others = services.filter((s) => s.id !== service.id);
 	import { initBeamReveal } from '../../utils/beamReveal';
 	import { initImageParallax } from '../../utils/imageParallax';
 	import { initScrollGrow } from '../../utils/scrollGrow';
+	import { initFluidFrames } from '../../utils/fluidFrames';
 	gsap.registerPlugin(ScrollTrigger);
 
 	let _off: (() => void) | null = null;
@@ -331,6 +332,7 @@ const others = services.filter((s) => s.id !== service.id);
 		const wframes = Array.from(page.querySelectorAll<HTMLElement>('[data-sp-wframe]'));
 		offs.push(initImageParallax(wframes));
 		offs.push(initScrollGrow(wframes));
+		offs.push(initFluidFrames(wframes));
 
 		if (still) {
 			page.querySelectorAll('.sp-hero__img').forEach((i) => i.classList.add('is-lit'));
