@@ -491,7 +491,7 @@ function beginBlurIn(): void {
 		};
 		await gsap.to(value, {
 			opacity: 0,
-			duration: blur ? 0.35 : heavyPage && !reducedMotion() ? 0.45 : 0.2,
+			duration: blur ? 0.55 : heavyPage && !reducedMotion() ? 0.7 : 0.2,
 			ease: 'power2.out',
 			onUpdate: paint,
 		});
