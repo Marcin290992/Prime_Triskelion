@@ -4,38 +4,9 @@
 // Hover / focus / tap on a name changes the panel (nothing scrolls, so every service is on one screen).
 // The section is still pulled up into the manifesto's dark last screen (see ManifestoSection); the first row keeps the
 // .svc__row class because the opening (utils/introStage.ts) carries the page to it.
-const services = [
-	{
-		id: 'websites', name: 'Websites',
-		line: 'Written, designed and built to bring enquiries.',
-		items: ['Landing pages', 'Custom multi-page sites', 'Content you can edit yourself', 'SEO & performance built in', 'Connected to the tools you use'],
-	},
-	{
-		id: 'seo', name: 'SEO',
-		line: 'Found by the people already searching for you.',
-		items: ['Technical SEO audit & fixes', 'Search-intent & keyword research', 'Speed & Core Web Vitals', 'Local SEO & Google Business Profile', 'Monthly ranking & enquiry reports'],
-	},
-	{
-		id: 'automation', name: 'Automation',
-		line: 'Enquiries answered and followed up, without you.',
-		items: ['Forms that route and reply instantly', 'Online booking & calendar sync', 'Automated follow-ups & reminders', 'CRM & email-tool integration', 'Lead tracking, first click to client'],
-	},
-	{
-		id: 'identity', name: 'Identity',
-		line: 'A look that tells people you are worth the call.',
-		items: ['Naming & positioning', 'Logo & visual identity', 'Brand guidelines', 'Typography system', 'Print & digital collateral'],
-	},
-	{
-		id: 'motion', name: 'Motion',
-		line: 'Movement that guides the eye, never distracts it.',
-		items: ['Web animations & microinteractions', 'Scroll-based storytelling', 'Page transitions', 'Video editing & compositing', 'Interactive 3D elements'],
-	},
-	{
-		id: 'direction', name: 'Direction',
-		line: 'Clear thinking on what to say, and to whom.',
-		items: ['Strategy workshops', 'Competitor & market analysis', 'Content & UX strategy', 'Creative brief development', 'Launch & growth planning'],
-	},
-];
+import { Image } from 'astro:assets';
+import { serviceImages } from '../../data/serviceImages';
+import { services, hrefOfService } from '../../data/services';
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <!-- ═══════ SERVICES: the list and its panel ═══════ -->
@@ -71,61 +42,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 						<div class={`svc__panel${i === 0 ? ' is-active' : ''}`} role="tabpanel" id={`svc-panel-${s.id}`}
 							aria-labelledby={`svc-tab-${s.id}`} data-i={i} aria-hidden={i === 0 ? 'false' : 'true'}>
 							<div class="svc__art" aria-hidden="true">
-								{s.id === 'websites' && (
-									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
-										<rect x="70" y="30" width="260" height="180" rx="6" pathLength="1" class="d" />
-										<path d="M70 58H330" pathLength="1" class="d" />
-										<circle cx="86" cy="44" r="3" class="f" /><circle cx="98" cy="44" r="3" class="f" /><circle cx="110" cy="44" r="3" class="f" />
-										<path d="M92 90H230M92 108H196M92 126H214" pathLength="1" class="d" />
-										<rect x="92" y="150" width="84" height="26" rx="3" class="acc" pathLength="1" />
-										<rect x="256" y="82" width="54" height="94" rx="3" pathLength="1" class="d" />
-									</svg>
-								)}
-								{s.id === 'seo' && (
-									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
-										<path d="M60 200H340M60 200V40" pathLength="1" class="d" />
-										<path d="M80 170L140 140L200 150L260 96L320 56" pathLength="1" class="d" />
-										<circle cx="320" cy="56" r="6" class="dot" />
-										<circle cx="150" cy="96" r="30" pathLength="1" class="d" />
-										<path d="M172 118L196 142" pathLength="1" class="d" />
-									</svg>
-								)}
-								{s.id === 'automation' && (
-									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
-										<rect x="40" y="94" width="76" height="52" rx="4" pathLength="1" class="d" />
-										<rect x="162" y="94" width="76" height="52" rx="4" pathLength="1" class="d" />
-										<rect x="284" y="94" width="76" height="52" rx="4" pathLength="1" class="d" />
-										<path d="M116 120H162M238 120H284" pathLength="1" class="d" />
-										<path d="M150 112L162 120L150 128M272 112L284 120L272 128" />
-										<circle r="5" class="dot"><animateMotion dur="3.2s" repeatCount="indefinite" path="M78 120H322" /></circle>
-									</svg>
-								)}
-								{s.id === 'identity' && (
-									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
-										<path d="M200 38L262 146H138Z" pathLength="1" class="d" />
-										<path d="M138 146L200 202L262 146" pathLength="1" class="d" />
-										<circle cx="200" cy="128" r="52" pathLength="1" class="d" />
-										<circle cx="200" cy="96" r="5" class="dot" />
-									</svg>
-								)}
-								{s.id === 'motion' && (
-									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
-										<path d="M50 190C130 190 120 50 200 50S270 190 350 190" pathLength="1" class="d" />
-										<path d="M50 200H350" pathLength="1" class="d" />
-										<rect x="44" y="184" width="12" height="12" transform="rotate(45 50 190)" />
-										<rect x="344" y="184" width="12" height="12" transform="rotate(45 350 190)" />
-										<circle r="6" class="dot"><animateMotion dur="3.6s" repeatCount="indefinite" path="M50 190C130 190 120 50 200 50S270 190 350 190" /></circle>
-									</svg>
-								)}
-								{s.id === 'direction' && (
-									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
-										<circle cx="200" cy="120" r="90" pathLength="1" class="d" />
-										<circle cx="200" cy="120" r="56" pathLength="1" class="d" />
-										<circle cx="200" cy="120" r="22" pathLength="1" class="d" />
-										<path d="M200 20V50M200 190V220M100 120H130M270 120H300" pathLength="1" class="d" />
-										<circle cx="200" cy="120" r="5" class="dot" />
-									</svg>
-								)}
+								<Image class="svc__pic" src={serviceImages[s.id]} alt="" widths={[600, 900, 1200]} sizes="(min-width: 1025px) 40vw, 90vw" loading="lazy" decoding="async" />
 							</div>
 							<div class="svc__meta">
 								<p class="svc__lead">{s.line}</p>
@@ -135,7 +52,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 								{s.items.map((it) => <li class="label">{it}</li>)}
 							</ul>
 							<div class="svc__ctas">
-								<a href={`/services#${s.id}`} class="svc__cta svc__cta--solid">Explore {s.name}<span aria-hidden="true"> →</span></a>
+								<a href={hrefOfService(s)} class="svc__cta svc__cta--solid">Explore {s.name}<span aria-hidden="true"> →</span></a>
 								<a href="/contact" class="svc__cta">Start a project<span aria-hidden="true"> →</span></a>
 							</div>
 						</div>
@@ -159,12 +76,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.svc__body { padding: clamp(4.5rem, 10vh, 6.5rem) var(--site-gutter) 0; }
 	.svc__eyebrow { margin: 0 0 0.4rem; color: rgb(var(--c-cream) / 0.7); }
 	.svc__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: clamp(0.8rem, 2.4vh, 1.6rem); }
+	/* the same title as the other sections (Selected work, Calculator, Ways to work): Clash Display 600, tight, caps */
 	.svc__title {
-		margin: 0 0;
-		font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: 1.02;
-		font-size: clamp(1.5rem, min(4.2vw, 6vh), 3.4rem); letter-spacing: 0.005em;
+		margin: 0;
+		font-family: var(--f-display); font-weight: 600; text-transform: uppercase; line-height: 0.95; letter-spacing: -0.01em; text-wrap: balance;
+		font-size: clamp(2.2rem, min(5vw, 8vh), 5.4rem);
 	}
-	.svc__title em { font-style: normal; color: rgb(var(--c-red)); text-transform: none; }
+	.svc__title em { font-style: normal; color: rgb(var(--c-red)); text-transform: none; font-size: 1.05em; }
 
 	.svc__layout { display: grid; gap: clamp(1.8rem, 4vw, 3rem); }
 	@media (min-width: 1025px) { .svc__layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
@@ -196,16 +114,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	}
 	.svc__panel.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s, visibility 0s; }
 
-	.svc__art { aspect-ratio: 2 / 1; max-height: 16vh; border: 1px solid rgb(var(--c-cream) / 0.1); color: rgb(var(--c-cream) / 0.75);
+	.svc__art { position: relative; aspect-ratio: 5 / 2; max-height: 17vh; overflow: hidden; border: 1px solid rgb(var(--c-cream) / 0.1); color: rgb(var(--c-cream) / 0.75);
 		display: grid; place-items: center; }
-	.svc__art svg { width: 100%; height: 100%; }
-	.svc__art .d { stroke-dasharray: 1; stroke-dashoffset: 1; }
-	.svc__panel.is-active .svc__art .d { animation: svc-draw 1.3s cubic-bezier(.65, 0, .35, 1) 0.15s forwards; }
-	.svc__art .acc { stroke: rgb(var(--c-red)); }
-	.svc__art .dot { fill: rgb(var(--c-red)); stroke: none; }
-	.svc__art .f { fill: currentColor; stroke: none; }
-	@keyframes svc-draw { to { stroke-dashoffset: 0; } }
 
+	.svc__pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) brightness(0.45); transition: filter 0.8s ease; }
+	.svc__panel.is-active .svc__pic { filter: grayscale(0) brightness(0.9); }
 	.svc__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 	.svc__lead { margin: 0; font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.45; color: rgb(var(--c-cream) / 0.88); max-width: 46ch; }
 	.svc__count { color: rgb(var(--c-cream) / 0.5); white-space: nowrap; }
@@ -236,8 +149,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	@media (min-width: 1025px) and (max-height: 600px) { .svc__items { display: none; } }
 	@media (prefers-reduced-motion: reduce) {
 		.svc__panel, .svc__panel.is-active { transition: none; }
-		.svc__art .d { stroke-dashoffset: 0; animation: none !important; }
-	}
+		}
 </style>
 
 <script>

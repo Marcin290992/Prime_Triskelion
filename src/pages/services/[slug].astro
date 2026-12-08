@@ -1,0 +1,386 @@
+---
+// One page per service that has `page` in data/services.ts. The homepage panel grown into a page, in the site's own language:
+// a picture that the band of light brings to life, giant names, words that come out of a blur, outlined numbers, pictures that
+// wake up when they arrive. The template for every service page: change the data only.
+import Layout from '../../layouts/Layout.astro';
+import CtaSection from '../../components/sections/CtaSection.astro';
+import { Image } from 'astro:assets';
+import { services, withPages, hrefOfService } from '../../data/services';
+import desert from '../../img/unsplash/desert.jpg';
+import imgUnfall from '../../img/services/websites.jpg';
+import imgMousa from '../../img/process/development.jpg';
+import { serviceImages } from '../../data/serviceImages';
+
+export function getStaticPaths() {
+	return withPages.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const p = service.page!;
+const hero = serviceImages[service.id];
+const index = services.findIndex((s) => s.id === service.id);
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// The *word* in stars is the one lower-case red word.
+const headlineParts = p.headline.split(/\*(.+?)\*/);
+
+// Related work: stand-ins like the homepage's Selected work (Winds of Sinai is real, the other two are placeholders).
+const allWork = [
+	{ title: 'Winds of Sinai', sector: 'Travel brand · Sinai', tags: ['Identity', 'Website', 'SEO'], year: '2025', desc: 'A premium desert travel brand that had to compete globally without losing its soul.', img: desert, href: '/projects/winds-of-sinai/' },
+	{ title: 'UnfallFix24', sector: 'Claims platform · Germany', tags: ['Platform', 'Website', 'Automation'], year: '2025', desc: 'A clear, guided platform that takes a claim from first photo to filed case in minutes.', img: imgUnfall, href: '/projects' },
+	{ title: 'Mousa Export', sector: 'Export logistics · Egypt', tags: ['Platform', 'Website'], year: '2024', desc: 'A site that makes the range, the process and the contact obvious to buyers.', img: imgMousa, href: '/projects' },
+];
+const work = p.work.map((t) => allWork.find((w) => w.title === t)).filter((w): w is (typeof allWork)[number] => !!w);
+const others = services.filter((s) => s.id !== service.id);
+---
+
+<Layout title={`${service.name} — Prime Triskelion`} description={`${service.name}: ${service.line} ${service.result}`}>
+	<main id="service-page">
+
+		<!-- ═══ HERO: one screen. The picture waits dark; the band of light brings it up, the words follow it. ═══ -->
+		<section class="sp-hero" id="sp-hero">
+			<div class="sp-hero__frame" data-sp-frame aria-hidden="true">
+				<Image class="sp-hero__img" src={hero} alt="" widths={[900, 1400, 2000]} sizes="(min-width: 1025px) 70vw, 100vw" loading="eager" decoding="async" />
+			</div>
+			<div class="sp-hero__text">
+				<nav class="label sp-crumbs" aria-label="Breadcrumb" data-sp-in><a href="/services">Services</a><span aria-hidden="true"> / </span><span>{service.name}</span></nav>
+				<p class="label sp-count" data-sp-in>Service {pad(index + 1)} / {pad(services.length)}</p>
+				<h1 class="sp-h1" data-sp-in>{service.name}</h1>
+				<p class="sp-sub" data-sp-in>{headlineParts.map((part, i) => (i % 2 === 1 ? <em>{part}</em> : part))}</p>
+				<p class="sp-intro" data-sp-in>{p.intro}</p>
+				<div class="sp-ctas" data-sp-in>
+					<a href={`/contact?service=${service.id}`} class="sp-cta sp-cta--solid">Start a project<span aria-hidden="true"> →</span></a>
+					<a href="#included" class="sp-cta">What is included<span aria-hidden="true"> ↓</span></a>
+				</div>
+				<dl class="sp-facts" data-sp-in>
+					{p.facts.map((f) => (<div><dt class="label">{f.label}</dt><dd>{f.value}</dd></div>))}
+				</dl>
+			</div>
+		</section>
+
+		<!-- ═══ WHAT IS INCLUDED: big names, one under the other ═══ -->
+		<section class="sp-sec" id="included" aria-labelledby="sp-inc">
+			<p class="label sp-eyebrow" data-reveal>What is included</p>
+			<h2 class="sp-h2" id="sp-inc" data-reveal>Everything a site needs to <em>work</em>.</h2>
+			<ul class="sp-included">
+				{p.included.map((it, i) => (
+					<li data-reveal>
+						<span class="label sp-no">{pad(i + 1)}</span>
+						<h3 class="sp-name">{it.title}</h3>
+						<div class="sp-desc">
+							<p>{it.text}</p>
+							<p class="label sp-receives"><span>You get</span> {it.receives}</p>
+						</div>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<!-- ═══ HOW IT WORKS: outlined numbers ═══ -->
+		<section class="sp-sec" aria-labelledby="sp-how">
+			<p class="label sp-eyebrow" data-reveal>How it works</p>
+			<h2 class="sp-h2" id="sp-how" data-reveal>Four steps, <em>one</em> person.</h2>
+			<ol class="sp-steps" data-sp-steps>
+				{p.steps.map((s, i) => (
+					<li data-reveal>
+						<span class="sp-big" aria-hidden="true">{pad(i + 1)}</span>
+						<h3 class="sp-h3">{s.title}</h3>
+						<p>{s.text}</p>
+					</li>
+				))}
+			</ol>
+		</section>
+
+		<!-- ═══ WHO IT IS FOR ═══ -->
+		<section class="sp-sec sp-fit" aria-labelledby="sp-fit">
+			<h2 class="sp-h2" id="sp-fit" data-reveal>Is this <em>for</em> you?</h2>
+			<div class="sp-fit__cols">
+				<div data-reveal>
+					<p class="label sp-eyebrow">It is for</p>
+					<ul>{p.forWho.map((t) => <li>{t}</li>)}</ul>
+				</div>
+				<div data-reveal>
+					<p class="label sp-eyebrow">It is not for</p>
+					<ul class="is-not">{p.notFor.map((t) => <li>{t}</li>)}</ul>
+				</div>
+			</div>
+		</section>
+
+		<!-- ═══ RELATED WORK: grey until it arrives ═══ -->
+		<section class="sp-sec" aria-labelledby="sp-work">
+			<p class="label sp-eyebrow" data-reveal>Related work</p>
+			<h2 class="sp-h2" id="sp-work" data-reveal>Proof, <em>not</em> promises.</h2>
+			<div class="sp-work">
+				{work.map((w, i) => (
+					<article data-sp-card>
+						<a class="sp-work__frame" href={w.href} tabindex="-1" aria-label={`Open ${w.title}`} data-sp-wframe>
+							<Image src={w.img} alt="" widths={[600, 900, 1400]} sizes="(min-width: 1025px) 32vw, 94vw" loading="lazy" decoding="async" />
+						</a>
+						<p class="label sp-work__no" data-reveal>{`Case ${pad(i + 1)} / ${pad(work.length)}`}</p>
+						<h3 class="sp-h3" data-reveal><a href={w.href}>{w.title}</a></h3>
+						<p data-reveal>{w.desc}</p>
+						<ul class="sp-chips" aria-label="Services" data-reveal>{w.tags.map((t) => <li class="label">{t}</li>)}<li class="label">{w.year}</li></ul>
+					</article>
+				))}
+			</div>
+			<a class="sp-link" href="/projects">All projects <span aria-hidden="true">→</span></a>
+		</section>
+
+		<!-- ═══ PRICE ═══ -->
+		<section class="sp-price" data-reveal>
+			<p class="label">Starting at</p>
+			<p class="sp-price__big">{p.facts[0].value}</p>
+			<p class="sp-price__text">{p.priceHint}</p>
+			<a class="sp-link" href="/#offers">See all ways to work <span aria-hidden="true">→</span></a>
+		</section>
+
+		<!-- ═══ FAQ ═══ -->
+		<section class="sp-sec" aria-labelledby="sp-faq">
+			<p class="label sp-eyebrow" data-reveal>Good to know</p>
+			<h2 class="sp-h2" id="sp-faq" data-reveal>Questions <em>before</em> we start.</h2>
+			<div class="sp-faq">
+				{p.faqs.map((f) => (
+					<details data-reveal>
+						<summary><span>{f.q}</span><span class="sp-faq__icon" aria-hidden="true"></span></summary>
+						<p>{f.a}</p>
+					</details>
+				))}
+			</div>
+		</section>
+
+		<!-- ═══ THE OTHER SERVICES ═══ -->
+		<section class="sp-sec sp-others" aria-labelledby="sp-others">
+			<h2 class="label sp-eyebrow" id="sp-others" data-reveal>The other services</h2>
+			<ul>
+				{others.map((s) => (
+					<li data-reveal><a href={hrefOfService(s)}><span>{s.name}</span><span aria-hidden="true">→</span></a></li>
+				))}
+			</ul>
+		</section>
+
+	</main>
+	<CtaSection />
+</Layout>
+
+<style>
+	#service-page { background: rgb(var(--c-bg)); color: rgb(var(--c-cream)); padding: 0 var(--site-gutter); box-sizing: border-box; overflow-x: clip; }
+	#service-page :global(em) { font-style: normal; color: rgb(var(--c-red)); text-transform: none; }
+	#service-page p { color: rgb(var(--c-cream) / 0.8); line-height: 1.55; }
+	#service-page :global(.label) { color: rgb(var(--c-cream) / 0.65); }
+
+	/* ── Hero: one screen, sized by its height so it fits any laptop ── */
+	.sp-hero {
+		position: relative; min-height: 100svh; box-sizing: border-box; display: flex; align-items: flex-end;
+		margin: 0 calc(var(--site-gutter) * -1); padding: clamp(6.5rem, 13vh, 8.5rem) var(--site-gutter) clamp(4.5rem, 9vh, 6rem);
+	}
+	/* the picture melts into the black on its left; it waits dark and grey until the light brings it up (script) */
+	.sp-hero__frame {
+		position: absolute; top: 0; bottom: 0; right: 0; width: min(78%, 1300px); overflow: hidden; background: #000; z-index: 0;
+		-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%); mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+	}
+	.sp-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+	.sp-hero__frame::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.35) 38%, transparent 70%); }
+	@media (prefers-reduced-motion: no-preference) { .sp-hero__img:not(.is-lit) { filter: grayscale(1) brightness(0.3); } }
+	@media (max-width: 1024px) {
+		.sp-hero__frame { width: 100%; height: 62svh; bottom: auto; -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); }
+		.sp-hero { align-items: flex-end; }
+	}
+	.sp-hero__text { position: relative; z-index: 3; width: 100%; max-width: 62rem; }
+	.sp-crumbs { margin: 0 0 0.4rem; }
+	.sp-crumbs a { color: inherit; text-decoration: none; border-bottom: 1px solid rgb(var(--c-cream) / 0.25); }
+	.sp-crumbs a:hover { color: rgb(var(--c-cream)); }
+	.sp-count { margin: 0 0 clamp(0.3rem, 1.4vh, 0.9rem); }
+	.sp-h1 {
+		margin: 0; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: 0.92; letter-spacing: 0.005em;
+		font-size: clamp(3.2rem, min(14vw, 25vh), 14rem);
+	}
+	.sp-sub { word-spacing: 0.06em; margin: clamp(0.3rem, 1.4vh, 1rem) 0 clamp(0.6rem, 1.8vh, 1.2rem); font-family: var(--f-display); font-weight: 600; text-transform: uppercase; line-height: 1.05; font-size: clamp(1.1rem, min(2.4vw, 4.2vh), 2.2rem); color: rgb(var(--c-cream)) !important; max-width: 24ch; }
+	.sp-intro { margin: 0 0 clamp(0.9rem, 2.4vh, 1.6rem); max-width: 48ch; font-size: clamp(0.95rem, min(1.2vw, 2.4vh), 1.15rem); }
+	.sp-ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: clamp(0.9rem, 3vh, 1.8rem); }
+	.sp-cta {
+		display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.3rem; text-decoration: none;
+		font-family: var(--f-body); font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase;
+		color: rgb(var(--c-cream)); border: 1px solid rgb(var(--c-cream) / 0.35); background: rgb(0 0 0 / 0.35); transition: background 0.3s, color 0.3s, border-color 0.3s;
+	}
+	.sp-cta:hover { border-color: rgb(var(--c-cream)); }
+	.sp-cta--solid { background: rgb(var(--c-cream)); color: #000; border-color: rgb(var(--c-cream)); }
+	.sp-cta--solid:hover { background: transparent; color: rgb(var(--c-cream)); }
+	.sp-cta:focus-visible, .sp-link:focus-visible, .sp-others a:focus-visible, .sp-faq summary:focus-visible, .sp-work a:focus-visible { outline: 1px solid rgb(var(--c-cream) / 0.7); outline-offset: 4px; }
+	.sp-facts { display: flex; flex-wrap: wrap; gap: 0.8rem 2.4rem; margin: 0; padding-top: clamp(0.7rem, 1.8vh, 1.2rem); border-top: 1px solid rgb(var(--c-cream) / 0.2); }
+	.sp-facts dt { margin-bottom: 0.2rem; }
+	.sp-facts dd { word-spacing: 0.08em; margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(0.95rem, 2.4vh, 1.2rem); }
+
+	/* ── The sections ── */
+	.sp-sec { padding: clamp(4rem, 8vw, 8rem) 0 0; }
+	.sp-eyebrow { margin: 0 0 0.7rem; }
+	.sp-h2 { margin: 0 0 clamp(1.6rem, 3.4vw, 3rem); font-family: var(--f-display); font-weight: 600; text-transform: uppercase; line-height: 0.95; letter-spacing: -0.01em; text-wrap: balance; font-size: clamp(2.2rem, 5vw, 5rem); }
+	.sp-h2 em { font-size: 1.05em; }
+	.sp-h3 { margin: 0 0 0.4rem; font-family: var(--f-display); font-weight: 600; word-spacing: 0.08em; letter-spacing: 0.01em; font-size: clamp(1.1rem, 1.8vw, 1.5rem); line-height: 1.15; }
+	.sp-h3 a { color: inherit; text-decoration: none; }
+
+	/* included: giant names; the line under each darkens a little when another is hovered */
+	.sp-included { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(var(--c-cream) / 0.18); }
+	.sp-included li { display: grid; grid-template-columns: 1fr; gap: 0.6rem 2rem; align-items: baseline; padding: clamp(1.1rem, 2.4vw, 2rem) 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.18); transition: opacity 0.4s ease; }
+	@media (min-width: 900px) { .sp-included li { grid-template-columns: 3rem minmax(0, 1.25fr) minmax(0, 1fr); } }
+	.sp-included:hover li { opacity: 0.45; }
+	.sp-included:hover li:hover { opacity: 1; }
+	.sp-no { color: rgb(var(--c-red)) !important; }
+	.sp-name { margin: 0; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: 1.02; font-size: clamp(1.7rem, 4.2vw, 3.8rem); }
+	.sp-desc p { margin: 0 0 0.6rem; font-size: 0.98rem; }
+	.sp-receives { margin: 0 !important; }
+	.sp-receives span { color: rgb(var(--c-red)); margin-right: 0.6em; }
+
+	/* steps: the number is only an outline */
+	.sp-steps { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgb(var(--c-cream) / 0.18); }
+	@media (min-width: 900px) { .sp-steps { grid-template-columns: repeat(4, 1fr); } .sp-steps li + li { border-left: 1px solid rgb(var(--c-cream) / 0.14); padding-left: clamp(0.8rem, 1.6vw, 1.6rem); } }
+	@media (max-width: 899px) { .sp-steps li { border-bottom: 1px solid rgb(var(--c-cream) / 0.14); } }
+	.sp-steps li { padding: clamp(1rem, 2vw, 1.8rem) clamp(0.6rem, 1.2vw, 1.2rem) clamp(1.2rem, 2.4vw, 2rem) 0; }
+	.sp-big {
+		display: block; margin-bottom: 0.4rem; font-family: var(--f-display); font-weight: 700; line-height: 0.9; font-size: clamp(4rem, 9vw, 9rem);
+		color: transparent; -webkit-text-stroke: 1px rgb(var(--c-cream) / 0.4); transition: -webkit-text-stroke-color 0.4s ease, color 0.4s ease;
+	}
+	.sp-steps li:hover .sp-big { -webkit-text-stroke-color: rgb(var(--c-red)); }
+	.sp-steps p { margin: 0; font-size: 0.95rem; }
+
+	/* for / not for */
+	.sp-fit__cols { display: grid; gap: clamp(1.6rem, 3vw, 3rem); }
+	@media (min-width: 768px) { .sp-fit__cols { grid-template-columns: 1fr 1fr; } }
+	.sp-fit ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(var(--c-cream) / 0.18); }
+	.sp-fit li { word-spacing: 0.08em; letter-spacing: 0.01em; padding: 1rem 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.18); font-family: var(--f-display); font-weight: 600; font-size: clamp(1.05rem, 1.8vw, 1.45rem); line-height: 1.25; color: rgb(var(--c-cream)); }
+	.sp-fit li::before { content: '+'; color: rgb(var(--c-red)); margin-right: 0.8rem; font-family: var(--f-body); }
+	.sp-fit .is-not li { color: rgb(var(--c-cream) / 0.5); }
+	.sp-fit .is-not li::before { content: '–'; color: rgb(var(--c-cream) / 0.4); }
+
+	/* work: grey and dark until the picture arrives, then it comes alive */
+	.sp-work { display: grid; gap: clamp(1.8rem, 3vw, 2.6rem); }
+	@media (min-width: 900px) { .sp-work { grid-template-columns: repeat(3, 1fr); } .sp-work > :nth-child(2) { margin-top: clamp(2rem, 5vw, 5rem); } }
+	.sp-work__frame { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #000; margin-bottom: 1rem; position: relative; }
+	.sp-work__frame :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 1.4s ease, transform 0.8s ease; }
+	@media (prefers-reduced-motion: no-preference) {
+		.sp-work__frame :global(img) { scale: 1.12; translate: 0 calc(var(--py, 0) * 1%); will-change: translate; }
+		article:not(.is-lit) .sp-work__frame :global(img) { filter: grayscale(1) brightness(0.3); }
+	}
+	.sp-work__frame:hover :global(img) { transform: scale(1.04); }
+	.sp-work__no { margin: 0 0 0.3rem; }
+	.sp-work p { margin: 0 0 0.7rem; font-size: 0.95rem; }
+	.sp-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+	.sp-chips li { padding: 0.25rem 0.55rem; border: 1px solid rgb(var(--c-cream) / 0.2); }
+	.sp-link {
+		display: inline-block; margin-top: 1.6rem; padding: 0.4rem 0; font-family: var(--f-body); font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase;
+		color: rgb(var(--c-cream)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-cream) / 0.3); transition: border-color 0.3s;
+	}
+	.sp-link:hover { border-color: rgb(var(--c-red)); }
+
+	/* price: one big number */
+	.sp-price { margin-top: clamp(4rem, 8vw, 8rem); padding: clamp(1.6rem, 3vw, 2.6rem) 0; border-top: 1px solid rgb(var(--c-cream) / 0.18); border-bottom: 1px solid rgb(var(--c-cream) / 0.18); display: grid; gap: 0.4rem 3rem; align-items: end; }
+	@media (min-width: 900px) { .sp-price { grid-template-columns: auto 1fr auto; } .sp-price > .label { grid-column: 1 / -1; } }
+	.sp-price__big { margin: 0; font-family: var(--f-display); font-weight: 700; line-height: 0.95; font-size: clamp(3.4rem, 11vw, 10rem); color: rgb(var(--c-cream)) !important; }
+	.sp-price__text { margin: 0; max-width: 34ch; font-size: clamp(0.98rem, 1.4vw, 1.2rem); }
+	.sp-price .sp-link { margin: 0; justify-self: start; }
+
+	.sp-faq { border-top: 1px solid rgb(var(--c-cream) / 0.18); max-width: 62rem; }
+	.sp-faq details { border-bottom: 1px solid rgb(var(--c-cream) / 0.18); }
+	.sp-faq summary { word-spacing: 0.08em; letter-spacing: 0.01em; display: flex; justify-content: space-between; align-items: center; gap: 1rem; cursor: pointer; list-style: none; padding: 1.2rem 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.05rem, 1.9vw, 1.45rem); }
+	.sp-faq summary::-webkit-details-marker { display: none; }
+	.sp-faq__icon { position: relative; width: 14px; height: 14px; flex-shrink: 0; }
+	.sp-faq__icon::before, .sp-faq__icon::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 1px; background: rgb(var(--c-cream)); transition: transform 0.3s ease; }
+	.sp-faq__icon::after { transform: rotate(90deg); }
+	.sp-faq details[open] .sp-faq__icon::after { transform: rotate(0deg); }
+	.sp-faq details p { margin: 0 0 1.2rem; max-width: 60ch; }
+
+	.sp-others { padding-bottom: clamp(4rem, 8vw, 8rem); }
+	.sp-others ul { list-style: none; margin: 0; padding: 0; }
+	.sp-others a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; text-decoration: none; color: rgb(var(--c-cream) / 0.35); padding: 0.3rem 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.14); font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(1.8rem, 5vw, 4.4rem); line-height: 1.05; transition: color 0.3s; }
+	.sp-others a:hover { color: rgb(var(--c-cream)); }
+	.sp-others a span:last-child { font-family: var(--f-body); font-weight: 300; font-size: 0.4em; color: rgb(var(--c-red)); transition: transform 0.3s; }
+	.sp-others a:hover span:last-child { transform: translateX(6px); }
+
+	@media (prefers-reduced-motion: reduce) { .sp-faq__icon::before, .sp-faq__icon::after { transition: none; } }
+</style>
+
+<script>
+	import { onReady } from '../../utils/onReady';
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { initBeamReveal } from '../../utils/beamReveal';
+	import { initImageParallax } from '../../utils/imageParallax';
+	gsap.registerPlugin(ScrollTrigger);
+
+	let _off: (() => void) | null = null;
+	document.addEventListener('astro:before-swap', () => { _off?.(); _off = null; });
+
+	function init() {
+		_off?.();
+		const page = document.getElementById('service-page');
+		if (!page) return;
+		const offs: Array<() => void> = [];
+		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const touch = window.matchMedia('(pointer: coarse)').matches;
+		const weak = touch && ((navigator.hardwareConcurrency || 8) <= 2 || ((navigator as any).deviceMemory || 8) <= 2 || !!(navigator as any).connection?.saveData);
+		const blur = touch ? 0 : 4;
+		const hidden = blur ? { opacity: 0, y: 24, filter: `blur(${blur}px)` } : { opacity: 0, y: 18 };
+		const shown = blur ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 1, y: 0 };
+
+		// parallax of the pictures in the work cards
+		const wframes = Array.from(page.querySelectorAll<HTMLElement>('[data-sp-wframe]'));
+		offs.push(initImageParallax(wframes));
+
+		if (still) {
+			page.querySelectorAll('.sp-hero__img').forEach((i) => i.classList.add('is-lit'));
+			page.querySelectorAll('[data-sp-card]').forEach((c) => c.classList.add('is-lit'));
+			_off = () => offs.forEach((o) => o());
+			return;
+		}
+
+		// ── Hero: the picture waits grey and dark, the band of light brings it up, the words come down with it ──
+		const frame = page.querySelector<HTMLElement>('[data-sp-frame]');
+		const img = frame?.querySelector<HTMLImageElement>('img');
+		const heroWords = Array.from(page.querySelectorAll<HTMLElement>('[data-sp-in]'));
+		gsap.set(heroWords, hidden);
+		const wordsIn = (delay = 0) => gsap.to(heroWords, { ...shown, duration: 0.9, ease: 'power3.out', stagger: 0.1, delay, clearProps: 'filter' });
+		if (frame && img && !weak) {
+			const beam = initBeamReveal(frame, img, { style: 'inkbaked', overlay: true, seed: 3.7, maxDpr: 0.8 });
+			if (beam) {
+				beam.setProgress(0);
+				const proxy = { p: 0 };
+				const k = touch ? 0.8 : 1;
+				const finish = () => {
+					img.classList.add('is-lit');
+					beam.canvas.style.transition = 'opacity 0.35s ease';
+					beam.canvas.style.opacity = '0';
+					window.setTimeout(() => beam.destroy(), 450);
+				};
+				gsap.to(proxy, { p: 1, duration: 3 * k, ease: 'power2.inOut', delay: 0.15, onUpdate: () => beam.setProgress(proxy.p), onComplete: finish });
+				wordsIn(1.0 * k);
+				offs.push(() => beam.destroy());
+			} else { img.classList.add('is-lit'); wordsIn(0.2); }
+		} else {
+			if (img) gsap.fromTo(img, { filter: 'grayscale(1) brightness(0.3)' }, { filter: 'grayscale(0) brightness(1)', duration: 1, ease: 'power1.out', clearProps: 'filter', onStart: () => img.classList.add('is-lit') });
+			wordsIn(0.2);
+		}
+
+		// ── Everything else comes out of a light blur, once, as it arrives ──
+		const items = Array.from(page.querySelectorAll<HTMLElement>('[data-reveal]'));
+		const triggers: ScrollTrigger[] = [];
+		items.forEach((el) => {
+			gsap.set(el, hidden);
+			triggers.push(ScrollTrigger.create({
+				trigger: el, start: 'top 90%', once: true,
+				onEnter: () => gsap.to(el, { ...shown, duration: 0.9, ease: 'power3.out', clearProps: 'opacity,transform,filter' }),
+			}));
+		});
+
+		// ── The work pictures wake up (grey and dark -> colour) as they arrive ──
+		const cards = Array.from(page.querySelectorAll<HTMLElement>('[data-sp-card]'));
+		const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+			if (!en.isIntersecting) return;
+			io.unobserve(en.target);
+			en.target.classList.add('is-lit');
+		}), { threshold: 0.25 });
+		cards.forEach((c) => io.observe(c));
+
+		offs.push(() => { triggers.forEach((t) => t.kill()); io.disconnect(); gsap.killTweensOf(items); gsap.killTweensOf(heroWords); gsap.set([...items, ...heroWords], { clearProps: 'opacity,transform,filter' }); });
+		_off = () => offs.forEach((o) => o());
+	}
+	onReady(init);
+</script>
