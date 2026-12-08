@@ -30,10 +30,14 @@ const services = [
 				</li>
 			))}
 		</ul>
-		<a href="/services" class="svc__btn" aria-label="View all services">
-			<span class="svc__btn__line"></span>
-			All services
-		</a>
+		<div class="h-hero-cta-wrap svc__btn">
+			<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+			<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+			<a href="/services" class="h-hero-cta h-hero-cta--fixed h-hero-cta--primary" data-frame-fx aria-label="View all services">
+				<span class="hud-spin-border"></span>
+				<span class="h-hero-cta__text">All services</span>
+			</a>
+		</div>
 	</div>
 
 </section>
@@ -92,36 +96,8 @@ const services = [
 
 	.svc__line { display: block; margin-top: 0.2rem; text-align: center; font-size: clamp(0.72rem, 1.9vw, 0.95rem); letter-spacing: 0.12em; color: rgb(var(--c-cream) / 0.85); text-transform: uppercase; font-weight: 400; }
 
-	.svc__btn {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		gap: 1rem;
-		margin-top: clamp(2rem, 6vw, 3.5rem);
-		font-family: var(--f-body);
-		font-size: clamp(0.75rem, 1.1vw, 0.9rem);
-		font-weight: 300;
-		letter-spacing: 0.38em;
-		text-transform: uppercase;
-		color: rgb(var(--c-cream) / 0.7);
-		text-decoration: none;
-		cursor: pointer;
-	}
-	.svc__btn:hover { color: rgb(var(--c-cream) / 0.9); }
-	.svc__btn__line {
-		display: block;
-		width: 36px;
-		height: 1px;
-		background: rgb(var(--c-red) / 0.9);
-		transform-origin: left;
-		transition: width 0.35s ease;
-		flex-shrink: 0;
-	}
-	.svc__btn:hover .svc__btn__line { width: 56px; }
-	/* Touch: the link's text line is 18px tall: tap 44px. */
-	@media (pointer: coarse) {
-		.svc__btn::before { content: ''; position: absolute; inset: -13px 0; }
-	}
+	/* The closing button: the shared button of the site (it was a faint line with small text, easy to miss). */
+	.svc__btn { margin-top: clamp(2.5rem, 8vh, 5rem); }
 
 	/* The ghost train: every name's opacity, blur and lift are set by the script from where it is on the screen. No
 	   transitions while it is, or they would lag behind the scroll. */
@@ -166,7 +142,8 @@ const services = [
 					gsap.set(item, { ...dim, y: 48 });
 					shown.set(item, false);
 					const show = () => { shown.set(item, true); gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } }); };
-					const leave = (dir: 1 | -1) => { shown.set(item, false); gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true }); };
+					const isBtn = item.classList.contains('svc__btn');
+					const leave = (dir: 1 | -1) => { if (isBtn && dir === 1) return; shown.set(item, false); gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true }); };
 					triggers.push(ScrollTrigger.create({
 						trigger: item, start: 'top 68%', end: 'bottom 32%',
 						onEnter: show, onEnterBack: show, onLeave: () => leave(1), onLeaveBack: () => leave(-1),
@@ -178,7 +155,7 @@ const services = [
 						const vh = window.innerHeight;
 						const inZone = r.top < vh * 0.68 && r.bottom > vh * 0.32;
 						if (inZone && !shown.get(item)) show();
-						else if (!inZone && shown.get(item)) leave(r.top < 0 ? 1 : -1);
+						else if (!inZone && shown.get(item) && !(isBtn && r.top < 0)) leave(r.top < 0 ? 1 : -1);
 					});
 				});
 				const syncAll = () => syncs.forEach((f) => f());
