@@ -1,41 +1,146 @@
 ---
-// The services as a centred list of big names, a plain section right after the manifesto (which blurs out into
-// the dark, see ManifestoSection). A "ghost train": as the page scrolls, each name comes up from the bottom of the
-// screen out of blur, is sharp in the middle, and goes out of the top into blur again, one after another, all by
-// its own position on the screen (nothing timed: the same on the way back, in the reverse order). The section is
-// pulled up into the manifesto's dark last screen, so the first name is already rising as the statement is gone.
-//
-// The list of the 12 Studio reference (12-studio/app/src/components/sections.jsx) gave the idea (big names, a list
-// of options). Six crafts, the same as on /services. No hover effect: the names are plain links (an earlier version had hover pictures, then a white
-// roll; both were dropped, see git history).
+// The services as a list with a panel: the six names on the left (all of them, the same six as on /services), and
+// on the right the one that is chosen: a small drawing, what it gives you, what is in it, and the way on to it.
+// Hover / focus / tap on a name changes the panel (nothing scrolls, so every service is on one screen).
+// The section is still pulled up into the manifesto's dark last screen (see ManifestoSection); the first row keeps the
+// .svc__row class because the opening (utils/introStage.ts) carries the page to it.
 const services = [
-	{ name: 'Websites', line: 'Written, designed and built to bring enquiries.' },
-	{ name: 'SEO', line: 'Found by the people already searching for you.' },
-	{ name: 'Automation', line: 'Enquiries answered and followed up, without you.' },
-	{ name: 'Identity', line: 'A look that tells people you are worth the call.' },
-	{ name: 'Motion', line: 'Movement that guides the eye, never distracts it.' },
-	{ name: 'Direction', line: 'Clear thinking on what to say, and to whom.' },
+	{
+		id: 'websites', name: 'Websites',
+		line: 'Written, designed and built to bring enquiries.',
+		items: ['Landing pages', 'Custom multi-page sites', 'Content you can edit yourself', 'SEO & performance built in', 'Connected to the tools you use'],
+	},
+	{
+		id: 'seo', name: 'SEO',
+		line: 'Found by the people already searching for you.',
+		items: ['Technical SEO audit & fixes', 'Search-intent & keyword research', 'Speed & Core Web Vitals', 'Local SEO & Google Business Profile', 'Monthly ranking & enquiry reports'],
+	},
+	{
+		id: 'automation', name: 'Automation',
+		line: 'Enquiries answered and followed up, without you.',
+		items: ['Forms that route and reply instantly', 'Online booking & calendar sync', 'Automated follow-ups & reminders', 'CRM & email-tool integration', 'Lead tracking, first click to client'],
+	},
+	{
+		id: 'identity', name: 'Identity',
+		line: 'A look that tells people you are worth the call.',
+		items: ['Naming & positioning', 'Logo & visual identity', 'Brand guidelines', 'Typography system', 'Print & digital collateral'],
+	},
+	{
+		id: 'motion', name: 'Motion',
+		line: 'Movement that guides the eye, never distracts it.',
+		items: ['Web animations & microinteractions', 'Scroll-based storytelling', 'Page transitions', 'Video editing & compositing', 'Interactive 3D elements'],
+	},
+	{
+		id: 'direction', name: 'Direction',
+		line: 'Clear thinking on what to say, and to whom.',
+		items: ['Strategy workshops', 'Competitor & market analysis', 'Content & UX strategy', 'Creative brief development', 'Launch & growth planning'],
+	},
 ];
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<!-- ═══════ SERVICES: the options, a ghost train up the screen ═══════ -->
-<section id="services">
+<!-- ═══════ SERVICES: the list and its panel ═══════ -->
+<section id="services" aria-labelledby="svc-title">
 	<div class="svc__body">
-		<ul class="svc__list">
-			{services.map((s, i) => (
-				<li class="svc__row">
-					<div class="svc__link">
-						{s.name}
-						<span class="label svc__line">{s.line}</span>
-					</div>
-				</li>
-			))}
-		</ul>
+		<p class="label svc__eyebrow">What I do</p>
+		<h2 id="svc-title" class="svc__title">Six crafts, <em>one</em> person.</h2>
+
+		<div class="svc__layout" data-svc-layout>
+			<ul class="svc__list" role="tablist" aria-label="Services">
+				{services.map((s, i) => (
+					<li class="svc__row" role="presentation">
+						<button type="button" class="svc__link" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-panel-${s.id}`}
+							aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>
+							<span class="svc__name">{s.name}</span>
+							<span class="svc__arrow" aria-hidden="true">→</span>
+						</button>
+					</li>
+				))}
+			</ul>
+
+			<div class="svc__stage">
+				<div class="svc__panels">
+					{services.map((s, i) => (
+						<div class={`svc__panel${i === 0 ? ' is-active' : ''}`} role="tabpanel" id={`svc-panel-${s.id}`}
+							aria-labelledby={`svc-tab-${s.id}`} data-i={i} aria-hidden={i === 0 ? 'false' : 'true'}>
+							<div class="svc__art" aria-hidden="true">
+								{s.id === 'websites' && (
+									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
+										<rect x="70" y="30" width="260" height="180" rx="6" pathLength="1" class="d" />
+										<path d="M70 58H330" pathLength="1" class="d" />
+										<circle cx="86" cy="44" r="3" class="f" /><circle cx="98" cy="44" r="3" class="f" /><circle cx="110" cy="44" r="3" class="f" />
+										<path d="M92 90H230M92 108H196M92 126H214" pathLength="1" class="d" />
+										<rect x="92" y="150" width="84" height="26" rx="3" class="acc" pathLength="1" />
+										<rect x="256" y="82" width="54" height="94" rx="3" pathLength="1" class="d" />
+									</svg>
+								)}
+								{s.id === 'seo' && (
+									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M60 200H340M60 200V40" pathLength="1" class="d" />
+										<path d="M80 170L140 140L200 150L260 96L320 56" pathLength="1" class="d" />
+										<circle cx="320" cy="56" r="6" class="dot" />
+										<circle cx="150" cy="96" r="30" pathLength="1" class="d" />
+										<path d="M172 118L196 142" pathLength="1" class="d" />
+									</svg>
+								)}
+								{s.id === 'automation' && (
+									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
+										<rect x="40" y="94" width="76" height="52" rx="4" pathLength="1" class="d" />
+										<rect x="162" y="94" width="76" height="52" rx="4" pathLength="1" class="d" />
+										<rect x="284" y="94" width="76" height="52" rx="4" pathLength="1" class="d" />
+										<path d="M116 120H162M238 120H284" pathLength="1" class="d" />
+										<path d="M150 112L162 120L150 128M272 112L284 120L272 128" />
+										<circle r="5" class="dot"><animateMotion dur="3.2s" repeatCount="indefinite" path="M78 120H322" /></circle>
+									</svg>
+								)}
+								{s.id === 'identity' && (
+									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M200 38L262 146H138Z" pathLength="1" class="d" />
+										<path d="M138 146L200 202L262 146" pathLength="1" class="d" />
+										<circle cx="200" cy="128" r="52" pathLength="1" class="d" />
+										<circle cx="200" cy="96" r="5" class="dot" />
+									</svg>
+								)}
+								{s.id === 'motion' && (
+									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M50 190C130 190 120 50 200 50S270 190 350 190" pathLength="1" class="d" />
+										<path d="M50 200H350" pathLength="1" class="d" />
+										<rect x="44" y="184" width="12" height="12" transform="rotate(45 50 190)" />
+										<rect x="344" y="184" width="12" height="12" transform="rotate(45 350 190)" />
+										<circle r="6" class="dot"><animateMotion dur="3.6s" repeatCount="indefinite" path="M50 190C130 190 120 50 200 50S270 190 350 190" /></circle>
+									</svg>
+								)}
+								{s.id === 'direction' && (
+									<svg viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="200" cy="120" r="90" pathLength="1" class="d" />
+										<circle cx="200" cy="120" r="56" pathLength="1" class="d" />
+										<circle cx="200" cy="120" r="22" pathLength="1" class="d" />
+										<path d="M200 20V50M200 190V220M100 120H130M270 120H300" pathLength="1" class="d" />
+										<circle cx="200" cy="120" r="5" class="dot" />
+									</svg>
+								)}
+							</div>
+							<div class="svc__meta">
+								<p class="svc__lead">{s.line}</p>
+								<span class="label svc__count">{pad(i + 1)} / {pad(services.length)}</span>
+							</div>
+							<ul class="svc__items">
+								{s.items.map((it) => <li class="label">{it}</li>)}
+							</ul>
+							<div class="svc__ctas">
+								<a href={`/services#${s.id}`} class="svc__cta svc__cta--solid">Explore {s.name}<span aria-hidden="true"> →</span></a>
+								<a href="/contact" class="svc__cta">Start a project<span aria-hidden="true"> →</span></a>
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+
 		<a href="/services" class="svc__btn" aria-label="View all services">
 			<span class="svc__btn__line"></span>
 			All services
 		</a>
 	</div>
-
 </section>
 
 <style>
@@ -43,86 +148,91 @@ const services = [
 		position: relative;
 		z-index: 46;
 		color: rgb(var(--c-cream));
-		/* Pulled up into the manifesto's last screen (dark by then, the statement blurred out): the first name is
-		   just starting to rise at the bottom of the screen as it ends, so there is no long empty scroll. A name
-		   is invisible while low on the screen (its blur-in by position, script), so none shows while the statement
-		   is still appearing. */
+		/* Pulled up into the manifesto's last screen (dark by then, the statement blurred out). */
 		margin-top: calc(var(--app-stable-vh, 1svh) * -33);
 		padding-top: clamp(1.5rem, 5vh, 3.5rem);
 		padding-bottom: var(--section-space-bottom);
 	}
-	/* Touch: the manifesto's line goes out over a shorter stretch of scroll (about the last third of a screen), so
-	   the services are pulled further up: the first name is already coming up from below while the line is still
-	   going into blur, with no empty dark between the two. */
-	@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-		#services { margin-top: calc(var(--app-stable-vh, 1svh) * -33); }
+	.svc__body { padding: clamp(4rem, 9vh, 7rem) var(--site-gutter) 0; }
+	.svc__eyebrow { margin: 0 0 1rem; color: rgb(var(--c-cream) / 0.7); }
+	.svc__title {
+		margin: 0 0 clamp(2rem, 5vw, 4rem);
+		font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: 1.02;
+		font-size: clamp(2.2rem, 6vw, 5.4rem); letter-spacing: 0.005em;
 	}
+	.svc__title em { font-style: normal; color: rgb(var(--c-red)); text-transform: none; }
 
-	/* ── The list: big names, centred like a menu of options (no numbers, no rules) ─────── */
-	.svc__body {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 0 var(--site-gutter);
-	}
-	.svc__list { width: 100%; list-style: none; margin: 0; padding: 0; }
-	/* The names are plain text, not links: the row is a click-through band and
-	   only "See more" leads to /services. */
-	.svc__row { position: relative; padding: 0; display: flex; justify-content: center; pointer-events: none; }
+	.svc__layout { display: grid; gap: clamp(1.8rem, 4vw, 3rem); }
+	@media (min-width: 1025px) { .svc__layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+
+	/* ── The list ─────────────────────────────────────────────────────────── */
+	.svc__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(var(--c-cream) / 0.18); }
+	.svc__row { border-bottom: 1px solid rgb(var(--c-cream) / 0.18); }
 	.svc__link {
-		position: relative;
-		display: block;
-		width: auto;
-		max-width: 100%;
-		pointer-events: none;
-		text-align: center;
-		padding: clamp(0.7rem, 1.4vw, 1.2rem) 0;
-		font-family: var(--f-display);
-		font-weight: 700;
-		font-size: clamp(2.6rem, 9.5vw, 8.5rem);
-		line-height: 1.04;
-		letter-spacing: 0.005em;
-		text-transform: uppercase;
-		color: rgb(var(--c-cream));
-		text-decoration: none;
+		display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;
+		padding: clamp(0.7rem, 1.4vw, 1.1rem) 0; background: none; border: 0; cursor: pointer; text-align: left;
+		color: rgb(var(--c-cream) / 0.38); transition: color 0.3s ease;
+		font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: 1.04;
+		font-size: clamp(1.9rem, 5vw, 4.2rem); -webkit-tap-highlight-color: transparent;
 	}
+	.svc__link:hover, .svc__link:focus-visible { color: rgb(var(--c-cream) / 0.75); }
+	.svc__link[aria-selected='true'] { color: rgb(var(--c-cream)); }
+	.svc__link:focus-visible { outline: 1px solid rgb(var(--c-cream) / 0.6); outline-offset: 4px; }
+	.svc__arrow { font-family: var(--f-body); font-weight: 300; font-size: 0.4em; transition: transform 0.3s ease, color 0.3s ease; }
+	.svc__link[aria-selected='true'] .svc__arrow { color: rgb(var(--c-red)); transform: translateX(6px); }
 
-	.svc__line { display: block; margin-top: 0.2rem; text-align: center; font-size: clamp(0.72rem, 1.9vw, 0.95rem); letter-spacing: 0.12em; color: rgb(var(--c-cream) / 0.85); text-transform: uppercase; font-weight: 400; }
+	/* ── The panel: all six sit in the same grid cell, the chosen one shows ── */
+	.svc__stage { border: 1px solid rgb(var(--c-cream) / 0.14); background: #0b0b0a; padding: clamp(1.2rem, 2.6vw, 2.2rem); }
+	@media (min-width: 1025px) { .svc__stage { position: sticky; top: 7rem; } }
+	.svc__panels { display: grid; }
+	.svc__panel {
+		grid-area: 1 / 1; display: flex; flex-direction: column; gap: 1.3rem;
+		opacity: 0; visibility: hidden; transform: translateY(10px);
+		transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0.4s;
+	}
+	.svc__panel.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s, visibility 0s; }
+
+	.svc__art { aspect-ratio: 5 / 3; max-height: 34vh; border: 1px solid rgb(var(--c-cream) / 0.1); color: rgb(var(--c-cream) / 0.75);
+		background: radial-gradient(ellipse at 25% 20%, rgb(var(--c-red) / 0.1), transparent 60%); display: grid; place-items: center; }
+	.svc__art svg { width: 100%; height: 100%; }
+	.svc__art .d { stroke-dasharray: 1; stroke-dashoffset: 1; }
+	.svc__panel.is-active .svc__art .d { animation: svc-draw 1.3s cubic-bezier(.65, 0, .35, 1) 0.15s forwards; }
+	.svc__art .acc { stroke: rgb(var(--c-red)); }
+	.svc__art .dot { fill: rgb(var(--c-red)); stroke: none; }
+	.svc__art .f { fill: currentColor; stroke: none; }
+	@keyframes svc-draw { to { stroke-dashoffset: 0; } }
+
+	.svc__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+	.svc__lead { margin: 0; font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.45; color: rgb(var(--c-cream) / 0.88); max-width: 32ch; }
+	.svc__count { color: rgb(var(--c-cream) / 0.5); white-space: nowrap; }
+	.svc__items { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(var(--c-cream) / 0.14); }
+	.svc__items li { padding: 0.65rem 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.14); color: rgb(var(--c-cream) / 0.85); }
+	.svc__items li::before { content: '+'; color: rgb(var(--c-red)); margin-right: 0.8rem; }
+
+	.svc__ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.4rem; }
+	.svc__cta {
+		display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.4rem; text-decoration: none;
+		font-family: var(--f-body); font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase;
+		color: rgb(var(--c-cream)); border: 1px solid rgb(var(--c-cream) / 0.35); transition: background 0.3s, color 0.3s, border-color 0.3s;
+	}
+	.svc__cta:hover { border-color: rgb(var(--c-cream)); }
+	.svc__cta--solid { background: rgb(var(--c-cream)); color: #000; border-color: rgb(var(--c-cream)); }
+	.svc__cta--solid:hover { background: transparent; color: rgb(var(--c-cream)); }
 
 	.svc__btn {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		gap: 1rem;
-		margin-top: clamp(2rem, 6vw, 3.5rem);
-		font-family: var(--f-body);
-		font-size: clamp(0.75rem, 1.1vw, 0.9rem);
-		font-weight: 300;
-		letter-spacing: 0.38em;
-		text-transform: uppercase;
-		color: rgb(var(--c-cream) / 0.7);
-		text-decoration: none;
-		cursor: pointer;
+		position: relative; display: inline-flex; align-items: center; gap: 1rem; margin-top: clamp(2rem, 6vw, 3.5rem);
+		font-family: var(--f-body); font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 300; letter-spacing: 0.38em;
+		text-transform: uppercase; color: rgb(var(--c-cream) / 0.7); text-decoration: none; cursor: pointer;
 	}
 	.svc__btn:hover { color: rgb(var(--c-cream) / 0.9); }
-	.svc__btn__line {
-		display: block;
-		width: 36px;
-		height: 1px;
-		background: rgb(var(--c-red) / 0.9);
-		transform-origin: left;
-		transition: width 0.35s ease;
-		flex-shrink: 0;
-	}
+	.svc__btn__line { display: block; width: 36px; height: 1px; background: rgb(var(--c-red) / 0.9); transition: width 0.35s ease; flex-shrink: 0; }
 	.svc__btn:hover .svc__btn__line { width: 56px; }
-	/* Touch: the link's text line is 18px tall: tap 44px. */
-	@media (pointer: coarse) {
-		.svc__btn::before { content: ''; position: absolute; inset: -13px 0; }
-	}
+	@media (pointer: coarse) { .svc__btn::before { content: ''; position: absolute; inset: -13px 0; } }
 
-	/* The ghost train: every name's opacity, blur and lift are set by the script from where it is on the screen. No
-	   transitions while it is, or they would lag behind the scroll. */
-	#services .svc__row, #services .svc__btn { will-change: opacity, transform; }
+	@media (prefers-reduced-motion: reduce) {
+		.svc__panel, .svc__panel.is-active { transition: none; }
+		.svc__art .d { stroke-dashoffset: 0; animation: none !important; }
+	}
 </style>
 
 <script>
@@ -135,42 +245,45 @@ const services = [
 	let _svcOff: (() => void) | null = null;
 	document.addEventListener('astro:before-swap', () => { _svcOff?.(); _svcOff = null; });
 
-	// TEMPORARY TEST: true = the ghost train (fade / lift of the names on scroll) is off and the names just stand there.
-	// Set to false to bring the animation back.
-	const NO_ANIMATION = false;
-
 	function initServices() {
 		_svcOff?.();
 		_svcOff = null;
 		const section = document.getElementById('services');
 		if (!section) return;
 		const offs: Array<() => void> = [];
+		const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>('.svc__link'));
+		const panels = Array.from(section.querySelectorAll<HTMLElement>('.svc__panel'));
+		const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+		// ── Choosing a service: hover (mouse), focus, click / tap, arrow keys ─────────────────────
+		const select = (i: number, focus = false) => {
+			tabs.forEach((t, n) => { const on = n === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+			panels.forEach((p, n) => { const on = n === i; p.classList.toggle('is-active', on); p.setAttribute('aria-hidden', String(!on)); });
+			if (focus) tabs[i].focus();
+		};
+		tabs.forEach((t, i) => {
+			const click = () => select(i);
+			const enter = () => { if (finePointer) select(i); };
+			const key = (e: KeyboardEvent) => {
+				const k = e.key;
+				if (k === 'ArrowDown' || k === 'ArrowRight') { e.preventDefault(); select((i + 1) % tabs.length, true); }
+				else if (k === 'ArrowUp' || k === 'ArrowLeft') { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
+			};
+			t.addEventListener('click', click); t.addEventListener('mouseenter', enter); t.addEventListener('keydown', key);
+			offs.push(() => { t.removeEventListener('click', click); t.removeEventListener('mouseenter', enter); t.removeEventListener('keydown', key); });
+		});
+
+		// ── Arrival: the section comes up out of the dark once ───────────────────────────────────
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-		// ── Each name arrives and leaves on its own (taken from the V0 build) ────────────────────────
-		// Not scrubbed frame by frame: a name is a short, time-based tween that starts when its row crosses 68% of the screen and
-		// goes back to dim when it leaves past 32%. One blur per name, only while it is moving. Much lighter than setting
-		// opacity / blur / lift on every scroll event, and it is the same on the way back.
-		if (!reduce && !NO_ANIMATION) {
-			const touchBlur = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
-			const blur = touchBlur ? 2 : 4;
-			const dim = { opacity: 0, filter: `blur(${blur}px)` };
-			const items = Array.from(section.querySelectorAll<HTMLElement>('.svc__row, .svc__btn'));
-			const triggers: ScrollTrigger[] = [];
-			items.forEach((item) => {
-				gsap.set(item, { ...dim, y: 48 });
-				const show = () => gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } });
-				const leave = (dir: 1 | -1) => gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true });
-				triggers.push(ScrollTrigger.create({
-					trigger: item, start: 'top 68%', end: 'bottom 32%',
-					onEnter: show, onEnterBack: show, onLeave: () => leave(1), onLeaveBack: () => leave(-1),
-				}));
+		if (!reduce) {
+			const parts = Array.from(section.querySelectorAll<HTMLElement>('.svc__eyebrow, .svc__title, .svc__row, .svc__stage, .svc__btn'));
+			gsap.set(parts, { opacity: 0, y: 28 });
+			const st = ScrollTrigger.create({
+				trigger: section.querySelector('.svc__title') as HTMLElement, start: 'top 85%', once: true,
+				onEnter: () => gsap.to(parts, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }),
 			});
-			offs.push(() => { triggers.forEach((t) => t.kill()); gsap.killTweensOf(items); gsap.set(items, { clearProps: 'opacity,filter,transform,y' }); });
+			offs.push(() => { st.kill(); gsap.killTweensOf(parts); gsap.set(parts, { clearProps: 'opacity,transform' }); });
 		}
-
-		const rows = Array.from(section.querySelectorAll<HTMLElement>('.svc__row'));
-		const list = section.querySelector<HTMLElement>('.svc__list');
 
 		_svcOff = () => offs.forEach((off) => off());
 	}
