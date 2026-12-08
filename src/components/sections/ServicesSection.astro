@@ -88,7 +88,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	}
 	.svc__body { padding: clamp(4.5rem, 10vh, 6.5rem) var(--site-gutter) 0; }
 	.svc__eyebrow { margin: 0 0 0.4rem; color: rgb(var(--c-cream) / 0.7); }
-	.svc__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: clamp(0.8rem, 2.4vh, 1.6rem); }
+	.svc__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.6rem 1rem; margin-bottom: clamp(0.8rem, 2.4vh, 1.6rem); }
 	/* the same title as the other sections (Selected work, Calculator, Ways to work): Clash Display 600, tight, caps */
 	.svc__title {
 		margin: 0;
@@ -151,6 +151,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.svc__btn:hover .svc__btn__line { width: 56px; }
 	@media (pointer: coarse) { .svc__btn::before { content: ''; position: absolute; inset: -13px 0; } }
 
+	@media (max-width: 1024px) {
+		.svc__art { aspect-ratio: 16 / 9; max-height: none; }
+		.svc__stage { margin: 0.2rem 0 1rem; }
+		.svc__link { font-size: clamp(1.4rem, 7vw, 2.2rem); }
+	}
 	@media (min-width: 1025px) and (max-height: 600px) { .svc__items { display: none; } }
 	@media (prefers-reduced-motion: reduce) {
 		.svc__panel, .svc__panel.is-active { transition: none; }
@@ -178,11 +183,25 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 		// ── Choosing a service: hover (mouse), focus, click / tap, arrow keys ─────────────────────
+		const stage = section.querySelector<HTMLElement>('.svc__stage');
+		const layout = section.querySelector<HTMLElement>('.svc__layout');
+		const narrow = window.matchMedia('(max-width: 1024px)');
+		let current = 0;
+		const place = () => {
+			if (!stage || !layout) return;
+			if (narrow.matches) tabs[current].closest('li')?.appendChild(stage);
+			else if (stage.parentElement !== layout) layout.appendChild(stage);
+		};
 		const select = (i: number, focus = false) => {
+			current = i;
 			tabs.forEach((t, n) => { const on = n === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
 			panels.forEach((p, n) => { const on = n === i; p.classList.toggle('is-active', on); p.setAttribute('aria-hidden', String(!on)); });
+			place();
 			if (focus) tabs[i].focus();
 		};
+		place();
+		narrow.addEventListener('change', place);
+		offs.push(() => narrow.removeEventListener('change', place));
 		tabs.forEach((t, i) => {
 			const click = () => select(i);
 			const enter = () => { if (finePointer) select(i); };
