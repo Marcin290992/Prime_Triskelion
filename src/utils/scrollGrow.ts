@@ -12,7 +12,7 @@ export function initScrollGrow(frames: HTMLElement[]): () => void {
 		const vh = window.innerHeight;
 		visible.forEach((f) => {
 			const top = f.getBoundingClientRect().top;
-			const t = Math.max(0, Math.min(1, (vh * 0.98 - top) / (vh * 0.48)));
+			const t = Math.max(0, Math.min(1, (vh * 0.98 - top) / (vh * 0.26)));
 			f.style.scale = String(from + (1 - from) * t);
 		});
 	};
