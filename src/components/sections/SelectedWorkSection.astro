@@ -109,7 +109,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	   inside it as the page scrolls (--py, set by utils/imageParallax.ts). `scale`/`translate` are their own properties, so the
 	   hover zoom (transform) is untouched. */
 	@media (prefers-reduced-motion: no-preference) {
-		.sw__frame > :global(img), .sw__frame > :global(canvas) { scale: 1.12; translate: 0 calc(var(--py, 0) * 1%); will-change: translate; }
+		.sw__frame > :global(img) { scale: 1.12; translate: 0 calc(var(--py, 0) * 1%); will-change: translate; }
+		/* the liquid canvas shifts its picture by --py itself (ImageFluidEngine), so it is only scaled: a CSS translate too would move it twice and the swap would jump */
+		.sw__frame > :global(canvas) { scale: 1.12; }
 	}
 
 	.sw__meta {

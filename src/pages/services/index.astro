@@ -155,7 +155,9 @@ const SERVICES = [
   /* Parallax on every device: the picture (and the light's canvas) is a little larger than its frame and drifts inside it as the
      page scrolls (--py, set by utils/imageParallax.ts). */
   @media (prefers-reduced-motion: no-preference) {
-    .sg-frame > :global(img), .sg-frame > :global(canvas) { scale: 1.12; translate: 0 calc(var(--py, 0) * 1%); will-change: translate; }
+    .sg-frame > :global(img) { scale: 1.12; translate: 0 calc(var(--py, 0) * 1%); will-change: translate; }
+    /* the liquid canvas shifts its picture by --py itself, so it is only scaled (a CSS translate too would move it twice: a jump on the swap) */
+    .sg-frame > :global(canvas) { scale: 1.12; }
   }
   /* over the picture: a slightly darker foot (above the beam's canvas, z-index 1) */
   .sg-scrim {
@@ -203,7 +205,6 @@ const SERVICES = [
   import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
   import { initImageParallax } from '../../utils/imageParallax';
   import { initScrollGrow } from '../../utils/scrollGrow';
-  import { initFluidFrames } from '../../utils/fluidFrames';
 
   let _cleanup: (() => void) | null = null;
   // the fluid that follows the pointer: a screen with one (desktop, laptop)
@@ -214,7 +215,6 @@ const SERVICES = [
     const offs: Array<() => void> = [];
     offs.push(initImageParallax(Array.from(document.querySelectorAll<HTMLElement>('[data-sg-frame]'))));
     offs.push(initScrollGrow(Array.from(document.querySelectorAll<HTMLElement>('[data-sg-frame]'))));
-    offs.push(initFluidFrames(Array.from(document.querySelectorAll<HTMLElement>('[data-sg-frame]'))));
 
     // A card comes in as it comes into view: the front of light of the Projects ribbon comes down the picture (about 3 s) and the
     // words follow it down. Every screen alike. The light is made when the card is reached, not up front: one WebGL context at a

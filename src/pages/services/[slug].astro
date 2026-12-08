@@ -265,6 +265,7 @@ const others = services.filter((s) => s.id !== service.id);
 	.sp-work__frame :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 1.4s ease, transform 0.8s ease; }
 	@media (prefers-reduced-motion: no-preference) {
 		.sp-work__frame :global(img) { scale: 1.12; translate: 0 calc(var(--py, 0) * 1%); will-change: translate; }
+		.sp-work__frame :global(canvas) { scale: 1.12; }   /* the liquid canvas: scaled like the picture, shifted by the engine itself */
 	}
 	.sp-work__frame:hover :global(img) { transform: scale(1.04); }
 	.sp-work__no { margin: 0 0 0.3rem; }
@@ -309,7 +310,6 @@ const others = services.filter((s) => s.id !== service.id);
 	import { initBeamReveal } from '../../utils/beamReveal';
 	import { initImageParallax } from '../../utils/imageParallax';
 	import { initScrollGrow } from '../../utils/scrollGrow';
-	import { initFluidFrames } from '../../utils/fluidFrames';
 	gsap.registerPlugin(ScrollTrigger);
 
 	let _off: (() => void) | null = null;
@@ -331,7 +331,6 @@ const others = services.filter((s) => s.id !== service.id);
 		const wframes = Array.from(page.querySelectorAll<HTMLElement>('[data-sp-wframe]'));
 		offs.push(initImageParallax(wframes));
 		offs.push(initScrollGrow(wframes));
-		offs.push(initFluidFrames(wframes));
 
 		if (still) {
 			page.querySelectorAll('.sp-hero__img').forEach((i) => i.classList.add('is-lit'));
