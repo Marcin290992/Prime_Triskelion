@@ -157,16 +157,39 @@ const services = [
 			const dim = { opacity: 0, filter: `blur(${blur}px)` };
 			const items = Array.from(section.querySelectorAll<HTMLElement>('.svc__row, .svc__btn'));
 			const triggers: ScrollTrigger[] = [];
-			items.forEach((item) => {
-				gsap.set(item, { ...dim, y: 48 });
-				const show = () => gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } });
-				const leave = (dir: 1 | -1) => gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true });
-				triggers.push(ScrollTrigger.create({
-					trigger: item, start: 'top 68%', end: 'bottom 32%',
-					onEnter: show, onEnterBack: show, onLeave: () => leave(1), onLeaveBack: () => leave(-1),
-				}));
-			});
-			offs.push(() => { triggers.forEach((t) => t.kill()); gsap.killTweensOf(items); gsap.set(items, { clearProps: 'opacity,filter,transform,y' }); });
+				const shown = new Map<HTMLElement, boolean>();
+				const syncs: Array<() => void> = [];
+				items.forEach((item) => {
+					gsap.set(item, { ...dim, y: 48 });
+					shown.set(item, false);
+					const show = () => { shown.set(item, true); gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } }); };
+					const leave = (dir: 1 | -1) => { shown.set(item, false); gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true }); };
+					triggers.push(ScrollTrigger.create({
+						trigger: item, start: 'top 68%', end: 'bottom 32%',
+						onEnter: show, onEnterBack: show, onLeave: () => leave(1), onLeaveBack: () => leave(-1),
+					}));
+					// Safety net: a jump (page restore, the intro hand-off, a refresh while the page moves) can skip the trigger's
+					// crossing and leave a name hidden inside its own zone, so the section stays black. Re-check by position.
+					syncs.push(() => {
+						const r = item.getBoundingClientRect();
+						const vh = window.innerHeight;
+						const inZone = r.top < vh * 0.68 && r.bottom > vh * 0.32;
+						if (inZone && !shown.get(item)) show();
+						else if (!inZone && shown.get(item)) leave(r.top < 0 ? 1 : -1);
+					});
+				});
+				const syncAll = () => syncs.forEach((f) => f());
+				let st: number | undefined;
+				const onScroll = () => { clearTimeout(st); st = window.setTimeout(syncAll, 180); };
+				window.addEventListener('scroll', onScroll, { passive: true });
+				ScrollTrigger.addEventListener('refresh', syncAll);
+				const first = window.setTimeout(syncAll, 400);
+				offs.push(() => {
+					clearTimeout(st); clearTimeout(first);
+					window.removeEventListener('scroll', onScroll);
+					ScrollTrigger.removeEventListener('refresh', syncAll);
+					triggers.forEach((t) => t.kill()); gsap.killTweensOf(items); gsap.set(items, { clearProps: 'opacity,filter,transform,y' });
+				});
 		}
 
 		const rows = Array.from(section.querySelectorAll<HTMLElement>('.svc__row'));

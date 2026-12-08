@@ -30,7 +30,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			{projects.map((p, i) => (
 				<article class="sw__card" data-sw-card aria-label={`${p.title}, case ${pad(i + 1)}`}>
 					<a class="sw__frame" href={p.href} aria-label={`Open ${p.title}`} tabindex="-1" style={`--fx:${p.focus * 100}%`}>
-						<Image class="sw__img" src={p.img} alt="" widths={[900, 1400, 2000]} sizes="(min-width: 1500px) 1400px, 94vw" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+						<Image class="sw__img" src={p.img} alt="" widths={[900, 1400]} quality={72} sizes="(min-width: 1500px) 1400px, 94vw" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
 					</a>
 					<div class="sw__meta">
 						<p class="label sw__no" data-sw-w>{`Case ${pad(i + 1)} / ${pad(projects.length)}`}</p>
@@ -155,6 +155,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	import { initBeamReveal, warmBeamShader, type BeamReveal } from '../../utils/beamReveal';
 	import { onReady } from '../../utils/onReady';
 	import { initImageParallax } from '../../utils/imageParallax';
+	import { initScrollGrow } from '../../utils/scrollGrow';
+	import { initFluidFrames } from '../../utils/fluidFrames';
 	gsap.registerPlugin(ScrollTrigger);
 
 	let _off: (() => void) | null = null;
@@ -172,7 +174,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		const nav = navigator as any;
 		// Only a really weak device (<= 2 cores, <= 2 GB) or data-saver gets the plain fade. iPhones in Safari report 4-6 cores and no deviceMemory,
 		// and a 4 GB Android is no weak phone: the light is made once, idle, at load (nothing heavy during the scroll), so it is cheap enough for them.
-		const weak = (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) || (nav.deviceMemory && nav.deviceMemory <= 2) || nav.connection?.saveData === true;
+		// No light over the pictures any more: they are there, in colour, at once; only the words come in.
+		const weak = true;
 
 		// the heading comes in on its own
 		const heads = section.querySelectorAll<HTMLElement>('[data-sw-head]');
@@ -181,11 +184,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 		if (reduce) { _off = () => {}; return; }
 
+		// As each picture comes up the screen it grows from a little smaller to full size (tied to the scroll, nothing to wait for).
+		offs.push(initScrollGrow(Array.from(section.querySelectorAll<HTMLElement>('.sw__frame'))));
+		offs.push(initFluidFrames(Array.from(section.querySelectorAll<HTMLElement>('.sw__frame'))));
+
 		gsap.set(heads, { y: 24, autoAlpha: 0 });
 		gsap.to(heads, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: heads[0], start: 'top 72%', once: true } });
 
 		const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('[data-sw-w]'));
-		cards.forEach((c) => { c.setAttribute('data-wait', ''); gsap.set(words(c), touch ? { y: 22, autoAlpha: 0 } : { y: 22, autoAlpha: 0, filter: 'blur(4px)' }); });
+		cards.forEach((c) => { gsap.set(words(c), touch ? { y: 22, autoAlpha: 0 } : { y: 22, autoAlpha: 0, filter: 'blur(4px)' }); });
 
 		// as on the Services page: the words come in out of a blur on a desktop, without one on a phone / tablet
 		const into = touch ? { y: 0, autoAlpha: 1, ease: 'power3.out' } : { y: 0, autoAlpha: 1, filter: 'blur(0px)', ease: 'power3.out' };
@@ -264,8 +271,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				window.setTimeout(kill, 450);
 			};
 			if (weak) {
-				gsap.fromTo(img, { filter: 'grayscale(1) brightness(0.3)' }, { filter: 'grayscale(0) brightness(1)', duration: 0.9, ease: 'power1.out', clearProps: 'filter', onStart: () => c.removeAttribute('data-wait') });
-				gsap.to(w, { ...into, duration: 0.7, stagger: 0.07, delay: 0.2 });
+				gsap.to(w, { ...into, duration: 0.6, stagger: 0.06 });
 				return;
 			}
 			const run = (tries = 0) => {

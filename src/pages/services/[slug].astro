@@ -194,7 +194,6 @@ const others = services.filter((s) => s.id !== service.id);
 	}
 	.sp-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 	.sp-hero__frame::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.35) 38%, transparent 70%); }
-	@media (prefers-reduced-motion: no-preference) { .sp-hero__img:not(.is-lit) { filter: grayscale(1) brightness(0.3); } }
 	@media (max-width: 1024px) {
 		.sp-hero__frame { width: 100%; height: 62svh; bottom: auto; -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); }
 		.sp-hero { align-items: flex-end; }
@@ -266,7 +265,6 @@ const others = services.filter((s) => s.id !== service.id);
 	.sp-work__frame :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 1.4s ease, transform 0.8s ease; }
 	@media (prefers-reduced-motion: no-preference) {
 		.sp-work__frame :global(img) { scale: 1.12; translate: 0 calc(var(--py, 0) * 1%); will-change: translate; }
-		article:not(.is-lit) .sp-work__frame :global(img) { filter: grayscale(1) brightness(0.3); }
 	}
 	.sp-work__frame:hover :global(img) { transform: scale(1.04); }
 	.sp-work__no { margin: 0 0 0.3rem; }
@@ -310,6 +308,8 @@ const others = services.filter((s) => s.id !== service.id);
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { initBeamReveal } from '../../utils/beamReveal';
 	import { initImageParallax } from '../../utils/imageParallax';
+	import { initScrollGrow } from '../../utils/scrollGrow';
+	import { initFluidFrames } from '../../utils/fluidFrames';
 	gsap.registerPlugin(ScrollTrigger);
 
 	let _off: (() => void) | null = null;
@@ -322,7 +322,7 @@ const others = services.filter((s) => s.id !== service.id);
 		const offs: Array<() => void> = [];
 		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const touch = window.matchMedia('(pointer: coarse)').matches;
-		const weak = touch && ((navigator.hardwareConcurrency || 8) <= 2 || ((navigator as any).deviceMemory || 8) <= 2 || !!(navigator as any).connection?.saveData);
+		const weak = true;   // no light over the pictures: shown at once
 		const blur = touch ? 0 : 4;
 		const hidden = blur ? { opacity: 0, y: 24, filter: `blur(${blur}px)` } : { opacity: 0, y: 18 };
 		const shown = blur ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 1, y: 0 };
@@ -330,6 +330,8 @@ const others = services.filter((s) => s.id !== service.id);
 		// parallax of the pictures in the work cards
 		const wframes = Array.from(page.querySelectorAll<HTMLElement>('[data-sp-wframe]'));
 		offs.push(initImageParallax(wframes));
+		offs.push(initScrollGrow(wframes));
+		offs.push(initFluidFrames(wframes));
 
 		if (still) {
 			page.querySelectorAll('.sp-hero__img').forEach((i) => i.classList.add('is-lit'));
@@ -361,7 +363,7 @@ const others = services.filter((s) => s.id !== service.id);
 				offs.push(() => beam.destroy());
 			} else { img.classList.add('is-lit'); wordsIn(0.2); }
 		} else {
-			if (img) gsap.fromTo(img, { filter: 'grayscale(1) brightness(0.3)' }, { filter: 'grayscale(0) brightness(1)', duration: 1, ease: 'power1.out', clearProps: 'filter', onStart: () => img.classList.add('is-lit') });
+			img?.classList.add('is-lit');
 			wordsIn(0.2);
 		}
 

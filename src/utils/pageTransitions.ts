@@ -172,20 +172,20 @@ function preparePageExit(event: PreparationEvent): void {
 		veil.setAttribute('aria-hidden', 'true');
 		veil.style.cssText = 'position:fixed;inset:0;z-index:997;pointer-events:none;background:#000;opacity:0;will-change:opacity';
 		document.body.append(veil);
-		const cover = gsap.to(veil, { opacity: 1, duration: 0.5, ease: 'sine.inOut' }).then(() => {});
+		const cover = gsap.to(veil, { opacity: 1, duration: 0.22, ease: 'sine.inOut' }).then(() => {});
 		const loadPage = event.loader;
 		event.loader = async () => { await Promise.all([loadPage(), cover]); };
 		return;
 	}
 
 	const exit = content.length
-		? gsap.to(content, { opacity: 0, duration: heavy ? 0.6 : 0.75, ease: heavy ? 'sine.inOut' : 'power2.inOut' }).then(() => {})
+		? gsap.to(content, { opacity: 0, duration: 0.25, ease: 'power2.out' }).then(() => {})
 		: Promise.resolve();
 	// The home page's opening on a phone / tablet is a stage of fixed screens (utils/introStage.ts: the manifesto's screen, the hero).
 	// A filter on an ancestor becomes the containing block of its position:fixed descendants, so blurring the page here let the
 	// screen go: it dropped to its place in the flow (the bottom of the page) for the length of the exit. Opacity only there.
 	const stagedHome = matchMedia('(hover: none) and (pointer: coarse)').matches && !!document.getElementById('hero-pin');
-	if (content.length && !heavy && !stagedHome) gsap.to(content, { filter: matchMedia('(max-width: 1024px), (pointer: coarse)').matches ? 'blur(6px)' : 'blur(14px)', duration: 0.6, delay: 0.15, ease: 'power2.in' });
+	if (content.length && !heavy && !stagedHome) gsap.to(content, { filter: matchMedia('(max-width: 1024px), (pointer: coarse)').matches ? 'blur(6px)' : 'blur(14px)', duration: 0.25, ease: 'power2.in' });
 
 	const load = event.loader;
 	event.loader = async () => { await Promise.all([load(), exit]); };
@@ -193,8 +193,8 @@ function preparePageExit(event: PreparationEvent): void {
 
 function fadeAndBlur(elements: HTMLElement[], radius: number): void {
 	if (!elements.length) return;
-	gsap.to(elements, { opacity: 0, duration: 0.75, ease: 'power2.inOut' });
-	gsap.to(elements, { filter: `blur(${radius}px)`, duration: 0.6, delay: 0.15, ease: 'power2.in' });
+	gsap.to(elements, { opacity: 0, duration: 0.25, ease: 'power2.out' });
+	gsap.to(elements, { filter: `blur(${radius}px)`, duration: 0.25, ease: 'power2.in' });
 }
 
 function prepareCtas(ctas: HTMLElement[]): void {
@@ -491,7 +491,7 @@ function beginBlurIn(): void {
 		};
 		await gsap.to(value, {
 			opacity: 0,
-			duration: blur ? 0.55 : heavyPage && !reducedMotion() ? 0.7 : 0.2,
+			duration: blur ? 0.35 : heavyPage && !reducedMotion() ? 0.45 : 0.2,
 			ease: 'power2.out',
 			onUpdate: paint,
 		});

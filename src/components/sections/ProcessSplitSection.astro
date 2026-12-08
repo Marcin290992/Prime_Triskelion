@@ -32,7 +32,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				<div class="prc__pin">
 					<div class="prc__frame">
 						{steps.map((s, i) => (
-							<Image class:list={['prc__img', i === 0 && 'is-on']} data-prc-img src={s.img} alt="" widths={[600, 900]} sizes="24rem" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+							<div class:list={['prc__slot', i === 0 && 'is-on']} data-prc-img>
+								<Image class="prc__img" src={s.img} alt="" widths={[400, 768]} quality={68} sizes="24rem" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+							</div>
 						))}
 					</div>
 					<div class="prc__meter">
@@ -82,8 +84,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		.prc__sticky { display: block; grid-column: 2; grid-row: 1 / span 5; }
 		.prc__pin { position: sticky; top: max(6rem, calc(50svh - 17rem)); display: flex; flex-direction: column; gap: 1.2rem; }
 		.prc__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid rgb(var(--c-cream) / 0.14); background: #0b0b0b; }
-		.prc__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 0.9s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }
-		.prc__img.is-on { opacity: 1; transform: scale(1); }
+		/* each picture sits in its own slot (the liquid-cursor canvas is drawn inside the slot); the slots cross-fade */
+		.prc__slot { position: absolute; inset: 0; opacity: 0; transform: scale(1.04); transition: opacity 0.9s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }
+		.prc__slot.is-on { opacity: 1; transform: scale(1); }
+		.prc__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 		.prc__meter { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 		.prc__count { margin: 0; display: flex; color: rgb(var(--c-cream)); font-variant-numeric: tabular-nums; }
 		.prc__of { color: rgb(var(--c-cream) / 0.6); }
@@ -103,11 +107,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { onReady } from '../../utils/onReady';
+	import { initFluidFrames } from '../../utils/fluidFrames';
 	gsap.registerPlugin(ScrollTrigger);
 
+	let _fluidOff: (() => void) | null = null;
 	let _ctx: gsap.Context | null = null;
 	let _timer: number | undefined;
-	function cleanup() { clearTimeout(_timer); _ctx?.revert(); _ctx = null; }
+	function cleanup() { clearTimeout(_timer); _ctx?.revert(); _ctx = null; _fluidOff?.(); _fluidOff = null; }
 	document.addEventListener('astro:before-swap', cleanup);
 
 	onReady(() => {
@@ -118,6 +124,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		const rows = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-row]'));
 		const imgs = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-img]'));
 		const ticks = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-tick]'));
+		_fluidOff = initFluidFrames(imgs);   // the liquid cursor on the pictures (desktop with a mouse)
 		const now = document.getElementById('prc-now');
 		let active = 0;
 
