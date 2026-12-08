@@ -30,7 +30,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 						<button type="button" class="svc__link" role="tab" id={`svc-tab-${s.id}`} aria-controls={`svc-panel-${s.id}`}
 							aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>
 							<span class="svc__name">{s.name}</span>
-							<span class="svc__arrow" aria-hidden="true">→</span>
 						</button>
 					</li>
 				))}
@@ -52,8 +51,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
 								{s.items.map((it) => <li class="label">{it}</li>)}
 							</ul>
 							<div class="svc__ctas">
-								<a href={hrefOfService(s)} class="svc__cta svc__cta--solid">Explore {s.name}<span aria-hidden="true"> →</span></a>
-								<a href="/contact" class="svc__cta">Start a project<span aria-hidden="true"> →</span></a>
+								<div class="h-hero-cta-wrap svc__cta">
+								<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+								<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+								<a href={hrefOfService(s)} class="h-hero-cta h-hero-cta--fixed h-hero-cta--primary" data-frame-fx>
+								<span class="hud-spin-border"></span>
+								<span class="h-hero-cta__text">{`Explore ${s.name}`}</span>
+								</a>
+								</div>
+								<div class="h-hero-cta-wrap svc__cta">
+								<div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+								<div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+								<a href="/contact" class="h-hero-cta h-hero-cta--fixed" data-frame-fx>
+								<span class="hud-spin-border"></span>
+								<span class="h-hero-cta__text">Start a project</span>
+								</a>
+								</div>
 							</div>
 						</div>
 					))}
@@ -100,9 +113,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.svc__link:hover, .svc__link:focus-visible { color: rgb(var(--c-cream) / 0.75); }
 	.svc__link[aria-selected='true'] { color: rgb(var(--c-cream)); }
 	.svc__link:focus-visible { outline: 1px solid rgb(var(--c-cream) / 0.6); outline-offset: 4px; }
-	.svc__arrow { font-family: var(--f-body); font-weight: 300; font-size: 0.4em; transition: transform 0.3s ease, color 0.3s ease; }
-	.svc__link[aria-selected='true'] .svc__arrow { color: rgb(var(--c-red)); transform: translateX(6px); }
-
+	.svc__link[aria-selected='true']
 	/* ── The panel: all six sit in the same grid cell, the chosen one shows ── */
 	.svc__stage { border: 1px solid rgb(var(--c-cream) / 0.14); background: #0b0b0a; padding: clamp(0.7rem, 1.6vh, 1.2rem); }
 	@media (min-width: 1025px) { .svc__stage { position: sticky; top: 7rem; } }
@@ -127,14 +138,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.svc__items li::before { content: '+'; color: rgb(var(--c-red)); margin-right: 0.8rem; }
 
 	.svc__ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.2rem; }
-	.svc__cta {
-		display: inline-flex; align-items: center; min-height: clamp(34px, 5.4vh, 42px); padding: 0 1.2rem; text-decoration: none;
-		font-family: var(--f-body); font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase;
-		color: rgb(var(--c-cream)); border: 1px solid rgb(var(--c-cream) / 0.35); transition: background 0.3s, color 0.3s, border-color 0.3s;
-	}
-	.svc__cta:hover { border-color: rgb(var(--c-cream)); }
-	.svc__cta--solid { background: rgb(var(--c-cream)); color: #000; border-color: rgb(var(--c-cream)); }
-	.svc__cta--solid:hover { background: transparent; color: rgb(var(--c-cream)); }
+	.svc__cta { flex: 0 0 auto; min-width: 11.5rem; }
+	.svc__cta :global(.h-hero-cta) { min-height: clamp(40px, 5.2vh, 52px); padding: 0 1.4rem; }
 
 	.svc__btn {
 		position: relative; display: inline-flex; align-items: center; gap: 1rem; padding-bottom: 0.5rem; white-space: nowrap;
