@@ -185,7 +185,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		gsap.to(heads, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: heads[0], start: 'top 72%', once: true } });
 
 		const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('[data-sw-w]'));
-		cards.forEach((c) => { c.setAttribute('data-wait', ''); gsap.set(words(c), touch ? { y: 22, autoAlpha: 0 } : { y: 22, autoAlpha: 0, filter: 'blur(8px)' }); });
+		cards.forEach((c) => { c.setAttribute('data-wait', ''); gsap.set(words(c), touch ? { y: 22, autoAlpha: 0 } : { y: 22, autoAlpha: 0, filter: 'blur(4px)' }); });
 
 		// as on the Services page: the words come in out of a blur on a desktop, without one on a phone / tablet
 		const into = touch ? { y: 0, autoAlpha: 1, ease: 'power3.out' } : { y: 0, autoAlpha: 1, filter: 'blur(0px)', ease: 'power3.out' };

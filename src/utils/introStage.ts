@@ -31,7 +31,7 @@ export const CFG = {
 	stepBlurLow: 5,       // px  ... on weaker phones
 	heroBlur: 10,         // px  the hero's copy going out: it sinks into the dark in place (no rise, no scale), by the middle of the step
 	heroBlurLow: 7, 
-	wordBlur: 5,          // px  blur of manifesto words the fill has not reached
+	wordBlur: 3.5,          // px  blur of manifesto words the fill has not reached
 	wordBlurLow: 4,
 	fillTime: 1.9,        // s   the manifesto filling itself
 	soft: 0.4,            // softness of the fill's edge

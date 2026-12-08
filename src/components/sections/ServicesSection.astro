@@ -153,7 +153,7 @@ const services = [
 		// opacity / blur / lift on every scroll event, and it is the same on the way back.
 		if (!reduce && !NO_ANIMATION) {
 			const touchBlur = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
-			const blur = touchBlur ? 3 : 8;
+			const blur = touchBlur ? 2 : 4;
 			const dim = { opacity: 0, filter: `blur(${blur}px)` };
 			const items = Array.from(section.querySelectorAll<HTMLElement>('.svc__row, .svc__btn'));
 			const triggers: ScrollTrigger[] = [];
