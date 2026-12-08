@@ -86,13 +86,23 @@ const SERVICES = [
             <img class="sg-img" src={s.visual} alt="" loading="eager" decoding="async" />
             <span class="sg-scrim" aria-hidden="true"></span>
           </div>
-          <h2 class="sg-title">{s.name}</h2>
-          <p class="sg-lead">{s.title}</p>
-          <p class="sg-lead sg-result"><span aria-hidden="true">→</span> {s.result}</p>
-          <ul class="sg-list">
-            {s.items.map((item) => <li>{item}</li>)}
-          </ul>
-          <a class="sg-cta" href={`/contact?service=${s.id}`}>Ask about {s.name} <span aria-hidden="true">→</span></a>
+          <div class="sg-panel" data-frame-fx>
+            <span class="sg-rule" aria-hidden="true"></span>
+            <h2 class="sg-title">{s.name}</h2>
+            <p class="sg-lead">{s.title}</p>
+            <p class="sg-lead sg-result"><span class="label sg-result__label">The result</span>{s.result}</p>
+            <ul class="sg-list">
+              {s.items.map((item) => <li>{item}</li>)}
+            </ul>
+            <div class="h-hero-cta-wrap sg-cta">
+              <div class="h-hero-cta-grad-top" aria-hidden="true"></div>
+              <div class="h-hero-cta-grad-bottom" aria-hidden="true"></div>
+              <a class="h-hero-cta h-hero-cta--fixed" href={`/contact?service=${s.id}`} data-frame-fx>
+                <span class="hud-spin-border"></span>
+                <span class="h-hero-cta__text">{`Ask about ${s.name}`}</span>
+              </a>
+            </div>
+          </div>
         </article>
       ))}
     </section>
@@ -130,20 +140,21 @@ const SERVICES = [
     gap: clamp(3rem, 8vw, 5rem) 0;
   }
   @media (min-width: 1025px) {
-    .sg-grid { grid-template-columns: 1fr 1fr; gap: clamp(4rem, 7vw, 7rem) clamp(1.5rem, 2.6vw, 3rem); }
+    .sg-grid { grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 6vh, 5rem) clamp(1.5rem, 2.6vw, 3rem); }
     /* a quiet stagger: the second column sits a little lower */
-    .sg-card:nth-child(even) { margin-top: clamp(3rem, 7vw, 7rem); }
+    .sg-card:nth-child(even) { margin-top: clamp(2rem, 6vh, 4.5rem); }
   }
 
   .sg-card { min-width: 0; }
   .sg-frame {
     position: relative;
     width: 100%;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 16 / 9;
+    max-height: 38vh;
     overflow: hidden;
     /* pure black, the colour the light's canvas starts from: a lighter box swapped for a black one was a flicker */
     background: #000;
-    margin-bottom: clamp(1rem, 1.6vw, 1.6rem);
+    margin-bottom: clamp(0.7rem, 1.2vw, 1.2rem);
   }
   .sg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   /* Hidden and unwritten from the first paint (the script only starts after it): otherwise the picture and its words showed for
@@ -165,36 +176,38 @@ const SERVICES = [
     background:
       linear-gradient(to top, rgb(0 0 0 / 0.22) 0%, transparent 30%);
   }
+  /* The text of a service sits in a card, as the pricing cards do: a hairline frame, a bright rule on top, the name big, the
+     result and the points as hairline rows, the shared button last. */
+  .sg-panel {
+    position: relative; display: flex; flex-direction: column;
+    padding: clamp(1rem, 2.4vh, 1.8rem) clamp(1.1rem, 1.8vw, 1.8rem) clamp(1rem, 2.4vh, 1.8rem);
+    border: 1px solid rgb(var(--c-cream) / 0.14);
+  }
+  .sg-rule { position: absolute; inset: -1px 0 auto 0; height: 2px; background: rgb(var(--c-cream)); }
   .sg-title {
-    margin: 0 0 clamp(0.7rem, 1.2vw, 1.1rem);
-    font-family: var(--f-display); font-weight: 600; font-size: clamp(2.4rem, 4.6vw, 4.8rem);
-    letter-spacing: -0.02em; text-transform: uppercase; line-height: 0.95; color: rgb(var(--c-cream));
+    margin: 0;
+    font-family: var(--f-display); font-weight: 600; font-size: clamp(1.8rem, min(3.2vw, 6.4vh), 3.4rem);
+    letter-spacing: -0.01em; text-transform: uppercase; line-height: 0.92; color: rgb(var(--c-cream));
   }
   .sg-lead {
-    margin: 0; max-width: 36ch; font-family: var(--f-body); font-weight: 300; font-size: clamp(0.95rem, 1.15vw, 1.15rem);
-    line-height: 1.55; color: rgb(var(--c-cream) / 0.82);
+    margin: clamp(0.5rem, 1.2vh, 0.9rem) 0 0; max-width: 44ch; font-family: var(--f-body); font-weight: 300;
+    font-size: clamp(0.86rem, min(1vw, 2vh), 1rem); line-height: 1.45; color: rgb(var(--c-cream) / 0.75);
   }
+  .sg-result {
+    max-width: none; margin-top: clamp(0.7rem, 1.8vh, 1.3rem); padding-top: clamp(0.6rem, 1.5vh, 1rem);
+    border-top: 1px solid rgb(var(--c-cream) / 0.14);
+    font-weight: 400; font-size: clamp(0.95rem, min(1.15vw, 2.3vh), 1.1rem); color: rgb(var(--c-cream));
+  }
+  .sg-result__label { display: block; margin-bottom: 0.3rem; color: rgb(var(--c-red)); }
 
   /* ── The points of the service: all of them, there from the start ── */
-  /* (no border on the list itself: it would stand there, a bare line, before the points come in; the first point carries it) */
-  .sg-list { list-style: none; margin: clamp(1.1rem, 1.8vw, 1.8rem) 0 0; padding: 0; max-width: 36rem; }
-  .sg-list li:first-child { border-top: 1px solid rgb(var(--c-cream) / 0.07); }
+  .sg-list { list-style: none; margin: clamp(0.7rem, 1.8vh, 1.3rem) 0 0; padding: 0; border-top: 1px solid rgb(var(--c-cream) / 0.14); }
   .sg-list li {
-    display: flex; align-items: center; gap: 1rem; padding: clamp(0.45rem, 1.2vh, 0.8rem) 0; letter-spacing: 0.025em;
-    font-family: var(--f-body); font-size: clamp(0.85rem, 1vw, 1.02rem); font-weight: 300; color: rgb(var(--c-cream) / 0.82);
-    border-bottom: 1px solid rgb(var(--c-cream) / 0.07);
+    padding: clamp(0.35rem, 0.95vh, 0.65rem) 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.14);
+    font-family: var(--f-body); font-size: clamp(0.8rem, min(0.95vw, 1.9vh), 0.94rem); font-weight: 300; line-height: 1.45; color: rgb(var(--c-cream) / 0.82);
   }
-  .sg-list li::before { content: ''; display: block; width: 18px; height: 1px; background: rgb(var(--c-red)); flex-shrink: 0; }
-
-  .sg-result { margin-top: 0.7rem !important; color: rgb(var(--c-cream)) !important; font-weight: 500; }
-  .sg-result span { color: rgb(var(--c-red)); margin-right: 0.3em; }
-  .sg-cta {
-    display: inline-block; margin-top: 1.4rem; padding: 0.4rem 0;
-    font-family: var(--f-body); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase;
-    color: rgb(var(--c-cream)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-cream) / 0.3);
-    transition: border-color 0.3s ease;
-  }
-  .sg-cta:hover { border-color: rgb(var(--c-red)); }
+  .sg-cta { margin-top: clamp(0.9rem, 2.2vh, 1.6rem); align-self: flex-start; }
+  .sg-cta :global(.h-hero-cta) { min-height: clamp(40px, 5.2vh, 52px); }
   .sg-ways { margin: 1.2rem 0 0; font-size: 0.95rem; }
   .sg-ways a { color: rgb(var(--c-cream) / 0.82); text-decoration: none; border-bottom: 1px solid rgb(var(--c-cream) / 0.3); padding-bottom: 0.2rem; transition: border-color 0.3s ease; }
   .sg-ways a:hover { border-color: rgb(var(--c-red)); }
@@ -205,6 +218,7 @@ const SERVICES = [
   import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
   import { initImageParallax } from '../../utils/imageParallax';
   import { initScrollGrow } from '../../utils/scrollGrow';
+  import { afterPageTransition } from '../../utils/afterPageTransition';
 
   let _cleanup: (() => void) | null = null;
   // the fluid that follows the pointer: a screen with one (desktop, laptop)
@@ -226,11 +240,17 @@ const SERVICES = [
     const touch = window.matchMedia('(pointer: coarse)').matches;
     const weak = true;   // no light over the pictures: they are shown at once, only the words come in
     const words = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.sg-title, .sg-lead, .sg-list li, .sg-cta'));
+    // Everything waits hidden and comes in AFTER the page transition has lifted (the heading, then each picture and its words): it
+    // used to be all there, or popping in, as the transition ended.
+    const head = Array.from(document.querySelectorAll<HTMLElement>('.sg-h1, .sg-lead0, .sg-ways'));
+    const frames = cards.map((c) => c.querySelector<HTMLElement>('[data-sg-frame]')).filter((f): f is HTMLElement => !!f);
     if (!still) {
+      gsap.set(head, touch ? { opacity: 0, y: 18 } : { opacity: 0, y: 18, filter: 'blur(6px)' });
+      gsap.set(frames, { opacity: 0, y: 28 });
       cards.forEach((c) => {
         gsap.set(words(c), touch ? { opacity: 0, y: 14 } : { opacity: 0, filter: 'blur(8px)', y: 14 });
-        const img = c.querySelector<HTMLImageElement>('img');
       });
+      offs.push(() => { gsap.killTweensOf([...head, ...frames]); gsap.set([...head, ...frames], { clearProps: 'opacity,transform,filter' }); });
     }
 
     const beams: Array<BeamReveal | null> = [];
@@ -281,6 +301,7 @@ const SERVICES = [
       const img = frame.querySelector<HTMLImageElement>('img')!;
       const i = cards.indexOf(card);
       const w = words(card);
+      gsap.to(frames[i], { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform' });
       if (played.has(i)) return;
       const title = w.filter((e) => e.classList.contains('sg-title'));
       const lead = w.filter((e) => e.classList.contains('sg-lead'));
@@ -324,7 +345,18 @@ const SERVICES = [
         .to(points, { ...into, duration: 0.6, stagger: 0.16 }, 2.28 * k);
     }), { threshold: 0, rootMargin: touch ? '0px 0px 0px 0px' : '0px 0px -8% 0px' });
     // watched on the card's top: it starts as the picture comes into view, wherever the visitor scrolls
-    if (!still) cards.forEach((c) => { seen.observe(c); prep.observe(c); });
+    if (!still) {
+      let started = false;
+      const startIn = () => {
+        if (started) return;
+        started = true;
+        gsap.to(head, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, ease: 'power3.out', stagger: 0.12, clearProps: 'filter,transform' });
+        cards.forEach((c) => { seen.observe(c); prep.observe(c); });
+      };
+      afterPageTransition(startIn);
+      const safety = window.setTimeout(startIn, 3000);   // never leave the page hidden if the transition's signal does not come
+      offs.push(() => clearTimeout(safety));
+    }
     offs.push(() => {
       seen.disconnect();
       prep.disconnect();
