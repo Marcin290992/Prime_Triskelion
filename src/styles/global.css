@@ -64,8 +64,8 @@
   --app-stable-vh: 1vh;
   --site-max-width: 1440px;
   --site-gutter: clamp(1rem, 3.6vw, 3rem);
-  --section-space-top: clamp(7rem, 14vw, 20rem);
-  --section-space-bottom: clamp(6rem, 10vw, 15rem);
+  --section-space-top: clamp(5rem, 9vw, 11rem);
+  --section-space-bottom: clamp(4rem, 6vw, 8rem);
 
   /* Breakpoints (reference only â€” use in JS via getComputedStyle) */
   --bp-mobile: 1024px;
