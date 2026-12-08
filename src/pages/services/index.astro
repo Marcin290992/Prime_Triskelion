@@ -10,7 +10,13 @@ import imgMotion from '../../img/unsplash/motion.jpg';
 import imgDirection from '../../img/unsplash/direction.jpg';
 
 // One entry per service. `visual` is the card's picture (Unsplash, src/img/unsplash/).
-const pic = async (img: ImageMetadata) => (await getImage({ src: img, width: 1600 })).src;
+// Right-sized: the card's picture is ~700 px wide on a laptop and ~390 on a phone, so three small versions are made (it was one
+// 1600 px file for every screen, six of them downloading at once on the first visit).
+const pic = async (img: ImageMetadata) => {
+  const sizes = [640, 960, 1280];
+  const made = await Promise.all(sizes.map(async (w) => ({ w, src: (await getImage({ src: img, width: w, quality: 72 })).src })));
+  return { src: made[1].src, srcset: made.map((m) => `${m.src} ${m.w}w`).join(', ') };
+};
 const SERVICES = [
   {
     id: 'websites',
@@ -83,7 +89,7 @@ const SERVICES = [
       {SERVICES.map((s, i) => (
         <article class="sg-card" id={s.id} data-sg-card>
           <div class="sg-frame" data-sg-frame>
-            <img class="sg-img" src={s.visual} alt="" loading="eager" decoding="async" />
+            <img class="sg-img" src={s.visual.src} srcset={s.visual.srcset} sizes="(min-width: 1025px) 46vw, 100vw" alt="" loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i < 2 ? 'high' : 'auto'} decoding="async" />
             <span class="sg-scrim" aria-hidden="true"></span>
           </div>
           <div class="sg-panel" data-frame-fx>
@@ -301,7 +307,13 @@ const SERVICES = [
       const img = frame.querySelector<HTMLImageElement>('img')!;
       const i = cards.indexOf(card);
       const w = words(card);
-      gsap.to(frames[i], { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform' });
+      // The picture is decoded BEFORE it fades in: an undecoded one (the first paint of a big photo, worst on a phone) showed up in
+      // one piece in the middle of the fade, which looked like a hard cut.
+      const pic = frames[i]?.querySelector<HTMLImageElement>('img');
+      // (the first visit: the picture may still be downloading, so wait for it to arrive too, up to 2.5 s; the second visit has it cached)
+      const arrived = !pic || pic.complete ? Promise.resolve() : new Promise<void>((r) => { pic.addEventListener('load', () => r(), { once: true }); pic.addEventListener('error', () => r(), { once: true }); });
+      const decoded = pic ? Promise.race([arrived.then(() => pic.decode?.().catch(() => {})), new Promise<void>((r) => setTimeout(r, 2500))]) : Promise.resolve();
+      void decoded.then(() => gsap.to(frames[i], { opacity: 1, y: 0, duration: touch ? 1.3 : 1.1, ease: 'power2.out', clearProps: 'transform' }));
       if (played.has(i)) return;
       const title = w.filter((e) => e.classList.contains('sg-title'));
       const lead = w.filter((e) => e.classList.contains('sg-lead'));
