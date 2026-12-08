@@ -3,11 +3,11 @@ import { Image } from 'astro:assets';
 // Placeholder pictures (Unsplash, stored locally — the site's CSP blocks
 // remote images, so the old hotlinked ones never showed in production).
 // Swap the files in src/img/process/ for real work.
-import imgDiscovery from '../../img/process/discovery.jpg';
-import imgDesign from '../../img/process/design.jpg';
-import imgDevelopment from '../../img/process/development.jpg';
-import imgLaunch from '../../img/process/launch.jpg';
-import imgSupport from '../../img/process/support.jpg';
+import imgDiscovery from '../../img/process-v0/discovery.png';
+import imgDesign from '../../img/process-v0/design.png';
+import imgDevelopment from '../../img/process-v0/development.png';
+import imgLaunch from '../../img/process-v0/launch.png';
+import imgSupport from '../../img/process-v0/support.png';
 import ProcessWheel from '../ProcessWheel.astro';
 
 // Desktop: the wheel (ProcessWheel.astro, the mechanism of trionn.com's services)
@@ -37,7 +37,7 @@ const steps = [
 	     different scroll points and briefly overlapped). -->
 	<div class="showcase__intro">
 		<div class="showcase__intro-content">
-			<h2 class="showcase__title">The<br><em>Process.</em></h2>
+			<h2 class="showcase__title">How we get<br><em>there</em></h2>
 		</div>
 	</div>
 
@@ -118,13 +118,14 @@ const steps = [
 						src={st.img}
 						alt=""
 						widths={[480, 800, 1200]}
+						quality={70}
 						sizes="(min-width: 700px) 440px, 100vw"
 						loading="lazy"
 					/>
 				</div>
 				<div class="pstack__copy">
 					<div class="pstack__head">
-						<span class="pstack__tag">The Process</span>
+						<span class="pstack__tag">Step {String(i + 1).padStart(2, '0')}</span>
 					</div>
 					<h3 class="pstack__title">{st.title}</h3>
 					<p class="pstack__desc">{st.desc}</p>

@@ -47,9 +47,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			{steps.map((s, i) => (
 				<div class:list={['prc__row', i % 2 === 0 ? 'prc__row--l' : 'prc__row--r']} style={`--r:${i + 1}`} data-prc-row>
 					<article class="prc__card" data-prc-card>
-						<div class="prc__thumb" aria-hidden="true">
-							<Image src={s.img} alt="" widths={[480, 800]} quality={68} sizes="(min-width: 640px) 80vw, 92vw" loading="lazy" decoding="async" />
-						</div>
 						<p class="label prc__no">Step {pad(i + 1)}</p>
 						<h3 class="prc__name">{s.title}</h3>
 						<p class="prc__desc">{s.desc}</p>
@@ -62,7 +59,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </section>
 
 <style>
-	#process { display: block; position: relative; z-index: 46; background: #000; color: rgb(var(--c-cream)); padding: clamp(4rem, 8vw, 8rem) 0; }
+	#process { display: none; position: relative; z-index: 46; background: #000; color: rgb(var(--c-cream)); padding: clamp(4rem, 8vw, 8rem) 0; }
 	.prc__inner { width: min(100%, var(--site-max-width)); margin-inline: auto; padding-inline: var(--site-gutter); box-sizing: border-box; }
 	.prc__head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
 	.prc__label { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: rgb(var(--c-cream) / 0.7); }
@@ -71,10 +68,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.prc__title .accent { color: rgb(var(--c-red)); }
 	.prc__lead { margin: 0; max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: rgb(var(--c-cream) / 0.72); }
 
-	/* Phones and tablets: one column, each step with its own picture above its card (the sticky middle picture is the desktop's). */
-	.prc__thumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid rgb(var(--c-cream) / 0.14); background: #0b0b0b; margin-bottom: 0.4rem; }
-	.prc__thumb :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-	.prc__row { margin-bottom: 0.5rem; }
+	@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) { #process { display: block; } }
 	.prc__grid { margin-top: clamp(3rem, 6vw, 6rem); display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
 	.prc__sticky { display: none; }
 	.prc__card { display: flex; flex-direction: column; gap: 1.1rem; padding: clamp(1.4rem, 3vw, 2rem); background: #161514; border: 1px solid rgb(var(--c-cream) / 0.14); transition: border-color 0.5s ease; }
@@ -87,8 +81,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	/* Desktop: card | sticky picture | card, the cards alternating sides, the picture held in the middle column. */
 	@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) {
 		.prc__grid { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(15rem, 26vw, 24rem)) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); row-gap: 0; }
-		.prc__thumb { display: none; }
-		.prc__row { margin-bottom: 0; }
 		.prc__sticky { display: block; grid-column: 2; grid-row: 1 / span 5; }
 		.prc__pin { position: sticky; top: max(6rem, calc(50svh - 17rem)); display: flex; flex-direction: column; gap: 1.2rem; }
 		.prc__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid rgb(var(--c-cream) / 0.14); background: #0b0b0b; }
