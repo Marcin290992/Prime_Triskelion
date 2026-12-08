@@ -8,11 +8,14 @@
 // The list of the 12 Studio reference (12-studio/app/src/components/sections.jsx) gave the idea (big names, a list
 // of options). Six crafts, the same as on /services. No hover effect: the names are plain links (an earlier version had hover pictures, then a white
 // roll; both were dropped, see git history).
-// Behind each name a dim picture of the service comes up with it (it is inside the row, so it takes the row's own fade); under the
-// name one quiet link to its page.
-import { Image } from 'astro:assets';
-import { services, hrefOfService } from '../../data/services';
-import { serviceImages } from '../../data/serviceImages';
+const services = [
+	{ name: 'Websites', line: 'Written, designed and built to bring enquiries.' },
+	{ name: 'SEO', line: 'Found by the people already searching for you.' },
+	{ name: 'Automation', line: 'Enquiries answered and followed up, without you.' },
+	{ name: 'Identity', line: 'A look that tells people you are worth the call.' },
+	{ name: 'Motion', line: 'Movement that guides the eye, never distracts it.' },
+	{ name: 'Direction', line: 'Clear thinking on what to say, and to whom.' },
+];
 ---
 <!-- ═══════ SERVICES: the options, a ghost train up the screen ═══════ -->
 <section id="services">
@@ -20,16 +23,9 @@ import { serviceImages } from '../../data/serviceImages';
 		<ul class="svc__list">
 			{services.map((s, i) => (
 				<li class="svc__row">
-					<div class="svc__bg" aria-hidden="true">
-						<Image src={serviceImages[s.id]} alt="" widths={[900, 1400, 2000]} sizes="100vw" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-					</div>
 					<div class="svc__link">
 						{s.name}
 						<span class="label svc__line">{s.line}</span>
-						<a class="svc__more" href={hrefOfService(s)}>
-							<span class="svc__btn__line"></span>
-							{`Explore ${s.name}`}
-						</a>
 					</div>
 				</li>
 			))}
@@ -91,23 +87,6 @@ import { serviceImages } from '../../data/serviceImages';
 		text-decoration: none;
 	}
 
-	/* the picture behind a name: as wide as the page, dim, melting into the black at its edges; it is under the words (z-index -1) */
-	.svc__bg {
-		position: absolute; left: calc(var(--site-gutter) * -1); right: calc(var(--site-gutter) * -1); top: 50%; z-index: -1;
-		height: min(82vh, 760px); transform: translateY(-50%); pointer-events: none; overflow: hidden;
-		-webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 18%, transparent 100%);
-		mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 18%, transparent 100%);
-	}
-	.svc__bg :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(0.34) saturate(0.85); }
-	.svc__more {
-		position: relative; display: inline-flex; align-items: center; gap: 0.9rem; margin-top: clamp(0.7rem, 1.6vw, 1.1rem); pointer-events: auto;
-		font-family: var(--f-body); font-size: clamp(0.7rem, 1vw, 0.82rem); font-weight: 300; letter-spacing: 0.34em; text-transform: uppercase;
-		color: rgb(var(--c-cream) / 0.85); text-decoration: none; cursor: pointer;
-	}
-	.svc__more:hover { color: rgb(var(--c-cream)); }
-	.svc__more .svc__btn__line { display: block; width: 28px; height: 1px; background: rgb(var(--c-red) / 0.9); transition: width 0.35s ease; flex-shrink: 0; }
-	.svc__more:hover .svc__btn__line { width: 46px; }
-	@media (pointer: coarse) { .svc__more::before { content: ''; position: absolute; inset: -14px -6px; } }
 	.svc__line { display: block; margin-top: 0.2rem; text-align: center; font-size: clamp(0.72rem, 1.9vw, 0.95rem); letter-spacing: 0.12em; color: rgb(var(--c-cream) / 0.85); text-transform: uppercase; font-weight: 400; }
 
 	.svc__btn {
