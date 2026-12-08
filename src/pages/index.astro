@@ -39,7 +39,7 @@ import CtaSection from '../components/sections/CtaSection.astro';
 		/* While the touch stage holds the page (utils/introStage.ts) the page cannot scroll at all, however hard the flick: the hero
 		   used to be carried up with it, sticky for half a screen and then away. */
 		/* Process: desktop gets the split layout (ProcessSplitSection), phones and tablets the stacking cards (ShowcaseSection). */
-		@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) { #showcase { display: none !important; } }
+		#showcase { display: none !important; }   /* the same split process (ProcessSplitSection) on every device now */
 		html.intro-hold { overflow: hidden !important; }
 		html.pt-intro-lock { overflow: hidden !important; }
 		.home-flow { pointer-events: none; }
