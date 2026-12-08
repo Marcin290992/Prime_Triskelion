@@ -52,6 +52,11 @@ const services = [
 		padding-top: clamp(1.5rem, 5vh, 3.5rem);
 		padding-bottom: var(--section-space-bottom);
 	}
+	/* Desktop: pulled up further, so the first name is already rising while the manifesto's line is going out (a proper overlap, no
+	   empty black screen between the two). Phones and tablets keep the -33 above. */
+	@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+		#services { margin-top: calc(var(--app-stable-vh, 1svh) * -48); padding-top: clamp(1.5rem, 5vh, 3.5rem); }
+	}
 	/* Touch: the manifesto's line goes out over a shorter stretch of scroll (about the last third of a screen), so
 	   the services are pulled further up: the first name is already coming up from below while the line is still
 	   going into blur, with no empty dark between the two. */

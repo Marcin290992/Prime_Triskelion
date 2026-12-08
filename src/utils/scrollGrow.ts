@@ -3,7 +3,7 @@
 // reduced motion. Returns a function that stops it.
 export function initScrollGrow(frames: HTMLElement[]): () => void {
 	if (!frames.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
-	const from = window.matchMedia('(hover: none) and (pointer: coarse)').matches ? 0.94 : 0.88;
+	const from = 0.88;   // the same on every device (phones and tablets too)
 	const visible = new Set<HTMLElement>();
 	let ticking = false;
 	frames.forEach((f) => { f.style.transformOrigin = '50% 100%'; });
