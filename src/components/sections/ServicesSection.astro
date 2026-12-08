@@ -41,8 +41,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <!-- ═══════ SERVICES: the list and its panel ═══════ -->
 <section id="services" aria-labelledby="svc-title">
 	<div class="svc__body">
-		<p class="label svc__eyebrow">What I do</p>
-		<h2 id="svc-title" class="svc__title">Six crafts, <em>one</em> person.</h2>
+		<div class="svc__head">
+			<div>
+				<p class="label svc__eyebrow">What I do</p>
+				<h2 id="svc-title" class="svc__title">Six crafts, <em>one</em> person.</h2>
+			</div>
+			<a href="/services" class="svc__btn" aria-label="View all services">
+				<span class="svc__btn__line"></span>
+				All services
+			</a>
+		</div>
 
 		<div class="svc__layout" data-svc-layout>
 			<ul class="svc__list" role="tablist" aria-label="Services">
@@ -135,11 +143,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				</div>
 			</div>
 		</div>
-
-		<a href="/services" class="svc__btn" aria-label="View all services">
-			<span class="svc__btn__line"></span>
-			All services
-		</a>
 	</div>
 </section>
 
@@ -153,12 +156,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		padding-top: clamp(1.5rem, 5vh, 3.5rem);
 		padding-bottom: var(--section-space-bottom);
 	}
-	.svc__body { padding: clamp(2.5rem, 5vh, 4rem) var(--site-gutter) 0; }
-	.svc__eyebrow { margin: 0 0 0.6rem; color: rgb(var(--c-cream) / 0.7); }
+	.svc__body { padding: clamp(4.5rem, 10vh, 6.5rem) var(--site-gutter) 0; }
+	.svc__eyebrow { margin: 0 0 0.4rem; color: rgb(var(--c-cream) / 0.7); }
+	.svc__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: clamp(0.8rem, 2.4vh, 1.6rem); }
 	.svc__title {
-		margin: 0 0 clamp(1.2rem, 2.8vw, 2.2rem);
+		margin: 0 0;
 		font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: 1.02;
-		font-size: clamp(1.8rem, 4.2vw, 3.6rem); letter-spacing: 0.005em;
+		font-size: clamp(1.5rem, min(4.2vw, 6vh), 3.4rem); letter-spacing: 0.005em;
 	}
 	.svc__title em { font-style: normal; color: rgb(var(--c-red)); text-transform: none; }
 
@@ -170,10 +174,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.svc__row { border-bottom: 1px solid rgb(var(--c-cream) / 0.18); }
 	.svc__link {
 		display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;
-		padding: clamp(0.45rem, 0.9vw, 0.7rem) 0; background: none; border: 0; cursor: pointer; text-align: left;
+		padding: clamp(0.25rem, 1vh, 0.7rem) 0; background: none; border: 0; cursor: pointer; text-align: left;
 		color: rgb(var(--c-cream) / 0.38); transition: color 0.3s ease;
 		font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: 1.04;
-		font-size: clamp(1.5rem, 3.4vw, 2.8rem); -webkit-tap-highlight-color: transparent;
+		font-size: clamp(1.2rem, min(3.4vw, 4.8vh), 2.7rem); -webkit-tap-highlight-color: transparent;
 	}
 	.svc__link:hover, .svc__link:focus-visible { color: rgb(var(--c-cream) / 0.75); }
 	.svc__link[aria-selected='true'] { color: rgb(var(--c-cream)); }
@@ -182,17 +186,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.svc__link[aria-selected='true'] .svc__arrow { color: rgb(var(--c-red)); transform: translateX(6px); }
 
 	/* ── The panel: all six sit in the same grid cell, the chosen one shows ── */
-	.svc__stage { border: 1px solid rgb(var(--c-cream) / 0.14); background: #0b0b0a; padding: clamp(1rem, 1.8vw, 1.5rem); }
+	.svc__stage { border: 1px solid rgb(var(--c-cream) / 0.14); background: #0b0b0a; padding: clamp(0.7rem, 1.6vh, 1.2rem); }
 	@media (min-width: 1025px) { .svc__stage { position: sticky; top: 7rem; } }
 	.svc__panels { display: grid; }
 	.svc__panel {
-		grid-area: 1 / 1; display: flex; flex-direction: column; gap: 0.9rem;
+		grid-area: 1 / 1; display: flex; flex-direction: column; gap: clamp(0.5rem, 1.6vh, 0.9rem);
 		opacity: 0; visibility: hidden; transform: translateY(10px);
 		transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0.4s;
 	}
 	.svc__panel.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s, visibility 0s; }
 
-	.svc__art { aspect-ratio: 2 / 1; max-height: 26vh; border: 1px solid rgb(var(--c-cream) / 0.1); color: rgb(var(--c-cream) / 0.75);
+	.svc__art { aspect-ratio: 2 / 1; max-height: 16vh; border: 1px solid rgb(var(--c-cream) / 0.1); color: rgb(var(--c-cream) / 0.75);
 		display: grid; place-items: center; }
 	.svc__art svg { width: 100%; height: 100%; }
 	.svc__art .d { stroke-dasharray: 1; stroke-dashoffset: 1; }
@@ -203,15 +207,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	@keyframes svc-draw { to { stroke-dashoffset: 0; } }
 
 	.svc__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-	.svc__lead { margin: 0; font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.45; color: rgb(var(--c-cream) / 0.88); max-width: 32ch; }
+	.svc__lead { margin: 0; font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.45; color: rgb(var(--c-cream) / 0.88); max-width: 46ch; }
 	.svc__count { color: rgb(var(--c-cream) / 0.5); white-space: nowrap; }
 	.svc__items { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(var(--c-cream) / 0.14); }
-	.svc__items li { padding: 0.42rem 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.14); color: rgb(var(--c-cream) / 0.85); }
+	.svc__items li { padding: clamp(0.15rem, 0.7vh, 0.4rem) 0; border-bottom: 1px solid rgb(var(--c-cream) / 0.14); color: rgb(var(--c-cream) / 0.85); }
 	.svc__items li::before { content: '+'; color: rgb(var(--c-red)); margin-right: 0.8rem; }
 
 	.svc__ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.2rem; }
 	.svc__cta {
-		display: inline-flex; align-items: center; min-height: 42px; padding: 0 1.2rem; text-decoration: none;
+		display: inline-flex; align-items: center; min-height: clamp(34px, 5.4vh, 42px); padding: 0 1.2rem; text-decoration: none;
 		font-family: var(--f-body); font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase;
 		color: rgb(var(--c-cream)); border: 1px solid rgb(var(--c-cream) / 0.35); transition: background 0.3s, color 0.3s, border-color 0.3s;
 	}
@@ -220,7 +224,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.svc__cta--solid:hover { background: transparent; color: rgb(var(--c-cream)); }
 
 	.svc__btn {
-		position: relative; display: inline-flex; align-items: center; gap: 1rem; margin-top: clamp(1.2rem, 3vw, 2rem);
+		position: relative; display: inline-flex; align-items: center; gap: 1rem; padding-bottom: 0.5rem; white-space: nowrap;
 		font-family: var(--f-body); font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 300; letter-spacing: 0.38em;
 		text-transform: uppercase; color: rgb(var(--c-cream) / 0.7); text-decoration: none; cursor: pointer;
 	}
@@ -229,6 +233,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.svc__btn:hover .svc__btn__line { width: 56px; }
 	@media (pointer: coarse) { .svc__btn::before { content: ''; position: absolute; inset: -13px 0; } }
 
+	@media (min-width: 1025px) and (max-height: 600px) { .svc__items { display: none; } }
 	@media (prefers-reduced-motion: reduce) {
 		.svc__panel, .svc__panel.is-active { transition: none; }
 		.svc__art .d { stroke-dashoffset: 0; animation: none !important; }
