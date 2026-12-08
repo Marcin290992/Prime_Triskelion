@@ -794,7 +794,6 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
   import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
   import { initScrollGrow } from '../../utils/scrollGrow';
   import { afterPageTransition, revealAfterHero, titleIn, subpageMode, reducedMotion, syncTickerToScroll } from '../../utils/afterPageTransition';
-  import { ImageFluidEngine } from '../../lib/zen/ImageFluidEngine.js';
 
   gsap.registerPlugin(ScrollTrigger);
 
@@ -874,17 +873,7 @@ const heroLarge = (await getImage({ src: d.heroImage, width: 2400, format: 'webp
     window.addEventListener('resize', onScroll, { passive: true });
     update();
 
-    // The pictures are drawn on a canvas (WebGL) with a fluid the pointer pulls through them (no grain); a
-    // frame draws only while it is on screen. One context per frame (a handful on this page).
-    // Desktop with a pointer only (the fluid needs one).
-    const withFluid = window.matchMedia('(min-width: 1025px) and (hover: hover)').matches;
-    const engines = !withFluid ? [] : frames.map((f) => new ImageFluidEngine(f, {
-      maxPixelRatio: 1.25,
-      fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: 0.4 },
-      grain: { amount: 0, blend: 0 },   // no film grain
-    }));
     document.addEventListener('astro:before-swap', () => {
-      engines.forEach((en) => en.dispose());
       stopGrow();
       io.disconnect();
       window.removeEventListener('scroll', onScroll);

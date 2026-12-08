@@ -107,13 +107,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { onReady } from '../../utils/onReady';
-	import { initFluidFrames } from '../../utils/fluidFrames';
 	gsap.registerPlugin(ScrollTrigger);
 
-	let _fluidOff: (() => void) | null = null;
 	let _ctx: gsap.Context | null = null;
 	let _timer: number | undefined;
-	function cleanup() { clearTimeout(_timer); _ctx?.revert(); _ctx = null; _fluidOff?.(); _fluidOff = null; }
+	function cleanup() { clearTimeout(_timer); _ctx?.revert(); _ctx = null; }
 	document.addEventListener('astro:before-swap', cleanup);
 
 	onReady(() => {
@@ -124,7 +122,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		const rows = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-row]'));
 		const imgs = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-img]'));
 		const ticks = Array.from(section.querySelectorAll<HTMLElement>('[data-prc-tick]'));
-		_fluidOff = initFluidFrames(imgs);   // the liquid cursor on the pictures (desktop with a mouse)
 		const now = document.getElementById('prc-now');
 		let active = 0;
 

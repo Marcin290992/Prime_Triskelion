@@ -72,6 +72,11 @@ function objectPosition(value) {
 
 const spare = [];
 
+// While the page scrolls (Lenis glides it for a second after every wheel notch) the fluid is not simulated: the frame budget goes
+// to the scroll, and the pointer is not drawing then anyway. The picture itself is still drawn each frame (its parallax moves).
+let lastScrollAt = 0;
+if (typeof window !== "undefined") window.addEventListener("scroll", () => { lastScrollAt = performance.now(); }, { passive: true });
+
 function create(element, config) {
   const image = element.querySelector("img");
   if (!image) return null;
@@ -437,7 +442,7 @@ function create(element, config) {
     if (drawn && !grainOn() && now - pointer.lastMove > 4000 && py === lastPy && size === lastSize) return;
     lastPy = py;
     lastSize = size;
-    if (fluidProgram) simulate(now);
+    if (fluidProgram && now - lastScrollAt > 140) simulate(now);
     if (!frameCount) settleGrain();
     if (grainOn()) grain((now - start) / 1000);
     present();

@@ -205,7 +205,6 @@ const SERVICES = [
   import { initBeamReveal, type BeamReveal } from '../../utils/beamReveal';
   import { initImageParallax } from '../../utils/imageParallax';
   import { initScrollGrow } from '../../utils/scrollGrow';
-  import { initFluidFrames } from '../../utils/fluidFrames';
 
   let _cleanup: (() => void) | null = null;
   // the fluid that follows the pointer: a screen with one (desktop, laptop)
@@ -216,7 +215,6 @@ const SERVICES = [
     const offs: Array<() => void> = [];
     offs.push(initImageParallax(Array.from(document.querySelectorAll<HTMLElement>('[data-sg-frame]'))));
     offs.push(initScrollGrow(Array.from(document.querySelectorAll<HTMLElement>('[data-sg-frame]'))));
-    offs.push(initFluidFrames(Array.from(document.querySelectorAll<HTMLElement>('[data-sg-frame]'))));
 
     // A card comes in as it comes into view: the front of light of the Projects ribbon comes down the picture (about 3 s) and the
     // words follow it down. Every screen alike. The light is made when the card is reached, not up front: one WebGL context at a

@@ -162,7 +162,8 @@ const slides = await Promise.all(
 		panorama: { radius: 1, side: -1, scale: 1, speedRadius: 0.5 },
 		scene: { streak: 0.025, rgbShift: 0.025, parallax: 0.025, shading: 0.25, backside: 0.4, fogDepth: 8, fogStrength: 0.85, nearFade: 1.5 },
 		edges: { blur: { tablet: 0.02, desktop: 0.035 }, aberration: { tablet: 0.01, desktop: 0.035 }, zone: 0.35, shimmer: 0.0075, shimmerScale: 10, shimmerSpeed: 5, shimmerZone: 0.25 },
-		fluid: { brushSize: 25, brushStrength: 0.5, distortion: 120, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: matchMedia('(pointer: coarse)').matches ? 0.25 : 0.5, still: matchMedia('(pointer: coarse)').matches },
+		// no liquid under the pointer any more: no distortion, and the (empty) fluid is drawn once at a tiny size and left alone
+		fluid: { brushSize: 25, brushStrength: 0.5, distortion: 0, decay: 0.98, trail: 0.8, stopDecay: 0.85, resolution: 0.1, still: true },
 		grain: { amount: 0, blend: 0.1 },   // no film grain on the slider's pictures (none of the other pages has it over its photos)
 		pointer: { parallax: 0.5, vertical: 0.6, image: 0.008, ease: 3 },
 		// Phones and tablets: the agency's own opening (the chosen card grows to the whole screen, the picture a touch closer), then the
