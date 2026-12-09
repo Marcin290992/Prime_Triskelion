@@ -448,6 +448,7 @@ const { title, description = "Prime Triskelion — one-person design studio craf
         : feel === 'light' ? { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.16 }
         : feel === 'heavy' ? { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.04 }
         : { ...TOUCH_LENIS_OPTIONS, syncTouchLerp: 0.11 };   // 0.04 (the long drag) was too heavy, 0.1 too light; ?scroll=heavy still gives it
+      const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent) && !isTouch;
       _layoutLenis = new Lenis(isTouch ? { ...touchOptions, prevent: hScrollPrevent } : {
         prevent: hScrollPrevent,
         // Narrow windows (phone/tablet widths) get a much lighter drag.
@@ -459,6 +460,15 @@ const { title, description = "Prime Triskelion — one-person design studio craf
           ? { lerp: 0.16 }
           : { duration: 1.2, easing: (t: number) => 1 - Math.pow(1 - t, 4) }),   // light and cinematic: a short, soft glide (2.2 was too heavy, 1.65 still long)
         smoothWheel: true,
+        // Mac trackpad already glides with the system's own inertia; Lenis smoothing it a second time made the scroll float and lag
+        // (Windows mouse wheels have none, so it worked there). On a Mac, trackpad wheel events (deltas that aren't whole 120 notches)
+        // are left to the browser's native scroll; real mouse-wheel notches still get the Lenis glide.
+        virtualScroll: (data: any) => {
+          const e = data?.event as WheelEvent | undefined;
+          if (!IS_MAC || !e || e.type !== 'wheel') return true;
+          const wd = (e as any).wheelDeltaY;
+          return typeof wd === 'number' && wd !== 0 && wd % 120 === 0;
+        },
         // One wheel notch moves 0.5 of its normal distance on a wide screen (it was 0.3: far too little; the 12
         // Studio reference uses the default, 1).
         wheelMultiplier: window.matchMedia('(max-width: 1024px)').matches ? 0.85 : 0.85,   // light: a notch carries the page a good way

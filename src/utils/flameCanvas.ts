@@ -329,7 +329,7 @@ export function initFlameCanvas(
 	// Contact header) was a real, measurable contributor to the Safari-only
 	// scroll jank reported repeatedly elsewhere in this codebase. Desktop
 	// keeps the original DPR 2 cap; this only tightens the mobile case.
-	const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1 : 2;
+	const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1 : 1.25;   // desktop: 1.25 (was 2): on a Retina Mac 2 meant 4x the shader pixels
 	// Resizing the buffer clears it, and on a phone (24fps cap) the next
 	// drawn frame can be a couple of display frames away — the flame
 	// blinked out. Only resize on a real change, and redraw straight away.

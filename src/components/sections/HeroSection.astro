@@ -1260,7 +1260,7 @@ import { createLightRays } from '../../utils/lightRays';
 		// a real, measurable contributor to Safari-only scroll jank at DPR 2
 		// on phones that report 2-3, and this canvas is the very first thing
 		// painted on the home page. Desktop keeps DPR 2.
-		const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1 : 2;
+		const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1 : 1.25;   // desktop: 1.25 (was 2): on a Retina Mac 2 meant 4x the shader pixels
 		function resize() {
 			const dpr = Math.min(devicePixelRatio, maxDpr);
 			W = canvas!.offsetWidth * dpr; H = canvas!.offsetHeight * dpr;
