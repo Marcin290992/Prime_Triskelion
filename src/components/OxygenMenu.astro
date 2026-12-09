@@ -136,7 +136,7 @@ const navLinks = [
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.374 0 12s5.374 12 12 12 12-5.374 12-12S18.626 0 12 0zm9.985 11.078h-3.543c-.162-2.132-.88-4.107-1.998-5.77 1.74.93 3.123 2.415 3.93 4.217.226.484.405.99.528 1.514a9.98 9.98 0 011.083.039zm-5.574-6.804c1.24 1.692 2.03 3.722 2.198 5.944h-3.39c-.148-2.21-.878-4.241-2.028-5.944 1.1.002 2.26.078 3.22 0zM12 2.015c1.156 0 2.27.198 3.31.556-1.13 1.698-1.866 3.722-2.015 5.938h-2.59c-.149-2.216-.885-4.24-2.015-5.938A9.963 9.963 0 0112 2.015zm-4.61 6.494H4.015A9.985 9.985 0 018.29 4.274c-1.12 1.663-1.84 3.638-2 5.77a9.933 9.933 0 01-.9-.535zm-3.36 1.56h3.54c.148 2.22.876 4.248 2.024 5.944-1.74-.93-3.12-2.415-3.926-4.217a9.99 9.99 0 01-.526-1.515 9.954 9.954 0 01-1.112-.212zM8.7 20.727c-1.238-1.693-2.027-3.723-2.196-5.943h3.39c.148 2.207.877 4.237 2.026 5.942-1.1-.002-2.264-.076-3.22.001zm3.3 1.258a9.969 9.969 0 01-3.31-.556c1.13-1.698 1.865-3.722 2.014-5.938h2.59c.149 2.216.886 4.24 2.016 5.938A9.97 9.97 0 0112 21.985zm4.61-6.494h3.375a9.987 9.987 0 01-4.275 4.235c1.12-1.663 1.84-3.638 2-5.77.3.17.604.35.9.535zM15.3 13.96h3.685c-.148 2.218-.876 4.246-2.025 5.942 1.239-1.693 2.028-3.722 2.197-5.942h-3.857z"/></svg>
             </a>
           </div>
-          <span class="text-[11px] uppercase tracking-[3px] text-white/60" style="font-family:var(--f-body)">© 2026 All Rights Reserved</span>
+          <span class="text-[0.6875rem] uppercase tracking-[3px] text-white/60" style="font-family:var(--f-body)">© 2026 All Rights Reserved</span>
         </div>
       </div>
     </div>
@@ -150,7 +150,7 @@ const navLinks = [
        screen vs ~6% of 1080p. The top-bar CTA (.nav-cta, global.css) and
        the menu chip's width follow the same ratio. Mobile overrides these
        further down. */
-    --ox-menu-btn-size: clamp(42px, 6.4vh, 50px);
+    --ox-menu-btn-size: clamp(2.625rem, 6.4vh, 3.125rem);
     --ox-contact-btn-size: clamp(46px, 6.75vh, 54px);
     --ox-menu-icon-width: 20px;
     --ox-menu-icon-height: 16px;
@@ -233,7 +233,7 @@ const navLinks = [
 
   /* ── Panel email link ── */
   .ox-panel-email {
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     color: rgba(255,255,255,0.75);
     text-decoration: none;
@@ -269,7 +269,7 @@ const navLinks = [
   /* ── Right panel labels / values ── */
   .ox-panel-label {
     font-family: var(--f-body);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 400;
     letter-spacing: 0.42em;
     text-transform: uppercase;
@@ -277,7 +277,7 @@ const navLinks = [
   }
   .ox-panel-value {
     font-family: var(--f-body);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 400;
     letter-spacing: 0.3em;
     text-transform: uppercase;
@@ -285,7 +285,7 @@ const navLinks = [
   }
   .ox-panel-sub {
     font-family: var(--f-body);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 400;
     letter-spacing: 0.3em;
     text-transform: uppercase;
@@ -474,7 +474,7 @@ const navLinks = [
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.3em;
     color: rgba(255, 255, 255, 0.4);
     text-transform: uppercase;
@@ -492,7 +492,7 @@ const navLinks = [
     gap: 1rem;
   }
   .hud-location__city {
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.3em;
     color: rgba(255,255,255,0.6);
   }
@@ -501,19 +501,19 @@ const navLinks = [
      class so it beats the standalone fixed-corner .hud-time-text rule. */
   .hud-side--left .hud-time-text {
     position: static;
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.12em;
     color: rgba(255,255,255,0.4);
   }
   .hud-year {
     margin-left: auto;
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.12em;
     color: rgba(255,255,255,0.4);
   }
   /* One line only — the tagline is dropped from the HUD on desktop. */
   .hud-location__tag { display: none; }
-  .hud-side--right { right: 2rem; font-size: 16px; letter-spacing: 0.08em; }
+  .hud-side--right { right: 2rem; font-size: 1rem; letter-spacing: 0.08em; }
 
   /* ── Hamburger menu button — labeled chip: icon + "Menu" caption ──
      Selector uses .hud-icon-btn.hud-menu-btn (not just .hud-menu-btn) so this
@@ -525,7 +525,7 @@ const navLinks = [
        the only HUD control, so it can scale freely with viewport width. The 26vh cap
        keeps its proportions when --ox-menu-btn-size shrinks on short
        laptop screens (≥900px tall: plain 14vw as before). */
-    width: clamp(128px, min(10.5vw, 19.5vh), 195px);
+    width: clamp(8rem, min(10.5vw, 19.5vh), 12.1875rem);
     height: var(--ox-menu-btn-size);
     padding: 0 18px;
     gap: 12px;
@@ -576,7 +576,7 @@ const navLinks = [
   .hud-menu-btn::after {
     content: "Menu";
     font-family: var(--f-body);
-    font-size: 10px;
+    font-size: 0.625rem;
     font-weight: 500;
     letter-spacing: 0.3em;
     text-transform: uppercase;
@@ -666,7 +666,7 @@ const navLinks = [
     position: fixed;
     right: 1.5rem;
     bottom: 1.5rem;
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     color: rgba(255, 255, 255, 0.5);
     text-transform: uppercase;
@@ -775,7 +775,7 @@ const navLinks = [
          existing inline transform rather than losing to it. */
       transition: opacity 0.25s ease;
     }
-    .hud-menu-btn::after { font-size: 10px; letter-spacing: 0.28em; }
+    .hud-menu-btn::after { font-size: 0.625rem; letter-spacing: 0.28em; }
     .hud-menu-btn .specular-button__fx { display: none; }
     .hud-menu-spin-border { display: block; }
     .hud-icon-btn {
