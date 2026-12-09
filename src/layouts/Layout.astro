@@ -456,19 +456,19 @@ const { title, description = "Prime Triskelion — one-person design studio craf
         // tail drops below one device pixel and the page then stalls and jumps a pixel at a time (measured: 35 frames with no
         // movement mid-scroll, steps of 0.8 px): that was the stutter. A timed glide lands exactly on time. Narrow windows keep
         // the light lerp.
+        // Mac (Safari and Chrome) gets a lerp glide for every wheel event instead: a Mac trackpad (and the system-accelerated Mac
+        // mouse wheel) sends a stream of small events, ~60/s, and the timed glide restarted its 1.2s curve on each one, so the page
+        // floated and lagged. A lerp just eases toward the latest target, which suits a stream.
+        // (The previous Mac fix sent "non-notch" wheel events to native scroll by testing wheelDeltaY % 120. On a Mac almost
+        // nothing is a 120 notch, so Safari had no Lenis at all; in Chrome, wheelDeltaY = -3 x deltaY, so one gesture flipped
+        // between Lenis and native, and a running Lenis glide ignored the native scroll and pulled the page back: the stutter.)
+        // ?wheel=native turns Lenis off for wheel input (the browser's own scroll), to compare on a real machine.
         ...(window.matchMedia('(max-width: 1024px)').matches
           ? { lerp: 0.16 }
-          : { duration: 1.2, easing: (t: number) => 1 - Math.pow(1 - t, 4) }),   // light and cinematic: a short, soft glide (2.2 was too heavy, 1.65 still long)
-        smoothWheel: true,
-        // Mac trackpad already glides with the system's own inertia; Lenis smoothing it a second time made the scroll float and lag
-        // (Windows mouse wheels have none, so it worked there). On a Mac, trackpad wheel events (deltas that aren't whole 120 notches)
-        // are left to the browser's native scroll; real mouse-wheel notches still get the Lenis glide.
-        virtualScroll: (data: any) => {
-          const e = data?.event as WheelEvent | undefined;
-          if (!IS_MAC || !e || e.type !== 'wheel') return true;
-          const wd = (e as any).wheelDeltaY;
-          return typeof wd === 'number' && wd !== 0 && wd % 120 === 0;
-        },
+          : IS_MAC
+            ? { lerp: 0.1 }
+            : { duration: 1.2, easing: (t: number) => 1 - Math.pow(1 - t, 4) }),   // light and cinematic: a short, soft glide (2.2 was too heavy, 1.65 still long)
+        smoothWheel: new URLSearchParams(window.location.search).get('wheel') !== 'native',
         // One wheel notch moves 0.5 of its normal distance on a wide screen (it was 0.3: far too little; the 12
         // Studio reference uses the default, 1).
         wheelMultiplier: window.matchMedia('(max-width: 1024px)').matches ? 0.85 : 0.85,   // light: a notch carries the page a good way
