@@ -100,8 +100,9 @@ const services = [
 	.svc__btn { margin-top: clamp(2.5rem, 8vh, 5rem); }
 
 	/* The ghost train: every name's opacity, blur and lift are set by the script from where it is on the screen. No
-	   transitions while it is, or they would lag behind the scroll. */
-	#services .svc__row, #services .svc__btn { will-change: opacity, transform; }
+	   transitions while it is, or they would lag behind the scroll. filter is in will-change so the GPU does each name's
+	   blur on its own layer; without it Chrome re-rastered the big names on the CPU for every blur step (see Manifesto). */
+	#services .svc__row, #services .svc__btn { will-change: opacity, transform, filter; }
 </style>
 
 <script>

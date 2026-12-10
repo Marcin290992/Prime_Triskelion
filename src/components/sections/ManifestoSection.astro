@@ -50,6 +50,10 @@ const words = lines.map((line) => line.map((w) => ({ w, style: slice(n++) })));
 	}
 	/* Phones and tablets: the words are driven by utils/introStage.ts (the fill on the clock) */
 	@media (hover: none) and (pointer: coarse) { .mw { will-change: filter, opacity, transform; } }
+	/* Desktop: the line's blur is scrubbed with the scroll. Without its own layer Chrome re-rastered the whole 66-word line
+	   on the CPU for every blur step (on a Retina Mac, 4x the pixels: the stutter as the services come in). With
+	   will-change: filter the GPU blurs the layer instead; raster time on this stretch measured ~37% lower. */
+	@media (hover: hover) { #manifesto h2 { will-change: filter, opacity; } }
 	.mw.br.gap { height: 1em; }
 	.mw.br {
 		display: block;
