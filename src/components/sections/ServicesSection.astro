@@ -107,6 +107,7 @@ const services = [
 
 <script>
 	import { onReady } from '../../utils/onReady';
+	import { isSafari } from '../../utils/isSafari';
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	gsap.registerPlugin(ScrollTrigger);
@@ -133,8 +134,13 @@ const services = [
 		// opacity / blur / lift on every scroll event, and it is the same on the way back.
 		if (!reduce && !NO_ANIMATION) {
 			const touchBlur = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
+			// Chrome (and other non-Safari browsers) on a high-density screen, a Retina Mac above all: no blur, just the fade and
+			// the lift. Even on its own GPU layer, blurring these big names cost Chrome enough at 2x to make the scroll catch here
+			// (Safari blurs them smoothly, and on a 1x screen it is a quarter of the pixels). Everywhere else the names keep it.
+			const plain = !touchBlur && !isSafari() && window.devicePixelRatio >= 2;
 			const blur = touchBlur ? 3 : 8;
-			const dim = { opacity: 0, filter: `blur(${blur}px)` };
+			const dim = plain ? { opacity: 0 } : { opacity: 0, filter: `blur(${blur}px)` };
+			const sharp = plain ? {} : { filter: 'blur(0px)' };
 			const items = Array.from(section.querySelectorAll<HTMLElement>('.svc__row, .svc__btn'));
 			const triggers: ScrollTrigger[] = [];
 				const shown = new Map<HTMLElement, boolean>();
@@ -142,7 +148,7 @@ const services = [
 				items.forEach((item) => {
 					gsap.set(item, { ...dim, y: 48 });
 					shown.set(item, false);
-					const show = () => { shown.set(item, true); gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } }); };
+					const show = () => { shown.set(item, true); gsap.to(item, { opacity: 1, ...sharp, y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { if (!plain) gsap.set(item, { filter: 'none' }); } }); };
 					const isBtn = item.classList.contains('svc__btn');
 					const leave = (dir: 1 | -1) => { if (isBtn && dir === 1) return; shown.set(item, false); gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true }); };
 					triggers.push(ScrollTrigger.create({
