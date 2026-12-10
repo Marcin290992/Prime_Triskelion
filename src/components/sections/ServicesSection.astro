@@ -100,8 +100,11 @@ const services = [
 	.svc__btn { margin-top: clamp(2.5rem, 8vh, 5rem); }
 
 	/* The ghost train: every name's opacity, blur and lift are set by the script from where it is on the screen. No
-	   transitions while it is, or they would lag behind the scroll. */
-	#services .svc__row, #services .svc__btn { will-change: opacity, transform; }
+	   transitions while it is, or they would lag behind the scroll.
+	   filter is in will-change, and a name that is sharp keeps filter: blur(0px) (looks the same as none): its blur then stays a
+	   GPU effect on its own layer. Dropping to filter: none when a name landed (and back to blur when it left) made Chrome
+	   rebuild and re-raster the big name's layer each time; on a Retina Mac at 120 Hz that was the catch in this section. */
+	#services .svc__row, #services .svc__btn { will-change: opacity, transform, filter; }
 </style>
 
 <script>
@@ -141,7 +144,7 @@ const services = [
 				items.forEach((item) => {
 					gsap.set(item, { ...dim, y: 48 });
 					shown.set(item, false);
-					const show = () => { shown.set(item, true); gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, onComplete: () => { gsap.set(item, { filter: 'none' }); } }); };
+					const show = () => { shown.set(item, true); gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true }); };
 					const isBtn = item.classList.contains('svc__btn');
 					const leave = (dir: 1 | -1) => { if (isBtn && dir === 1) return; shown.set(item, false); gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true }); };
 					triggers.push(ScrollTrigger.create({

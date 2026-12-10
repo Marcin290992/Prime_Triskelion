@@ -50,6 +50,11 @@ const words = lines.map((line) => line.map((w) => ({ w, style: slice(n++) })));
 	}
 	/* Phones and tablets: the words are driven by utils/introStage.ts (the fill on the clock) */
 	@media (hover: none) and (pointer: coarse) { .mw { will-change: filter, opacity, transform; } }
+	/* Desktop: the line gets its own GPU layer for its scrubbed push-in (scale), blur and fade. The services are pulled up into
+	   the manifesto's last screen, so this all runs while the service names come in; without the layer Chrome re-rastered the
+	   whole blurred line on the CPU every scroll frame (Safari does not), which was the catch there on a Retina Mac.
+	   Measured at 2x over that stretch: raster time ~950 ms -> ~410 ms; the text looks the same (compared at the 1.04 scale). */
+	@media (hover: hover) { #manifesto h2 { will-change: transform, filter, opacity; } }
 	.mw.br.gap { height: 1em; }
 	.mw.br {
 		display: block;
