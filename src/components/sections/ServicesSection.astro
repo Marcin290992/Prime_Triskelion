@@ -1,9 +1,7 @@
 ---
 // The services as a centred list of big names, a plain section right after the manifesto (which blurs out into
-// the dark, see ManifestoSection). A "ghost train": as the page scrolls, each name comes up from the bottom of the
-// screen out of blur, is sharp in the middle, and goes out of the top into blur again, one after another, all by
-// its own position on the screen (nothing timed: the same on the way back, in the reverse order). The section is
-// pulled up into the manifesto's dark last screen, so the first name is already rising as the statement is gone.
+// the dark, see ManifestoSection). Plain text that scrolls with the page: each name with its line; no scroll animation (it used to come up out of blur and go out of the top into blur: dropped, see
+// git history). The first name comes onto the screen just as the manifesto's line has faded out.
 //
 // The list of the 12 Studio reference (12-studio/app/src/components/sections.jsx) gave the idea (big names, a list
 // of options). Six crafts, the same as on /services. No hover effect: the names are plain links (an earlier version had hover pictures, then a white
@@ -47,23 +45,19 @@ const services = [
 		position: relative;
 		z-index: 46;
 		color: rgb(var(--c-cream));
-		/* Pulled up into the manifesto's last screen (dark by then, the statement blurred out): the first name is
-		   just starting to rise at the bottom of the screen as it ends, so there is no long empty scroll. A name
-		   is invisible while low on the screen (its blur-in by position, script), so none shows while the statement
-		   is still appearing. */
-		/* Pulled up into the manifesto's last screen: the first name rises as the statement ends. */
+		/* Pulled up into the manifesto's last screen, so there is no long empty scroll between the two. */
 		margin-top: calc(var(--app-stable-vh, 1svh) * -33);
 		padding-top: clamp(1.5rem, 5vh, 3.5rem);
 		padding-bottom: var(--section-space-bottom);
 	}
-	/* Desktop: pulled up further, so the first name is already rising while the manifesto's line is going out (a proper overlap, no
-	   empty black screen between the two). Phones and tablets keep the -33 above. */
+	/* Desktop: the names are plain text that scrolls with the page (no blur-in any more). The first name comes up from the
+	   bottom while the manifesto's line is fading, so there is never an all-black screen, but stays well below the line
+	   (at least ~200 px) until it has gone. Measured at 1440x800, 1512x945, 1844x868, 1920x1080 and 2560x1440: -22 to -30
+	   gives no black frame and no overlap on all of them; -26 is the middle. (-48, from when the names were hidden while
+	   low, ran into the line; -10 to -18 left a black moment.) Phones and tablets keep the -33 above. */
 	@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
-		#services { margin-top: calc(var(--app-stable-vh, 1svh) * -48); padding-top: clamp(1.5rem, 5vh, 3.5rem); }
+		#services { margin-top: calc(var(--app-stable-vh, 1svh) * -26); padding-top: clamp(1.5rem, 5vh, 3.5rem); }
 	}
-	/* Touch: the manifesto's line goes out over a shorter stretch of scroll (about the last third of a screen), so
-	   the services are pulled further up: the first name is already coming up from below while the line is still
-	   going into blur, with no empty dark between the two. */
 
 	/* ── The list: big names, centred like a menu of options (no numbers, no rules) ─────── */
 	.svc__body {
@@ -99,87 +93,4 @@ const services = [
 	/* The closing button: the shared button of the site (it was a faint line with small text, easy to miss). */
 	.svc__btn { margin-top: clamp(2.5rem, 8vh, 5rem); }
 
-	/* The ghost train: every name's opacity, blur and lift are set by the script from where it is on the screen. No
-	   transitions while it is, or they would lag behind the scroll.
-	   filter is in will-change, and a name that is sharp keeps filter: blur(0px) (looks the same as none): its blur then stays a
-	   GPU effect on its own layer. Dropping to filter: none when a name landed (and back to blur when it left) made Chrome
-	   rebuild and re-raster the big name's layer each time; on a Retina Mac at 120 Hz that was the catch in this section. */
-	#services .svc__row, #services .svc__btn { will-change: opacity, transform, filter; }
 </style>
-
-<script>
-	import { onReady } from '../../utils/onReady';
-	import gsap from 'gsap';
-	import ScrollTrigger from 'gsap/ScrollTrigger';
-	gsap.registerPlugin(ScrollTrigger);
-
-	// Everything this section starts, undone on leaving the page.
-	let _svcOff: (() => void) | null = null;
-	document.addEventListener('astro:before-swap', () => { _svcOff?.(); _svcOff = null; });
-
-	// TEMPORARY TEST: true = the ghost train (fade / lift of the names on scroll) is off and the names just stand there.
-	// Set to false to bring the animation back.
-	const NO_ANIMATION = false;
-
-	function initServices() {
-		_svcOff?.();
-		_svcOff = null;
-		const section = document.getElementById('services');
-		if (!section) return;
-		const offs: Array<() => void> = [];
-		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-		// ── Each name arrives and leaves on its own (taken from the V0 build) ────────────────────────
-		// Not scrubbed frame by frame: a name is a short, time-based tween that starts when its row crosses 68% of the screen and
-		// goes back to dim when it leaves past 32%. One blur per name, only while it is moving. Much lighter than setting
-		// opacity / blur / lift on every scroll event, and it is the same on the way back.
-		if (!reduce && !NO_ANIMATION) {
-			const touchBlur = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches;
-			const blur = touchBlur ? 3 : 8;
-			const dim = { opacity: 0, filter: `blur(${blur}px)` };
-			const items = Array.from(section.querySelectorAll<HTMLElement>('.svc__row, .svc__btn'));
-			const triggers: ScrollTrigger[] = [];
-				const shown = new Map<HTMLElement, boolean>();
-				const syncs: Array<() => void> = [];
-				items.forEach((item) => {
-					gsap.set(item, { ...dim, y: 48 });
-					shown.set(item, false);
-					const show = () => { shown.set(item, true); gsap.to(item, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.9, ease: 'power3.out', overwrite: true }); };
-					const isBtn = item.classList.contains('svc__btn');
-					const leave = (dir: 1 | -1) => { if (isBtn && dir === 1) return; shown.set(item, false); gsap.to(item, { ...dim, y: -48 * dir, duration: 0.8, ease: 'power3.out', overwrite: true }); };
-					triggers.push(ScrollTrigger.create({
-						trigger: item, start: 'top 68%', end: 'bottom 32%',
-						onEnter: show, onEnterBack: show, onLeave: () => leave(1), onLeaveBack: () => leave(-1),
-					}));
-					// Safety net: a jump (page restore, the intro hand-off, a refresh while the page moves) can skip the trigger's
-					// crossing and leave a name hidden inside its own zone, so the section stays black. Re-check by position.
-					syncs.push(() => {
-						const r = item.getBoundingClientRect();
-						const vh = window.innerHeight;
-						const inZone = r.top < vh * 0.68 && r.bottom > vh * 0.32;
-						if (inZone && !shown.get(item)) show();
-						else if (!inZone && shown.get(item) && !(isBtn && r.top < 0)) leave(r.top < 0 ? 1 : -1);
-					});
-				});
-				const syncAll = () => syncs.forEach((f) => f());
-				let st: number | undefined;
-				const onScroll = () => { clearTimeout(st); st = window.setTimeout(syncAll, 180); };
-				window.addEventListener('scroll', onScroll, { passive: true });
-				ScrollTrigger.addEventListener('refresh', syncAll);
-				const first = window.setTimeout(syncAll, 400);
-				offs.push(() => {
-					clearTimeout(st); clearTimeout(first);
-					window.removeEventListener('scroll', onScroll);
-					ScrollTrigger.removeEventListener('refresh', syncAll);
-					triggers.forEach((t) => t.kill()); gsap.killTweensOf(items); gsap.set(items, { clearProps: 'opacity,filter,transform,y' });
-				});
-		}
-
-		const rows = Array.from(section.querySelectorAll<HTMLElement>('.svc__row'));
-		const list = section.querySelector<HTMLElement>('.svc__list');
-
-		_svcOff = () => offs.forEach((off) => off());
-	}
-
-	onReady(initServices);
-</script>
