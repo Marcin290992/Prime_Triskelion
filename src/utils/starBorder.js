@@ -24,7 +24,8 @@ const CTA = '.h-hero-cta--fixed:not([data-frame-fx])';
 // What a mouse sets the comets (and then the lit ring) off on: the main
 // CTAs, and the Contact page's options and Back / Next, which should answer
 // like them.
-const MOUSE_BUTTONS = [CTA, '.cp-chip > span', '.cp-back', '.cp-next'].join(', ');
+// (Back / Next carry data-frame-fx too: a mouse gets the frame light there, a finger still the comets.)
+const MOUSE_BUTTONS = [CTA, '.cp-chip > span', '.cp-back:not([data-frame-fx])', '.cp-next:not([data-frame-fx])'].join(', ');
 // Bordered buttons a finger can set a comet off on (everything but the MENU
 // button, which has its own light).
 const TOUCH_BUTTONS = [

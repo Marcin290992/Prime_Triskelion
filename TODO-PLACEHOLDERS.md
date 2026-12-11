@@ -4,9 +4,8 @@ Everything below is stand-in content. None of it is real yet.
 
 | Where | What | Replace with |
 |---|---|---|
-| `src/components/sections/OffersSection.astro` | Names, prices (from £4,500 / £12,000 / £1,800 a month), times (3–4 / 6–8 weeks), the five points in each | The real offers |
+| `src/components/sections/OffersSection.astro` | Names, prices (from £1,600 / £5,500 / £650 a month), times (3–4 / 6–8 weeks), the five points in each | The real offers |
 | `src/components/sections/FaqSection.astro` | Answers on copy, ownership and the 30 days of changes after launch are drafts | Confirm they match how you really work |
-| Offers buttons | They link to `/contact?plan=launch` (and signature, partner); the contact page does not read it yet | Pre-fill the contact form from it, or drop the parameter |
 | `src/components/sections/TestimonialsSection.astro` | Three invented quotes, people, companies and results (+212% bookings, 1,240 leads, 4x enquiries) | Real quotes, names, roles and results |
 | `src/components/sections/SelectedWorkSection.astro` | UnfallFix24 and Mousa Export: invented descriptions, years, stand-in pictures, links go to /projects | Real projects, pictures and case-study links |
 | `src/data/projects.ts` | Project Two, Project Three; Winds of Sinai gallery uses stand-in screens | Real projects and screenshots |

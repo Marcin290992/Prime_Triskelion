@@ -3,7 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import { BOOKING_URL, CONTACT_EMAIL } from '../utils/contactLinks';
 
 const SERVICES = ['Website', 'SEO', 'Automation', 'Identity', 'Motion', 'Direction'];
-const BUDGETS = ['< £5k', '£5–15k', '£15–30k', '£30k+', 'Not sure yet'];
+const BUDGETS = ['< £2.5k', '£2.5–5k', '£5–10k', '£10k+', 'Monthly (from £650)', 'Not sure yet'];
+// Shown under the budget when Automation is ticked (see the script at the bottom): the options stay, the visitor just sees the real price.
+const BUDGET_HINT = 'Optional — a rough idea helps.';
+const BUDGET_HINT_AUTOMATION = 'Website with automation usually starts around £2,500.';
 const EMAIL = CONTACT_EMAIL;
 ---
 
@@ -76,7 +79,7 @@ const EMAIL = CONTACT_EMAIL;
                 <label class="cp-chip"><input type="radio" name="budget" value={b} /><span>{b}</span></label>
               ))}
             </div>
-            <p class="cp-hint">Optional — a rough idea helps.</p>
+            <p class="cp-hint" id="cp-budget-hint" data-hint={BUDGET_HINT} data-hint-automation={BUDGET_HINT_AUTOMATION}>{BUDGET_HINT}</p>
           </div>
         </div>
 
@@ -143,9 +146,9 @@ const EMAIL = CONTACT_EMAIL;
 
         <!-- BACK | 1 / 5 | NEXT — only inside a path -->
         <div class="cp-controls" id="cp-controls">
-          <button class="cp-back" type="button" id="cp-back"><span class="hud-spin-border" aria-hidden="true"></span>Back</button>
+          <button class="cp-back" type="button" id="cp-back" data-frame-fx><span class="hud-spin-border" aria-hidden="true"></span><span class="cp-back__label">Back</span></button>
           <span class="cp-count" id="cp-count" aria-live="polite">1 / 5</span>
-          <button class="cp-next" type="submit" id="cp-next"><span class="hud-spin-border" aria-hidden="true"></span><span class="cp-next__label" id="cp-next-label">Next</span></button>
+          <button class="cp-next" type="submit" id="cp-next" data-frame-fx><span class="hud-spin-border" aria-hidden="true"></span><span class="cp-next__label" id="cp-next-label">Next</span></button>
         </div>
       </form>
     </section>
@@ -405,8 +408,9 @@ const EMAIL = CONTACT_EMAIL;
   }
   /* Back and Next: the same button, dressed like the main "Start a
      project" CTA — hairline border with the turning white beam
-     (.hud-spin-border) on desktop; comets and the out-of-focus ring on
-     hover (starBorder.js, button-hover.css). */
+     (.hud-spin-border) on desktop, and the same hover: the frame light
+     (data-frame-fx, utils/buttonFrameFx.ts). A finger keeps the comets
+     (starBorder.js). */
   .cp-back,
   .cp-next {
     position: relative;
@@ -435,6 +439,9 @@ const EMAIL = CONTACT_EMAIL;
     user-select: none;
   }
   .cp-next__label { white-space: nowrap; }
+  /* above the frame light's canvas */
+  .cp-back__label,
+  .cp-next__label { position: relative; z-index: 1; }
   .cp-next:disabled { opacity: 0.55; cursor: progress; }
 
   /* ── Copy + sent ───────────────────────────────────────────────────── */
@@ -809,15 +816,45 @@ const EMAIL = CONTACT_EMAIL;
 </script>
 
 <script>
-  // Links from the Services page (?service=seo) tick that service in the form; the plan on the Offers (?plan=signature) is
-  // not read yet (see TODO-PLACEHOLDERS.md).
-  function preselectService() {
-    const want = new URLSearchParams(location.search).get('service')?.toLowerCase();
-    if (!want) return;
-    const map: Record<string, string> = { websites: 'website', identity: 'identity', direction: 'direction' };
-    const key = map[want] || want;
-    document.querySelectorAll<HTMLInputElement>('input[name="service"]').forEach((i) => { if (i.value.toLowerCase() === key) i.checked = true; });
+  // Links from the Services page (?service=seo) tick that service in the form; the buttons on the Offers (?plan=signature)
+  // tick Website and the budget that matches the plan. The visitor can still change both.
+  const PLAN_BUDGET: Record<string, string> = { launch: '< £2.5k', signature: '£5–10k', partner: 'Monthly (from £650)' };
+  const PLAN_SERVICE: Record<string, string> = { launch: 'website', signature: 'website' };
+
+  function tick(name: string, value: string) {
+    document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((i) => { if (i.value.toLowerCase() === value.toLowerCase()) i.checked = true; });
   }
-  preselectService();
-  document.addEventListener('astro:page-load', preselectService);
+
+  // The hint under the budget names the real starting price while Automation is ticked.
+  function updateBudgetHint() {
+    const hint = document.getElementById('cp-budget-hint');
+    if (!hint) return;
+    const automation = document.querySelector<HTMLInputElement>('input[name="service"][value="Automation"]')?.checked;
+    hint.textContent = (automation ? hint.dataset.hintAutomation : hint.dataset.hint) ?? '';
+  }
+
+  function preselect() {
+    const params = new URLSearchParams(location.search);
+    const want = params.get('service')?.toLowerCase();
+    if (want) {
+      const map: Record<string, string> = { websites: 'website', identity: 'identity', direction: 'direction' };
+      tick('service', map[want] || want);
+    }
+    const plan = params.get('plan')?.toLowerCase();
+    if (plan && PLAN_BUDGET[plan]) {
+      tick('budget', PLAN_BUDGET[plan]);
+      if (PLAN_SERVICE[plan]) tick('service', PLAN_SERVICE[plan]);
+    }
+    updateBudgetHint();
+
+    const form = document.getElementById('cp-form');
+    if (form && !form.dataset.hintBound) {
+      form.dataset.hintBound = '1';
+      form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'service') updateBudgetHint(); });
+      // 'Back to start' resets the form; the fields only clear after the reset event, so wait a tick.
+      form.addEventListener('reset', () => setTimeout(updateBudgetHint, 0));
+    }
+  }
+  preselect();
+  document.addEventListener('astro:page-load', preselect);
 </script>

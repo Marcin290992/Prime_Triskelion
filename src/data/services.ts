@@ -43,7 +43,7 @@ export const services: Service[] = [
 			headline: 'Turn quiet visitors into *enquiries.*',
 			intro: 'I write, design and build your website myself, from the first conversation to the day it goes live, so every part of it is made to make someone pick up the phone.',
 			facts: [
-				{ label: 'From', value: '£4,500' },
+				{ label: 'From', value: '£1,600' },
 				{ label: 'Timeline', value: '3–8 weeks' },
 				{ label: 'Who builds it', value: 'One person, start to finish' },
 			],
@@ -71,7 +71,7 @@ export const services: Service[] = [
 				'Projects that need a team of ten and a six-month committee.',
 				'Sites chosen on price alone.',
 			],
-			priceHint: 'Websites start at £4,500 (Launch), £12,000 (Signature) or £1,800 a month (Partner).',
+			priceHint: 'Websites start at £1,600 (Launch), £5,500 (Signature) or £650 a month (Partner).',
 			faqs: [
 				{ q: 'How long does a website take?', a: 'A single landing page takes 3–4 weeks. A complete site takes 6–8 weeks. The timeline is fixed in writing before we start.' },
 				{ q: 'What do you need from me?', a: 'A conversation about your business and your clients, access to what you already have (logo, photos, old site), and quick feedback at three checkpoints.' },
