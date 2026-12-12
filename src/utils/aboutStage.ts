@@ -39,6 +39,7 @@ export interface AboutStageHost {
 	tl: gsap.core.Timeline;                 // the scene, paused; progress 0 = title, 1 = the light has passed
 	setRays: (off: boolean) => void;        // the veil's light goes out / comes back (about.astro)
 	pin: HTMLElement;                       // the fixed layer that carries the scene
+	copyBusy?: () => boolean;               // the page's copy is still on screen / going out: the scene waits until it is gone (about.astro)
 }
 
 export interface AboutStage {
@@ -148,11 +149,17 @@ export function initAboutStage(host: AboutStageHost): AboutStage {
 	function engage() {
 		if (on || !ready || dead || window.scrollY > 1) return;
 		on = true;
-		pin.style.visibility = '';
 		lock(true);
 		holdLenis();
-		tl.progress(1);
-		play(0);
+		// The copy beside the portrait goes out first: the scene's face is not lit over words that are still fading.
+		const start = () => {
+			if (dead || !on) return;
+			if (host.copyBusy?.()) { gsap.delayedCall(0.05, start); return; }
+			pin.style.visibility = '';
+			tl.progress(1);
+			play(0);
+		};
+		start();
 	}
 	// the page came up already past the stage (a restored scroll, an anchor): nothing to play, just let go
 	function releaseNow() {

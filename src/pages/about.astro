@@ -105,6 +105,10 @@ import portrait from '../img/portrait-top.webp';
     mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 50%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 28%, #000 56%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
+    /* A little smaller than the screen, lower and to the right: room above the head, less empty black between the face and the copy.
+       (The whole box is scaled, so the tiles' canvas and the masks keep their fit.) */
+    transform: translate(3%, 4svh) scale(0.88);
+    transform-origin: 50% 50%;
   }
   .ac-photo__img {
     display: block;
@@ -158,6 +162,7 @@ import portrait from '../img/portrait-top.webp';
       padding: 0 0 clamp(3rem, 8vw, 5rem);
     }
     .ac-photo {
+      transform: none;
       height: 70svh;
       -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%, #000 62%, transparent 100%);
       mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%, #000 62%, transparent 100%);
@@ -440,9 +445,9 @@ import portrait from '../img/portrait-top.webp';
         left: 0;
         right: 0;
         margin-inline: auto;
-        top: 10%;
-        height: 80%;
-        width: min(100%, 96vh);
+        top: 14%;
+        height: 74%;
+        width: min(100%, 89vh);
       }
     }
     .am-portrait-stack::after {
@@ -557,7 +562,7 @@ import portrait from '../img/portrait-top.webp';
     }
     /* The name stands clear of the portrait's own edges (its box is
        min(100%, 96vh) wide, centred), never closer than the page margin. */
-    .am-namebox { left: max(var(--site-gutter, 1.5rem), calc(50% - min(50%, 48vh) - 7rem)); }
+    .am-namebox { left: max(var(--site-gutter, 1.5rem), calc(50% - min(50%, 44.5vh) - 7rem)); }
     .am-greeting { font-size: 0.6rem; }
     .am-name { font-size: clamp(1.2rem, 1.6vw, 1.8rem); }
     .am-item { font-size: clamp(1.1rem, 1.8vw, 2rem); }
@@ -627,6 +632,7 @@ import portrait from '../img/portrait-top.webp';
   // (its sticky pin holds for exactly that distance, then scrolls away into
   // the name/bio below).
   let _amRevealST: ScrollTrigger | null = null;
+  let _copyTl: gsap.core.Timeline | null = null;
   let _aboutStage: AboutStage | null = null;
   function initAboutMobileReveal() {
     const reveal = document.querySelector<HTMLElement>('.am-reveal');
@@ -693,7 +699,7 @@ import portrait from '../img/portrait-top.webp';
     // the light has passed. With a mouse the visitor keeps the pace (hurry, pause, skip). Reduced motion keeps the scrubbed scene below.
     if (staged) {
       _aboutStage?.destroy();
-      const stage = initAboutStage({ tl, setRays, pin });
+      const stage = initAboutStage({ tl, setRays, pin, copyBusy: () => !!_copyTl && _copyTl.progress() > 0.001 });
       _aboutStage = stage;
       afterPageTransition(() => stage.open());
       document.addEventListener('astro:before-swap', () => { stage.destroy(); if (_aboutStage === stage) _aboutStage = null; }, { once: true });
@@ -846,9 +852,10 @@ import portrait from '../img/portrait-top.webp';
         // With the tiles the portrait is held a little longer than without (a finger flick used to run through the whole assembly in an
         // instant; 1.7 screens was too long to be held on a phone, 1.1 is enough with the smoothing), and the smoothing keeps a fast swipe
         // from jumping the tiles.
-        end: () => `+=${stableVh() * (tiles ? 1.6 : 0.7)}`,
+        // (with the tiles: the same two screens of scroll as on the desktop, so the portrait builds at the same pace everywhere)
+        end: () => `+=${stableVh() * (tiles ? 2.5 : 0.7)}`,
         pin: true,
-        scrub: tiles ? 0.8 : true,
+        scrub: tiles ? 1.5 : true,
         invalidateOnRefresh: true,
         onUpdate: tiles ? undefined : (self) => { if (self.progress > 0.7) colour?.on(true); else if (self.progress < 0.5) colour?.on(false); },
       });
@@ -900,7 +907,9 @@ import portrait from '../img/portrait-top.webp';
     // With the tiles the copy is NOT scrubbed (a paragraph that follows the wheel flickers on a fast scroll and waits on a slow one): it
     // plays on the clock, 0.9 s, once the portrait is a third built, and goes back the same way if the visitor scrolls back.
     const copyTl = tiles ? gsap.timeline({ paused: true }).to(copyEls, { opacity: 1, filter: 'blur(0px)', duration: 0.8, ease: 'sine.out', stagger: { amount: 0.9 } }) : null;
-    const copyFollows = (a: number) => { if (!copyTl) return; if (a >= 0.3) copyTl.play(); else if (a < 0.12) copyTl.reverse(); };
+    // (going out it is quicker than coming in: back at the top the scene's light must not find the words still fading)
+    const copyFollows = (a: number) => { if (!copyTl) return; if (a >= 0.6) { copyTl.timeScale(1).play(); } else if (a < 0.45) { copyTl.timeScale(3).reverse(); } };
+    _copyTl = copyTl;
     if (!tiles) addTiles(tl, lead, 0.36);
     // …and it stays there, at rest: the pin lets go and the page scrolls
     // on normally to the closing line.
@@ -913,7 +922,9 @@ import portrait from '../img/portrait-top.webp';
     if (tiles) {
       const EARLY = 0.55; // the tiles start when the section is 55% on screen: after the light has passed the portrait (0.4 was while it was still lit), before the dark sets in (0.75)
       // the pin holds only for the tiles (the copy is on the clock now): it lets go just after they are together
-      const tilesLen = () => pinDist() * 1.05 + (staged ? window.innerHeight * 0.1 : 0);
+      // the tiles take about two screens of scroll (1.7x the old run: they formed too fast to be seen); the words follow at 60%
+      const tileDist = () => pinDist() * 1.05 * 1.7;
+      const tilesLen = () => tileDist() + (staged ? window.innerHeight * 0.1 : 0);
       _acPin = ScrollTrigger.create({
         trigger: section, start: 'top top', end: () => `+=${tilesLen() + window.innerHeight * 0.15}`, pin: true, invalidateOnRefresh: true,
       });
@@ -922,7 +933,7 @@ import portrait from '../img/portrait-top.webp';
       addTiles(tilesTl, 0, 1, copyFollows);
       _acTiles = ScrollTrigger.create({
         animation: tilesTl, trigger: section, start: staged ? 0 : `top ${(1 - EARLY) * 100}%`,
-        end: staged ? () => pinDist() * 1.05 + window.innerHeight * 0.1 : () => `+=${pinDist() * 1.05 + window.innerHeight * EARLY}`, scrub: 1, invalidateOnRefresh: true,
+        end: staged ? () => tileDist() + window.innerHeight * 0.1 : () => `+=${tileDist() + window.innerHeight * EARLY}`, scrub: 1.5, invalidateOnRefresh: true,
       });
     } else {
       _acST = ScrollTrigger.create({
@@ -939,6 +950,7 @@ import portrait from '../img/portrait-top.webp';
     }
     document.addEventListener('astro:before-swap', () => {
       copyTl?.kill();
+      if (_copyTl === copyTl) _copyTl = null;
       _acST?.kill();
       _acST = null;
       _acPin?.kill();
